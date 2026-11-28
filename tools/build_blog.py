@@ -383,6 +383,7 @@ FOOT = """
   </div>
 </footer>
 
+<script src="/assets/xmas.js?v=1" defer></script>
 </body>
 </html>
 """
