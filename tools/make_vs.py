@@ -205,7 +205,6 @@ def page(slug, p):
   </div>
 </footer>
 
-<script src="/assets/xmas.js?v=1" defer></script>
 </body>
 </html>
 """
