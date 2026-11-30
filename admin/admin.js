@@ -98,13 +98,13 @@ function render(){
   }
   const who=Object.keys(PROJECTS).filter(k=>ST[k].user).map(k=>`<span>${esc(PROJECTS[k].label.split(" (")[0])}: ${esc(ST[k].user.email)} <button class="mini" data-out="${k}">Sign out</button></span>`).join("");
   $("#who").innerHTML=who;
-  main.innerHTML=(any?`<section class="card"><div class="stats top">
+  main.innerHTML=visitsCard(vis)+(any?`<section class="card"><div class="stats top">
       ${stat(n(tot.sites),"team sites")}${stat(n(tot.coaches7),"coaches in this week")}${stat(n(tot.parents),"parent phones")}
       ${stat(n(tot.views7),"views this week")}${stat(n(tot.games),"games logged")}${stat(n(tot.alerts),"alert phones")}</div>
       <div class="btns">${CLUBS.map(c=>`<a class="mini" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>`).join("")}<button class="mini" id="refresh">Refresh</button></div>
       <p class="hint">Counts only, never children's names. Updated ${esc(new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}))}.</p></section>`:
       `<section class="card"><h2>Owner sign-in</h2><p class="hint">This page shows how every team site is being used. Only the Touchline Tales owner can see anything here. Each database is signed in to once on this device.</p></section>`)
-    +(any?webCard():"")+visitsCard(vis)+(any?coachCard(vis):"")+rows.join("")
+    +(any?webCard():"")+(any?coachCard(vis):"")+rows.join("")
     +(extra.length?`<details class="card"><summary>Other data areas with no site listed (${extra.length})</summary><div class="rows">${extra.map(({k,s})=>`<div class="row"><span>${esc(s.schema)} <span class="hint">(${esc(PROJECTS[k].label)})</span></span><span class="hint">${n(s.coaches)} coaches · ${n(s.games)} games · ${n(s.views)} visits</span></div>`).join("")}</div></details>`:"");
 }
 
@@ -172,7 +172,7 @@ function coachCard(list){if(!list.length)return "";
 // the marketing website: views and visitors from our own database
 const refName=r=>/^ref: /.test(r)?`${esc(r.slice(5))} <span class="hint">(our link tag)</span>`:esc(r);
 function webCard(){const w=WEB;
-  const head=`<h2>Main website visits</h2><p class="hint">touchlinetales.club home page, demo, blog, guides, pricing and the other public pages. Team and club sites are counted in the next card.</p>`;
+  const head=`<h2>Main website visits</h2><p class="hint">touchlinetales.club home page, demo, blog, guides, pricing and the other public pages. Team and club sites are counted in the team sites card at the top.</p>`;
   if(!w)return `<section class="card">${head}<p class="hint">Loading…</p></section>`;
   if(w.error)return `<section class="card">${head}<div class="note">${w.error==="setup"?"The database isn't set up for website visits yet (run 47_website_visits.sql).":"Couldn't load the website numbers. Try Refresh."}</div></section>`;
   const days=w.days||[],mx=Math.max(1,...days.map(d=>d.views));
