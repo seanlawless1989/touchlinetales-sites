@@ -51,6 +51,7 @@ function flags(s){const f=[];
   if(s.next_game==null&&s.games_upcoming===0)f.push("No upcoming games on the calendar");
   if(s.views!=null&&!s.views7)f.push("No visits this week");
   return f}
+const appPct=(a,t)=>t?` · ${Math.round(100*(a||0)/t)}% in the app`:"";
 function stat(v,label,sub){return `<div class="stat"><b>${v}</b><span>${label}</span>${sub?`<small>${sub}</small>`:""}</div>`}
 function siteCard(site,s){
   const last=latest(s.coach_last,s.last_active,s.match_edit,s.avail_last,s.parent_last_link,s.last_view);
@@ -63,11 +64,11 @@ function siteCard(site,s){
     <div class="stats">
       ${stat(`${n(s.coaches_in)}/${n(s.coaches)}`,"coaches signed in",`${n(s.coaches7)} this week · last ${esc(ago(s.coach_last))}`)}
       ${stat(n(s.parent_phones),"parent phones",`${n(s.children_linked)} of ${n(s.players)} children linked · ${n(s.parents7)} this week`)}
-      ${stat(n(s.views7),"visits this week",`${n(s.visitors7)} devices · ${n(s.views)} since ${esc(s.views_since?day(s.views_since):"start")}`)}
+      ${stat(n(s.views7),"visits this week",`${n(s.visitors7)} devices${s.app_views7!=null?appPct(s.app_views7,s.views7):""} · ${n(s.views)} since ${esc(s.views_since?day(s.views_since):"start")}`)}
       ${stat(`${n(s.games_logged)}/${n(s.games_past)}`,"games logged",`last ${esc(day(s.last_logged))} · next ${esc(day(s.next_game))}`)}
       ${stat(n(s.avail),"availability answers",`${n(s.avail7)} this week · training ${n(s.train_avail)}`)}
-      ${stat(n(s.alert_phones),"alert phones",`${n(s.alert_ok30)} reached in 30 days`)}
-      ${CV&&!CV.error&&CV[s.schema]?stat(n(CV[s.schema].views7),"coach screen views this week",`${n(CV[s.schema].coaches7)} coaches · last ${esc(ago(CV[s.schema].last))}`):""}
+      ${stat(n(s.alert_phones),"alert phones",`${s.alert_app!=null?`${n(s.alert_app)} in the app · `:""}${n(s.alert_ok30)} reached in 30 days`)}
+      ${CV&&!CV.error&&CV[s.schema]?stat(n(CV[s.schema].views7),"coach screen views this week",`${n(CV[s.schema].coaches7)} coaches${CV[s.schema].app_views7!=null?appPct(CV[s.schema].app_views7,CV[s.schema].views7):""} · last ${esc(ago(CV[s.schema].last))}`):""}
       ${stat(n(s.reports),"match reports",`${n(s.cheers)} cheers · ${n(s.photos)} photos`)}
     </div>
     ${bars((s.days||[]).slice(-14))}<div class="hint">Visits, last 14 days (coaches' phones aren't counted)</div>
@@ -85,22 +86,22 @@ function loginCard(k){const p=PROJECTS[k],st=ST[k];
 
 function render(){
   const main=$("#main"),rows=[];let any=false;
-  const tot={sites:0,coaches7:0,parents:0,views7:0,games:0,alerts:0};
+  const tot={sites:0,coaches7:0,parents:0,views7:0,games:0,alerts:0,appAlerts:0,appViews7:0};
   const extra=[],vis=[];
   for(const k of Object.keys(PROJECTS)){const st=ST[k];
     if(!st.data){rows.push(loginCard(k));continue}
     any=true;const by={};(st.data.sites||[]).forEach(s=>by[s.schema]=s);
     SITES.filter(x=>x.project===k).forEach(site=>{const s=by[site.schema];delete by[site.schema];
       if(!s){rows.push(`<article class="card"><h2>${esc(site.name)}</h2><p class="hint">No data area called ${esc(site.schema)} in the ${esc(PROJECTS[k].label)}.</p></article>`);return}
-      tot.sites++;tot.coaches7+=s.coaches7||0;tot.parents+=s.parent_phones||0;tot.views7+=s.views7||0;tot.games+=s.games_logged||0;tot.alerts+=s.alert_phones||0;
+      tot.sites++;tot.coaches7+=s.coaches7||0;tot.parents+=s.parent_phones||0;tot.views7+=s.views7||0;tot.games+=s.games_logged||0;tot.alerts+=s.alert_phones||0;tot.appAlerts+=s.alert_app||0;tot.appViews7+=s.app_views7||0;
       vis.push({site,s});rows.push(siteCard(site,s))});
     Object.values(by).forEach(s=>extra.push({k,s}));
   }
   const who=Object.keys(PROJECTS).filter(k=>ST[k].user).map(k=>`<span>${esc(PROJECTS[k].label.split(" (")[0])}: ${esc(ST[k].user.email)} <button class="mini" data-out="${k}">Sign out</button></span>`).join("");
   $("#who").innerHTML=who;
-  main.innerHTML=visitsCard(vis)+(any?`<section class="card"><div class="stats top">
+  main.innerHTML=visitsCard(vis)+(any?appCard(vis):"")+(any?`<section class="card"><div class="stats top">
       ${stat(n(tot.sites),"team sites")}${stat(n(tot.coaches7),"coaches in this week")}${stat(n(tot.parents),"parent phones")}
-      ${stat(n(tot.views7),"views this week")}${stat(n(tot.games),"games logged")}${stat(n(tot.alerts),"alert phones")}</div>
+      ${stat(n(tot.views7),"views this week",appPct(tot.appViews7,tot.views7).replace(/^ · /,""))}${stat(n(tot.games),"games logged")}${stat(n(tot.alerts),"alert phones",tot.appAlerts?`${n(tot.appAlerts)} in the app`:"")}</div>
       <div class="btns">${CLUBS.map(c=>`<a class="mini" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>`).join("")}<button class="mini" id="refresh">Refresh</button></div>
       <p class="hint">Counts only, never children's names. Updated ${esc(new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}))}.</p></section>`:
       `<section class="card"><h2>Owner sign-in</h2><p class="hint">This page shows how every team site is being used. Only the Touchline Tales owner can see anything here. Each database is signed in to once on this device.</p></section>`)
@@ -122,10 +123,30 @@ function visitsCard(list){if(!list.length)return "";
     <div class="stats top">${stat(n(sum("views_today")),"views today",`${n(sum("visitors_today"))} devices`)}${stat(n(sum("views7")),"last 7 days",`${n(sum("visitors7"))} device-days`)}
       ${stat(n(sum("views30")),"last 30 days",`${n(sum("visitors30"))} device-days`)}${stat(n(sum("views")),"all time",`${n(sum("visitors"))} device-days`)}</div>
     ${chart}
-    <div class="tbl"><table><thead><tr><th>Site</th><th>Today</th><th>7 days</th><th>30 days</th><th>All time</th><th>Last visit</th></tr></thead><tbody>
-    ${rows.map(x=>`<tr><td>${esc(x.site.short||x.site.name)}</td><td>${n(x.s.views_today)}</td><td>${n(x.s.views7)}</td><td>${n(x.s.views30)}</td><td>${n(x.s.views)}</td><td>${esc(ago(x.s.last_view))}</td></tr>`).join("")}
-    <tr class="sum"><td>All sites</td><td>${n(sum("views_today"))}</td><td>${n(sum("views7"))}</td><td>${n(sum("views30"))}</td><td>${n(sum("views"))}</td><td></td></tr></tbody></table></div>
+    <div class="tbl"><table><thead><tr><th>Site</th><th>Today</th><th>7 days</th><th>30 days</th><th>All time</th><th>App, 7 days</th><th>Last visit</th></tr></thead><tbody>
+    ${rows.map(x=>`<tr><td>${esc(x.site.short||x.site.name)}</td><td>${n(x.s.views_today)}</td><td>${n(x.s.views7)}</td><td>${n(x.s.views30)}</td><td>${n(x.s.views)}</td><td>${x.s.app_views7!=null?n(x.s.app_views7):"–"}</td><td>${esc(ago(x.s.last_view))}</td></tr>`).join("")}
+    <tr class="sum"><td>All sites</td><td>${n(sum("views_today"))}</td><td>${n(sum("views7"))}</td><td>${n(sum("views30"))}</td><td>${n(sum("views"))}</td><td>${n(sum("app_views7"))}</td><td></td></tr></tbody></table></div>
     <p class="hint">A view is each time someone opens a team site; a device is counted once per day. Coaches' phones aren't counted. Each site started counting on a different day.</p></section>`}
+
+// the iPhone/Android app (counted from 30 Nov 2026): the team-site visits made inside the app (page_views.app_views, nayfcu9
+// supabase/49_app_usage.sql), app alert phones per team, and app opens, new phones and teams joined on its start page (tt_web_stats().app)
+function appCard(list){const A=WEB&&!WEB.error&&WEB.app||null;
+  const sum=k=>list.reduce((t,x)=>t+(x.s[k]||0),0);
+  const head=`<h2>📲 The app</h2><p class="hint">How much the iPhone and Android app is used. It opens the same team sites, so these visits are also in the totals above.</p>`;
+  if(!list.some(x=>x.s.app_views7!=null)&&!A)return `<section class="card">${head}<div class="note">Counting starts once the database update (app_usage_ALL_TEAMS.sql) has been run.</div></section>`;
+  const days=A&&A.days||[],mx=Math.max(1,...days.map(d=>d.opens));
+  const chart=days.length?`<div class="bars" style="height:60px" aria-label="App opens, last 14 days">${days.map(d=>`<i style="height:${Math.max(2,Math.round(d.opens/mx*100))}%" title="${esc(day(d.day))}: ${d.opens} opens, ${d.first_opens} new phones, ${d.joins} teams joined"></i>`).join("")}</div><div class="hint">App opens per day, last 14 days</div>`:"";
+  const rows=list.slice().sort((a,b)=>(b.s.app_views7||0)-(a.s.app_views7||0)||(b.s.alert_app||0)-(a.s.alert_app||0));
+  return `<section class="card">${head}
+    <div class="stats top">${A?stat(n(A.opens7),"app opens, 7 days",`${n(A.phones7)} phone-days · ${n(A.opens_today)} today`):""}
+      ${A?stat(n(A.first_opens),"new phones",`${n(A.first_opens7)} this week · ${n(A.first_opens30)} in 30 days`):""}
+      ${A?stat(n(A.joins30),"teams joined, 30 days",`${n(A.joins7)} this week${A.join_fails30?` · ${n(A.join_fails30)} wrong codes`:""}`):""}
+      ${stat(n(sum("app_views7")),"team-site visits in the app, 7 days",appPct(sum("app_views7"),sum("views7")).replace(/^ · /,""))}
+      ${stat(n(sum("alert_app")),"app alert phones",`of ${n(sum("alert_phones"))} alert phones in all`)}</div>
+    ${chart}
+    <div class="tbl"><table><thead><tr><th>Site</th><th>App visits, 7 days</th><th>App visits, 30 days</th><th>App alert phones</th></tr></thead><tbody>
+    ${rows.map(x=>`<tr><td>${esc(x.site.short||x.site.name)}</td><td>${n(x.s.app_views7||0)}</td><td>${n(x.s.app_views30||0)}</td><td>${n(x.s.alert_app||0)}</td></tr>`).join("")}</tbody></table></div>
+    <p class="hint">"New phones" counts the first time the app opens on a phone, so it's close to installs (Apple's own download numbers come later). Coaches' phones aren't in team-site visits, as above.</p></section>`}
 
 // coaches' own use of each site (nayfcu9 supabase/48_coach_views.sql): screen views per coach per day, read with
 // public.tt_coach_views() (owners only). CV = {schema: summary}, or {error} if the database isn't set up yet.
