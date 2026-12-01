@@ -1135,31 +1135,18 @@ async function alSave(sub){const j=sub.toJSON(),P=AL.prefs,a={p_endpoint:j.endpo
   if(error)({error}=await sb.rpc("push_subscribe",Object.assign({},a,{p_live:P.live||P.goals||P.results})));// a database without supabase/9_matchday_and_more.sql
   if(error)throw error;try{localStorage.setItem(SK+".alerts",JSON.stringify(AL.prefs))}catch(e){}return j.endpoint}
 async function alOn(){if(AL.busy)return;AL.busy=true;render();
-<<<<<<< HEAD
-  try{if(await Notification.requestPermission()!=="granted"){toast("Alerts weren't allowed on this phone.");return}
-    const r=await navigator.serviceWorker.ready;const sub=(await r.pushManager.getSubscription())||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:alKey(CFG.vapidPublicKey)});
-    const ep=await alSave(sub);AL.sub=sub;sb.functions.invoke("notify",{body:fnBody({test:ep})}).catch(()=>{});toast("Alerts are on. You should get a test one now.")}
-=======
   try{let sub;if(NATIVE){sub=await npGet(true);if(sub==="denied"){AL.denied=true;toast("Alerts weren't allowed. Turn on notifications for Touchline Tales in your phone's Settings.");return}if(!sub)throw new Error("no token")}
     else{if(await Notification.requestPermission()!=="granted"){toast("Alerts weren't allowed on this phone.");return}
     const r=await navigator.serviceWorker.ready;sub=(await r.pushManager.getSubscription())||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:alKey(CFG.vapidPublicKey)})}
     const ep=await alSave(sub);if(NATIVE)try{localStorage.setItem(SK+".appPush","1")}catch(e){}AL.sub=sub;sb.functions.invoke("notify",{body:fnBody({test:ep})}).catch(()=>{});toast("Alerts are on. You should get a test one now.")}
->>>>>>> origin/main
   catch(e){toast("Couldn't turn alerts on. Try again in a moment.")}finally{AL.busy=false;render()}}
 async function alTest(){if(!AL.sub)return;AL.busy=true;render();try{const {data,error}=await sb.functions.invoke("notify",{body:fnBody({test:AL.sub.endpoint})});toast(!error&&data&&data.test>0?"Test alert sent. It should arrive in a few seconds.":"The test alert didn't go. Turn alerts off and on again.")}catch(e){toast("Couldn't send a test alert. Check your connection.")}finally{AL.busy=false;render()}}
 async function alOff(){if(!AL.sub)return;AL.busy=true;render();try{const ep=AL.sub.endpoint;await AL.sub.unsubscribe();await sb.rpc("push_unsubscribe",{p_endpoint:ep});AL.sub=null;toast("Alerts are off on this phone.")}catch(e){toast("Couldn't turn alerts off. Try again.")}finally{AL.busy=false;render()}}
 // after a live update from the coach's phone: send any new alerts straight away (the every-minute check is the back-up)
-<<<<<<< HEAD
-function alNotify(id){if(sb&&id&&id!=="practice"&&!CFG.schema)sb.functions.invoke("notify",{body:fnBody({match:id})}).catch(()=>{})}
-// squad and player of the match alerts: resolves to how many phones were sent it, -1 when nothing needed sending, null when it failed
-async function alSend(body){if(!sb||CFG.schema)return null;   // no match alerts yet for a team sharing a project
-try{const {data,error}=await sb.functions.invoke("notify",{body:fnBody(body)});if(error||!data)return null;const v=data.squad??data.potm??data.postponed??data.preview;return typeof v==="number"?v:null}catch(e){return null}}
-=======
 function alNotify(id){if(sb&&id&&id!=="practice")sb.functions.invoke("notify",{body:fnBody({match:id})}).catch(()=>{})}
 // squad and player of the match alerts: resolves to how many phones were sent it, -1 when nothing needed sending, null when it failed
 async function alSend(body){if(!sb||!CFG.vapidPublicKey)return null;   // alerts not switched on for this team
 try{const {data,error}=await sb.functions.invoke("notify",{body:fnBody(body)});if(error||!data)return null;const v=data.event??data.notice??data.squad??data.tsquad??data.potm??data.postponed??data.preview??data.tournament??data.treport??data.avail??data.fixture;return typeof v==="number"?v:null}catch(e){return null}}
->>>>>>> origin/main
 function alertsView(){if(!AL.checked)alCheck();
   const head=`<h2>🔔 Match alerts</h2><p>Get a message on this phone when the squad is picked, before kick-off, and on match day. You choose how much.</p>`;
   let bodyHtml;
@@ -1257,26 +1244,6 @@ function privacyView(){const club=esc((TEAM.club&&TEAM.club.name)||TEAM.fullName
   ${sec("Your rights",`<p>You can ask to see, correct or delete your child's information, or object to it being shown. Speak to the team's coach or the club's ${WELFARE}, or email <a href="mailto:hello@touchlinetales.club">hello@touchlinetales.club</a> and we'll pass it on to the club.</p><p>If you're unhappy, you can complain to the Information Commissioner's Office at <a href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noopener">ico.org.uk/make-a-complaint</a> or on 0303 123 1113.</p>`)}
   <div class="btns"><button class="btn ghost" data-view="home">Back to the home page</button></div></div>`}
 
-<<<<<<< HEAD
-// ---------- photo gallery ----------
-// public.match_photos rows point at files in the public "gallery" storage bucket (supabase/4_gallery_training.sql).
-// Coaches add photos from a match page or the Photos page. Each one is re-drawn (1600px max, plus a 480px thumbnail),
-// which also drops the location data phones put in pictures.
-let GAL=[],galMatch="",LB=null;
-// Edge functions serve the project's own team; another team sharing the project says which schema is theirs.
-const fnBody=b=>CFG.schema?Object.assign({schema:CFG.schema},b):b;
-const galBucket=()=>CFG.schema?CFG.schema+"-gallery":"gallery";
-const galUrl=p=>CFG.supabaseUrl+"/storage/v1/object/public/"+galBucket()+"/"+String(p).split("/").map(encodeURIComponent).join("/");
-// The Photos page is archived until parents have their own login: no tab, tile or match-page photos, and nothing is loaded.
-// Player profile pictures (player_photos) are separate and stay. A team can bring Photos back with photos: true in team.js.
-const PHOTOS_ON=TEAM.photos===true;
-async function loadGallery(){if(!sb||!PHOTOS_ON){GAL=[];return}try{const {data}=await sb.from("match_photos").select("*").order("created");GAL=data||[]}catch(e){GAL=[]}}
-const galOf=id=>GAL.filter(p=>p.match_id===id);
-function galGrid(list){return `<div class="gal">${list.map(p=>`<button class="gal-th" data-photo="${esc(p.id)}" aria-label="${esc(p.caption||"Open photo")}"><img src="${galUrl(p.thumb)}" alt="" loading="lazy"></button>`).join("")}</div>`}
-function galAdd(id){return canWrite&&id?`<label class="btn gold galadd edit-only">📷 Add photos<input type="file" accept="image/*" multiple data-galup="${esc(id)}" hidden></label>`:""}
-function photosCard(m){if(!PHOTOS_ON)return "";const ps=galOf(m.id);if(!ps.length&&!(canWrite&&!isFixture(m)))return "";
-  return `<section class="card"><h3>Photos${ps.length>1?` (${ps.length})`:""}</h3>${ps.length?galGrid(ps):`<p class="hint">No photos from this game yet.</p>`}${canWrite?`<div class="btns edit-only" style="margin-top:10px">${galAdd(m.id)}</div>`:""}</section>`}
-=======
 // ---------- videos, for team photos and coach photos ----------
 // Phones' own video files (MP4 from Android, MOV from iPhone) up to 50 MB go up as they are, so they keep their quality.
 // Before upload the site blanks out the file's metadata boxes (udta / meta / uuid), where phones keep the place a video
@@ -1378,7 +1345,6 @@ function photosCard(m){if(!PHOTOS_ON||!GAL_DB)return "";const ps=galOf(m.id),can
   if(!galSee())return `<section class="card"><h3>Photos</h3><p class="hint" style="margin:0">Photos from our games are for the team's families. <button class="mini" data-view="parents">Sign in with your family code</button> to see them and add your own.</p></section>`;
   if(!ps.length&&!can)return "";
   return `<section class="card"><h3>Photos${ps.length>1?` (${ps.length})`:""}</h3>${ps.length?galGrid(ps):`<p class="hint">No photos or videos from this game yet.</p>`}${can?`<div style="margin-top:10px">${galAdd(m.id)}</div>`:""}</section>`}
->>>>>>> origin/main
 // newest games with photos, each as an album card
 function albums(n){const shown=GAL.filter(galOk),ids=[...new Set(shown.slice().reverse().map(p=>p.match_id))].slice(0,n);galPaintSoon();
   return `<div class="albs">${ids.map(id=>{const ps=galOf(id),w=galWhat(id),c=ps.find(p=>p.caption)||ps[0],rest=ps.filter(p=>p!==c),strip=rest.slice(0,3),more=ps.length-1-strip.length;
@@ -1420,15 +1386,6 @@ function galShrink(file,max,q){return new Promise((ok,bad)=>{const url=URL.creat
   im.onload=()=>{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
     c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(b=>b?ok({b,w:c.width,h:c.height}):bad(new Error("encode")),"image/jpeg",q)};
   im.onerror=()=>{URL.revokeObjectURL(url);bad(new Error("decode"))};im.src=url})}
-<<<<<<< HEAD
-async function galUpload(mid,files){files=[...files];if(!files.length||!canWrite||!mid)return;let ok=0;
-  for(let i=0;i<files.length;i++){toast(`Adding photo ${i+1} of ${files.length}…`);
-    try{const id=crypto.randomUUID(),big=await galShrink(files[i],1600,.85),sm=await galShrink(files[i],480,.75),path=`${mid}/${id}.jpg`,thumb=`${mid}/${id}_t.jpg`;
-      for(const [p,b] of [[path,big.b],[thumb,sm.b]]){const {error}=await sb.storage.from(galBucket()).upload(p,b,{contentType:"image/jpeg",cacheControl:"31536000"});if(error)throw error}
-      const {data,error}=await sb.from("match_photos").insert({id,match_id:mid,path,thumb,w:big.w,h:big.h}).select().single();if(error)throw error;GAL.push(data);ok++}
-    catch(e){console.warn("photo upload",e)}}
-  toast(ok===files.length?`${ok} photo${ok>1?"s":""} added.`:ok?`${ok} of ${files.length} photos added. Try the others again.`:"Couldn't add those photos. Check your signal and try again.");render()}
-=======
 async function galUpload(mid,files){files=[...files];if(!files.length||!galSee()||!GAL_DB||!mid||galBusy)return;
   const coach=canWrite;
   if(files.length>20){toast("Add up to 20 at a time.");files=files.slice(0,20)}
@@ -1451,7 +1408,6 @@ async function galUpload(mid,files){files=[...files];if(!files.length||!galSee()
     :ok===files.length?`${ok} ${what||"added"}${what?" added":""}.`
     :ok?`${ok} of ${files.length} added. ${skip||"Try the others again."}`
     :skip||"Couldn't add those. Check your signal and try again.");render()}
->>>>>>> origin/main
 // full-screen viewer: arrows or swipe for the next photo, Esc or ✕ to close
 function lbOpen(id){const p=GAL.find(x=>x.id===id);if(!p)return;const list=galOk(p)?galOf(p.match_id):(canWrite?galWaiting():galMine());LB={list,i:Math.max(0,list.indexOf(p))};lbDraw()}
 function lbClose(){LB=null;document.querySelectorAll(".lb-ov:not(.cp)").forEach(x=>x.remove());document.body.classList.remove("lb-on")}
@@ -1469,12 +1425,6 @@ async function lbDraw(){const p=LB&&LB.list[LB.i];if(!p){lbClose();return}
   // swipes on the video itself are its own scrubbing, so they don't change photo
   let sx=null;d.addEventListener("touchstart",e=>{sx=e.target.tagName==="VIDEO"?null:e.touches[0].clientX},{passive:true});d.addEventListener("touchend",e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50)lbStep(dx<0?1:-1)});
   document.body.appendChild(d);document.body.classList.add("lb-on")}
-<<<<<<< HEAD
-async function lbAction(a){const p=LB&&LB.list[LB.i];if(a==="x"||a==="bg"){lbClose();return}if(a==="prev"){lbStep(-1);return}if(a==="next"){lbStep(1);return}if(!p||!canWrite)return;
-  if(a==="cap"){const c=prompt("Caption (first names only)",p.caption||"");if(c==null)return;const {error}=await sb.from("match_photos").update({caption:c.trim()}).eq("id",p.id);if(error){toast("Couldn't save the caption.");return}p.caption=c.trim();lbDraw();return}
-  if(a==="del"){if(!confirm("Delete this photo for everyone?"))return;const {error}=await sb.from("match_photos").delete().eq("id",p.id);if(error){toast("Couldn't delete it. Try again.");return}
-    sb.storage.from(galBucket()).remove([p.path,p.thumb]).catch(()=>{});GAL=GAL.filter(x=>x.id!==p.id);LB.list.splice(LB.i,1);if(LB.i>=LB.list.length)LB.i=0;toast("Photo deleted.");lbDraw();render()}}
-=======
 function lbDrop(p){GAL=GAL.filter(x=>x.id!==p.id);LB.list.splice(LB.i,1);if(LB.i>=LB.list.length)LB.i=0;lbDraw();render()}
 async function lbAction(a){const p=LB&&LB.list[LB.i];if(a==="x"||a==="bg"){lbClose();return}if(a==="prev"){lbStep(-1);return}if(a==="next"){lbStep(1);return}if(!p||!me)return;
   if(a==="ok"&&canWrite){const {error}=await sb.from("team_photos").update({status:"approved",flagged:false,checked:new Date().toISOString()}).eq("id",p.id);if(error){toast("Couldn't put it back. Try again.");return}
@@ -1485,7 +1435,6 @@ async function lbAction(a){const p=LB&&LB.list[LB.i];if(a==="x"||a==="bg"){lbClo
   if(a==="del"&&(canWrite||p.uploader===me.id)){const nm=isVid(p)?"video":"photo";if(!confirm(canWrite&&!galOk(p)?`Remove this ${nm}? The parent who added it won't see it again.`:`Delete this ${nm} for everyone?`))return;
     const {error}=await sb.from("team_photos").delete().eq("id",p.id);if(error){toast("Couldn't delete it. Try again.");return}
     sb.storage.from(galBucket()).remove([p.path,p.thumb]).catch(()=>{});toast(nm==="video"?"Video deleted.":"Photo deleted.");lbDrop(p)}}
->>>>>>> origin/main
 document.addEventListener("keydown",e=>{if(!LB)return;if(e.key==="Escape")lbClose();else if(e.key==="ArrowRight")lbStep(1);else if(e.key==="ArrowLeft")lbStep(-1)});
 // ---------- coach photos: a private photo store only the team's signed-in coaches can open ----------
 // public.coach_photos (supabase/29_coach_photos.sql) plus the PRIVATE "coach-photos" storage bucket. Nothing here is ever
@@ -5674,8 +5623,6 @@ document.addEventListener("click",async e=>{const t=e.target.closest("button");i
   if(!window.supabase||!CFG.supabaseUrl||!CFG.supabaseAnonKey){document.getElementById("main").innerHTML=`<div class="card empty">This site isn't connected to its database yet. Add the Supabase details to config.js (see the README).</div>`;return}
   // CFG.schema: this team's own section when several teams share one Supabase project (tools/team_schema_sql.py).
   // Its sign-in is kept apart too, so a coach of one team signing in on another team's page can't sign them out of their own.
-<<<<<<< HEAD
-=======
   // An old or already-used sign-in link comes back as #error=...&error_code=otp_expired. Left in the address, supabase-js
   // would treat it as a failed sign-in and sign the coach OUT of the session they already had, then show the visitor view
   // with no message. So take it out of the address first, keep any existing sign-in, and explain what happened.
@@ -5686,7 +5633,6 @@ document.addEventListener("click",async e=>{const t=e.target.closest("button");i
     try{sessionStorage.setItem("linkErr",code)}catch(e){}
     let qs=location.search;if(q.has("error")||q.has("error_code")){["error","error_code","error_description"].forEach(k=>q.delete(k));qs=q.toString()?"?"+q.toString():""}
     try{history.replaceState(null,"",location.pathname+qs)}catch(e){}return code})();
->>>>>>> origin/main
   sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,CFG.schema?{db:{schema:CFG.schema},auth:{storageKey:"sb-"+CFG.schema+"-auth-token"}}:{});
   db=makeDb(sb);canWrite=false;
   if(window.SETUP_WAIT)suRefresh().catch(()=>{window.SETUP_WAIT=false;render()});
