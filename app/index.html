@@ -120,8 +120,8 @@
   }
   function check(path){return fetch(path+"team.js",{method:"HEAD",cache:"no-cache"}).then(function(r){return r.ok},function(){return true})}
   function err(t){$("err").textContent=t||""}
-  $("joinForm").addEventListener("submit",function(ev){
-    ev.preventDefault();err("");
+  $("joinForm").addEventListener("submit",function(e){
+    e.preventDefault();err("");
     var raw=$("code").value.trim();if(!raw){err("Type the code your coach gave you.");return}
     $("go").disabled=true;$("go").textContent="Finding your team…";
     var done=function(){$("go").disabled=false;$("go").textContent="Open my team"};
