@@ -69,6 +69,12 @@
     <p class="muted" id="webNote" hidden>This page is for the Touchline Tales app. It works in a browser too: it opens your team's site.</p>
   </section>
 
+  <section id="newTeam" class="card">
+    <h2 style="font:700 22px/1.2 Oswald,sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:0 0 8px">Coach? Set up your team</h2>
+    <p class="muted" style="margin:0">New to Touchline Tales? Type your team's name and your email and your team's own site opens straight away. Add players and fixtures, and try a live match. It's free to try.</p>
+    <a class="btn" id="startTeam" href="../try/?ref=app">Start a new team</a>
+  </section>
+
   <p class="foot"><a href="../support/">Help</a> · <a href="../privacy/">Privacy</a> · <a href="../delete-account/">Delete my data</a></p>
 </main>
 <script>
@@ -114,8 +120,8 @@
   }
   function check(path){return fetch(path+"team.js",{method:"HEAD",cache:"no-cache"}).then(function(r){return r.ok},function(){return true})}
   function err(t){$("err").textContent=t||""}
-  $("joinForm").addEventListener("submit",function(ev){
-    ev.preventDefault();err("");
+  $("joinForm").addEventListener("submit",function(e){
+    e.preventDefault();err("");
     var raw=$("code").value.trim();if(!raw){err("Type the code your coach gave you.");return}
     $("go").disabled=true;$("go").textContent="Finding your team…";
     var done=function(){$("go").disabled=false;$("go").textContent="Open my team"};
@@ -128,6 +134,8 @@
     }).catch(function(){done();err("Couldn't check the code. Check your signal and try again.")});
   });
   $("code").addEventListener("input",function(){var v=this.value;this.classList.toggle("link",/[\/.]/.test(v));err("")});
+  // a coach who found the app on the App Store: the instant trial (try/), which then shows in "Your teams" (try/app.js NATIVE list)
+  $("startTeam").addEventListener("click",function(){ev("app-start-team")});
   $("addAnother").addEventListener("click",function(){$("mine").hidden=true;$("join").hidden=false;$("code").focus()});
   if(!NATIVE)$("webNote").hidden=false;else $("fromWeb").hidden=false;
   ttLog({p_path:"/app/"});if(!store.get("ttapp.seen")){store.set("ttapp.seen","1");ev("app-first-open")}

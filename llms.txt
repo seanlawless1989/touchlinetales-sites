@@ -2,6 +2,8 @@
 
 > Team websites for grassroots football, rugby union and rugby league teams in the UK. Each team gets its own site in its club's crest and colours: the coach taps goals, assists and subs from the touchline, every parent's phone gets an alert, and the whole season is kept child by child, ending in a printable sticker book. Works on any phone, no app to download. First names only, and team sites are kept out of search engines.
 
+Free iPhone app: https://apps.apple.com/gb/app/id6840618057 (UK App Store). Android parents use the website, which can be saved to the home screen.
+
 Built by Sean L., a grassroots coach at Newton Aycliffe Youth. Contact: hello@touchlinetales.club
 
 ## Price

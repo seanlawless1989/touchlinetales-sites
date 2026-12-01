@@ -58,7 +58,7 @@
       "@type": "FAQPage",
       "mainEntity": [
         { "@type": "Question", "name": "Do parents need to download an app?",
-          "acceptedAnswer": { "@type": "Answer", "text": "No. It's a website that works on any phone. Parents can save it to their home screen so it opens like an app. On iPhones, that's also what turns on goal alerts." } },
+          "acceptedAnswer": { "@type": "Answer", "text": "No. It's a website that works on any phone. On iPhone there's also the free Touchline Tales app on the App Store, with goal alerts built in. Android parents can save the site to their home screen so it opens like an app." } },
         { "@type": "Question", "name": "How much work is it for the coach on matchday?",
           "acceptedAnswer": { "@type": "Answer", "text": "A few taps: the line-up before kick-off, then goals, assists and subs as they happen. Stats, playing time and the results page all update themselves." } },
         { "@type": "Question", "name": "Which sports does it work for?",
@@ -117,21 +117,30 @@
         <a class="btn" href="#try">Try it with your team</a>
         <a class="btn btn-ghost" href="demo/" data-demo>Try the demo site</a>
       </div>
+      <div class="app-badge-row" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 16px">
+        <a href="https://apps.apple.com/gb/app/id6840618057" rel="noopener" aria-label="Download Touchline Tales on the App Store"><img src="assets/app-store-badge.svg" alt="Download on the App Store" width="150" height="50" style="display:block"></a>
+        <span class="small">The free Touchline Tales app for iPhone. Android parents use the website.</span>
+      </div>
       <p class="hero-diff">Fair playing time tracked, and a sticker book at the end of it.</p>
-      <!-- Free-for-life club places (Sean, 28 Nov 2026: "next five clubs are free for life"). One entry per taken place in
-           data-teams ("Club name|INITIALS|#colour"), names only with the club's say-so. home.js draws the count and the five
-           slots from it. The first five founding teams (Darlington, Newton Aycliffe x3, Washington Athletic) stay free too. -->
-      <div class="founding" data-total="5" data-label="free-for-life club places left" data-full="All 5 free-for-life club places are taken. Thank you!" data-open="Your club?"
-        data-teams="">
-        <p class="founding-count"><b class="founding-left">5 of 5</b> free-for-life club places left</p>
-        <ol class="founding-slots" aria-label="Free-for-life club places">
+      <!-- Free-for-life places (Sean, 1 Dec 2026: "add the five clubs back ... keep the space for teams 6 - 10").
+           Places 1-5 are the founding teams; places 6-10 are the next five clubs (free for life, every team). Add a joining club
+           to the END of data-teams ("Club name|INITIALS|#colour"), names only with the club's say-so. home.js draws the count and slots. -->
+      <div class="founding" data-total="10" data-label="free-for-life club places left" data-full="All 10 free-for-life places are taken. Thank you!" data-open="Your club?"
+        data-teams="Darlington United U14s|DU|#ED1B24;Newton Aycliffe U9s|NA|#2235E8;Newton Aycliffe U11s Wildcats|NA|#2235E8;Newton Aycliffe U11s Pumas|NA|#2235E8;Washington Athletic|WA|#27207A">
+        <p class="founding-count"><b class="founding-left">5 of 10</b> free-for-life club places left</p>
+        <ol class="founding-slots" aria-label="Free-for-life places">
+          <li class="taken" style="--kit:#ED1B24"><span class="crest" aria-hidden="true">DU</span><span class="slot-name">Darlington United U14s</span></li>
+          <li class="taken" style="--kit:#2235E8"><span class="crest" aria-hidden="true">NA</span><span class="slot-name">Newton Aycliffe U9s</span></li>
+          <li class="taken" style="--kit:#2235E8"><span class="crest" aria-hidden="true">NA</span><span class="slot-name">Newton Aycliffe U11s Wildcats</span></li>
+          <li class="taken" style="--kit:#2235E8"><span class="crest" aria-hidden="true">NA</span><span class="slot-name">Newton Aycliffe U11s Pumas</span></li>
+          <li class="taken" style="--kit:#27207A"><span class="crest" aria-hidden="true">WA</span><span class="slot-name">Washington Athletic</span></li>
           <li class="open"><a href="#try"><span class="crest" aria-hidden="true">?</span><span class="slot-name">Your club?</span></a></li>
           <li class="open"><a href="#try"><span class="crest" aria-hidden="true">?</span><span class="slot-name">Your club?</span></a></li>
           <li class="open"><a href="#try"><span class="crest" aria-hidden="true">?</span><span class="slot-name">Your club?</span></a></li>
           <li class="open"><a href="#try"><span class="crest" aria-hidden="true">?</span><span class="slot-name">Your club?</span></a></li>
           <li class="open"><a href="#try"><span class="crest" aria-hidden="true">?</span><span class="slot-name">Your club?</span></a></li>
         </ol>
-        <p class="small">The next five clubs to join pay nothing, ever, for every team. Everyone else: <b>first month free</b>, then £5 a month per team, free setup, cancel anytime.</p>
+        <p class="small">Our five founding teams are free for life, and the next five clubs to join are too, for every team. Everyone else: <b>first month free</b>, then £5 a month per team, free setup, cancel anytime.</p>
       </div>
     </div>
 
@@ -389,8 +398,8 @@
           <li>Live match mode for the coach: tap goals, assists and subs from the touchline</li>
           <li>Phone alerts for the line-up, kick-off, goals, half time and full time</li>
           <li>Live score, pitch view and commentary for parents who can't be there</li>
-          <li>Works on any phone, no app to download</li>
-          <li>Save to the home screen so it opens like an app</li>
+          <li>Works on any phone, no download needed</li>
+          <li>Free iPhone app on the <a href="https://apps.apple.com/gb/app/id6840618057" rel="noopener">App Store</a>, or save the site to any phone's home screen</li>
         </ul>
       </div>
       <div>
@@ -664,7 +673,7 @@
     <h2>Good to know</h2>
     <details>
       <summary>Do parents need to download an app?</summary>
-      <p>No. It's a website that works on any phone. Parents can save it to their home screen so it opens like an app. On iPhones, that's also what turns on goal alerts.</p>
+      <p>No. It's a website that works on any phone. On iPhone there's also the free Touchline Tales app on the <a href="https://apps.apple.com/gb/app/id6840618057" rel="noopener">App Store</a>, with goal alerts built in. Android parents can save the site to their home screen so it opens like an app.</p>
     </details>
     <details>
       <summary>How much work is it for the coach on matchday?</summary>
@@ -709,6 +718,7 @@
     <nav class="foot-links small" aria-label="More from Touchline Tales">
       <a href="pricing/">Pricing</a>
       <a href="about/">About</a>
+      <a href="https://apps.apple.com/gb/app/id6840618057" rel="noopener">iPhone app</a>
       <a href="/blog/" data-blog-link>Blog</a>
       <a href="guides/share-results-with-parents/">Guide: sharing results with parents</a>
       <a href="guides/welfare-officer-checklist/">Guide: a welfare officer's checklist</a>
