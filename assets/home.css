@@ -246,7 +246,7 @@ details p{padding:0 22px 18px;margin:0}
 .founding-slots li.open .crest{background:none;color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
 .founding-slots li.open .slot-name{color:var(--gold)}
 .founding-slots li.open a:hover .crest{background:var(--gold);color:var(--night)}
-@media (max-width:440px){.founding-slots{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:440px){.founding-slots{gap:5px}.founding-slots li{padding:8px 2px 6px}.founding-slots li.open{padding:6.5px 0.5px 4.5px}.founding-slots .crest{width:28px;height:32px;font-size:11px}.founding-slots .slot-name{font-size:9.5px;line-height:1.2;overflow-wrap:anywhere}}
 /* The two things no group chat does, under the hero buttons */
 .hero-diff{margin:0 0 22px;padding-left:12px;border-left:3px solid var(--gold);color:var(--chalk);font-weight:500;font-size:17px;max-width:34em}
 .founding .small{margin:0}
