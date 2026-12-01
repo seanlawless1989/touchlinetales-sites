@@ -11,7 +11,9 @@ self.TEAM = {
   tagline: "Youth Football Club · Girls",        // under the name in the masthead
   appName: "NAYFC U9s",                          // home-screen app name and calendar name
   siteUrl: "https://touchlinetales.club/newton-aycliffe-u9s",
-  club: { name: "Newton Aycliffe", url: "https://touchlinetales.club/newton-aycliffe/" },   // "All Newton Aycliffe teams" link in the masthead
+  club: { id: "newton-aycliffe", name: "Newton Aycliffe", url: "https://touchlinetales.club/newton-aycliffe/" },   // "All Newton Aycliffe teams" link in the masthead
+  fullTimeUrl: "https://fulltime.thefa.com/index.html?selectedSeason=592151960&selectedFixtureGroupAgeGroup=0&selectedDivision=223971786&selectedCompetition=0",   // U9 Girls Division One on FA Full-Time (Open our Full-Time fixtures button)
+  fullTimeName: "Newton Aycliffe",
   supportName: "Sean",                           // who coaches message on matchday (Help page)
 
   league: "Russell Foster League",               // shown wherever a game's competition is "League"
@@ -48,5 +50,6 @@ self.TEAM = {
   cheer: "💙💛",
 
   // Key prefix for things this site remembers on each phone. Keep it unchanged once a team is live.
+  area: { name: "Newton Aycliffe", lat: 54.618, lon: -1.572 },   // home town: match-day weather looks venues up near here
   storageKey: "nayfc"
 };

@@ -7,6 +7,12 @@
 <meta name="theme-color" content="#1d6b45">
 <title>Turnstile</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Turnstile">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
@@ -17,7 +23,7 @@
 :root{
   --paper:#eef1ec; --card:#ffffff; --ink:#15211b; --muted:#5b6b62; --line:#d3dbd5;
   --pitch:#1d6b45; --pitch-2:#e3efe7; --amber:#f2b134; --amber-ink:#4a3200; --claret:#8c2341;
-  --sea:#cfdde3; --land:#f7f8f4; --border:#b9c6be; --pin-todo:#8fa197;
+  --sea:#dde9ee; --land:#fbfcf9; --border:#c9d4cd; --pin-todo:#8fa197;
   --display:"Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
   --body:"Barlow", "Helvetica Neue", Arial, sans-serif;
   --mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
@@ -26,11 +32,11 @@
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --paper:#0f1713; --card:#17221c; --ink:#e7eee9; --muted:#93a59a; --line:#2a3a31;
   --pitch:#3fae76; --pitch-2:#1b2d23; --amber:#f2b134; --amber-ink:#2b1d00; --claret:#e0698c;
-  --sea:#0b1418; --land:#1d2a23; --border:#33463b; --pin-todo:#5f7468; --shadow:0 10px 30px rgba(0,0,0,.5); color-scheme:dark }}
+  --sea:#cfdee6; --land:#f3f5f0; --border:#b5c3ba; --pin-todo:#7d9184; --shadow:0 10px 30px rgba(0,0,0,.5); color-scheme:dark }}
 :root[data-theme="dark"]{
   --paper:#0f1713; --card:#17221c; --ink:#e7eee9; --muted:#93a59a; --line:#2a3a31;
   --pitch:#3fae76; --pitch-2:#1b2d23; --amber:#f2b134; --amber-ink:#2b1d00; --claret:#e0698c;
-  --sea:#0b1418; --land:#1d2a23; --border:#33463b; --pin-todo:#5f7468; --shadow:0 10px 30px rgba(0,0,0,.5); color-scheme:dark }
+  --sea:#cfdee6; --land:#f3f5f0; --border:#b5c3ba; --pin-todo:#7d9184; --shadow:0 10px 30px rgba(0,0,0,.5); color-scheme:dark }
 *{box-sizing:border-box}
 html,body{margin:0}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -52,6 +58,19 @@ button{cursor:pointer}
 .wordmark{font-family:var(--display);font-weight:900;font-size:34px;letter-spacing:.04em;line-height:.9;text-transform:uppercase}
 .tagline{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.85;margin-top:3px}
 .mast .spacer{flex:1}
+.getapp{border:1.5px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:999px;padding:8px 12px;font-weight:700;font-size:13px}
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.invlink{font:600 13px/1.4 var(--mono);word-break:break-all;background:var(--paper,#f4f5f1);border:1px dashed var(--border);border-radius:10px;padding:10px 12px}
+.share3{display:flex;gap:8px;flex-wrap:wrap}
+.alertask{text-align:center}
+.alertask .big{font-size:44px;line-height:1}
+@media (max-width:560px){.mast .getapp{padding:6px 9px;font-size:12px}}
+.bell{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.18);color:#fff}
+.bell .dot{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--amber);color:var(--amber-ink);font:800 11px/18px var(--mono);border:2px solid var(--pitch)}
+.newsrow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.newsrow.fresh b{color:var(--pitch)}
+.newsrow .when{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+.alertbox{background:var(--pitch-2);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:14px}
 .me{display:flex;align-items:center;gap:8px;font-size:13px;background:rgba(0,0,0,.18);padding:6px 10px 6px 6px;border-radius:999px}
 .me img{width:26px;height:26px;border-radius:50%}
 .me button{background:none;border:0;color:#fff;text-decoration:underline;padding:0}
@@ -96,6 +115,16 @@ h2{font-family:var(--display);font-weight:800;font-size:28px;letter-spacing:.02e
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .stage{position:relative;height:clamp(420px,68vh,760px);border-radius:16px;overflow:hidden;background:var(--sea);border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none}
 .stage svg{position:absolute;inset:0;width:100%;height:100%}
+.tiles{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.tiles img{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;opacity:0;transition:opacity .25s}
+.tiles img.on{opacity:1}
+.attrib{position:absolute;right:6px;bottom:4px;z-index:3;font-size:10px;color:#33453b;background:rgba(255,255,255,.75);padding:1px 6px;border-radius:6px;max-width:60%;text-align:right}
+.attrib a{color:inherit}
+.stage.sat{background:#0d1a20}
+.stage.sat .maplabel{color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000}
+.stage.sat .pin .head{border-color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+.stage.sat .pin .tail{background:#fff}
+.stage.sat .dot{background:#fff;border-color:#1b2a22;box-shadow:0 0 0 1.5px rgba(255,255,255,.7)}
 .stage svg path{fill:var(--land);stroke:var(--border);stroke-width:1px;vector-effect:non-scaling-stroke}
 .pins{position:absolute;inset:0;pointer-events:none}
 .pin{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;border:0;padding:0;background:none}
@@ -104,9 +133,33 @@ h2{font-family:var(--display);font-weight:800;font-size:28px;letter-spacing:.02e
 .pin.mine .head{background:var(--pitch);color:#fff}
 .dot{position:absolute;width:9px;height:9px;border-radius:50%;transform:translate(-50%,-50%);background:var(--card);border:2px solid var(--pin-todo);pointer-events:auto;padding:0}
 .dot:hover{border-color:var(--ink)}
-.maplabel{position:absolute;transform:translate(-50%,6px);font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;pointer-events:none;text-shadow:0 0 3px var(--land),0 0 3px var(--land)}
+.maplabel{position:absolute;transform:translate(-50%,6px);font-size:11px;font-weight:600;color:#33453b;white-space:nowrap;pointer-events:none;text-shadow:0 0 3px var(--land),0 0 3px var(--land)}
 .zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:3}
 .zoom button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:18px}
+.mapgrid{display:grid;gap:14px}
+.pin.ghost .head{background:var(--card);border-style:dashed;color:var(--ink);backdrop-filter:blur(2px)}
+.pin.ghost .tail{opacity:.4}
+.pin.ghost{opacity:.85}
+.tag.drive{background:transparent;border:1.5px dashed var(--muted);color:var(--muted)}
+.drivenote{background:var(--pitch-2);border:1.5px dashed var(--pitch);border-radius:12px;padding:10px 12px;font-size:13px}
+.modebox{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modebox button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;color:inherit}
+.modebox button small{color:var(--muted);font-size:12px}
+.modebox button[aria-checked="true"]{border-color:var(--pitch);background:var(--pitch-2);box-shadow:inset 0 0 0 1px var(--pitch)}
+.modebox #m-drive[aria-checked="true"]{border-style:dashed}
+@media (min-width:1100px){.mapgrid{grid-template-columns:minmax(0,1fr) 300px}.facts{max-height:clamp(420px,68vh,760px);overflow:auto}}
+.facts{display:flex;flex-direction:column;gap:8px}
+.facthead{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#15211b,#1d6b45);color:#fff;border-radius:14px;padding:12px 14px}
+.facthead h3{margin:0;font:900 22px/1 var(--display);text-transform:uppercase;letter-spacing:.02em}
+.facthead button{background:var(--amber);color:var(--amber-ink);border:0;border-radius:999px;padding:6px 12px;font-weight:800;font-size:13px}
+.factlist{display:grid;gap:8px}
+@media (min-width:600px) and (max-width:1099px){.factlist{grid-template-columns:1fr 1fr}}
+.fact{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:12px;padding:10px 12px}
+.fact .fi{flex:none;width:30px;height:30px;border-radius:50%;background:var(--pitch);display:grid;place-items:center}
+.fact .fi svg{width:18px;height:18px}
+.fact small{display:block;font:700 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.fact b{display:block;font:900 22px/1.05 var(--display);margin:2px 0}
+.fact p{margin:0;font-size:13px;color:var(--muted)}
 .legend{position:absolute;left:10px;bottom:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;display:flex;gap:12px;flex-wrap:wrap;z-index:3;max-width:calc(100% - 20px)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--ink)}
@@ -226,7 +279,7 @@ footer.site a{color:inherit}
 .modal header h3{margin:0;font-family:var(--display);font-weight:800;font-size:26px;text-transform:uppercase}
 .modal .x{margin-left:auto;background:none;border:0;font-size:24px;color:var(--muted)}
 .modal form{padding:16px 18px 18px;display:flex;flex-direction:column;gap:14px}
-label.f{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600}
+label.f,div.f{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600}
 label.f input,label.f textarea,label.f select,.f-in{padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);font-weight:400;width:100%}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (max-width:480px){.grid2{grid-template-columns:1fr}}
@@ -279,6 +332,9 @@ label.f input,label.f textarea,label.f select,.f-in{padding:10px 12px;border:1.5
       <div><div class="wordmark">Turnstile</div><div class="tagline">Click in. Pin it. Rate the pie.</div></div>
     </div>
     <div class="spacer"></div>
+    <button class="getapp" id="getApp" type="button" hidden>Get the app</button>
+    <button class="getapp" id="invite" type="button" hidden>Invite mates</button>
+    <button class="bell" id="bell" type="button" aria-label="What's new" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="dot" id="bellN" hidden></span></button>
     <div class="me" id="me" hidden></div>
     <button class="btn btn-amber" id="checkinBtn" type="button">+ Check in</button>
   </div>
@@ -309,17 +365,23 @@ label.f input,label.f textarea,label.f select,.f-in{padding:10px 12px;border:1.5
       <div class="sportbar" id="sportBar" role="group" aria-label="Sport"></div>
       <button class="chip" id="fTodo" aria-pressed="true" type="button">Show grounds still to do</button>
       <button class="chip" id="fMine" aria-pressed="false" type="button">Only my grounds</button>
+      <button class="chip" id="fDrive" aria-pressed="true" type="button">Show drive-bys</button>
       <button class="chip" id="fUK" type="button">UK &amp; Ireland</button>
       <button class="chip" id="fEU" type="button">Europe</button>
       <button class="chip" id="fAM" type="button">Americas</button>
       <button class="chip" id="fWD" type="button">Whole world</button>
     </div>
+    <div class="mapgrid">
     <div class="stage" id="stage">
       <svg id="land" preserveAspectRatio="none"></svg>
+      <div class="tiles" id="tiles" aria-hidden="true"></div>
+      <div class="attrib" id="attrib" hidden></div>
       <div class="pins" id="pins"></div>
       <div class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button></div>
-      <div class="legend"><span><i style="background:var(--amber)"></i>Visited by the group</span><span><i style="background:var(--pitch)"></i>You've been</span><span><i style="background:var(--card);border-color:var(--pin-todo)"></i>Still to do</span></div>
+      <div class="legend"><span><i style="background:var(--amber)"></i>Visited by the group</span><span><i style="background:var(--pitch)"></i>You've been</span><span><i style="background:var(--card);border-color:var(--pin-todo)"></i>Still to do</span><span><i style="background:transparent;border-style:dashed"></i>Drive-by</span></div>
       <div class="pickbanner" id="pickBanner" hidden>Tap the map where the ground is <button type="button" id="pickCancel">Cancel</button></div>
+    </div>
+    <aside class="facts" id="facts" aria-label="Fact file"></aside>
     </div>
   </section>
 
@@ -350,14 +412,14 @@ label.f input,label.f textarea,label.f select,.f-in{padding:10px 12px;border:1.5
 <div id="sheetHost"></div>
 <div id="modalHost"></div>
 <div id="toastHost"></div>
-<footer class="site wrap">Turnstile is a little side project hosted by <a href="/">Touchline Tales</a>. <button class="linkbtn" type="button" id="myCode" hidden>Show my login code</button> <button class="linkbtn" type="button" id="signOut" hidden>Sign out on this phone</button></footer>
+<footer class="site wrap">Turnstile is a little side project hosted by <a href="/">Touchline Tales</a>. <button class="linkbtn" type="button" id="myCode" hidden>Show my login code</button> <button class="linkbtn" type="button" id="signOut" hidden>Sign out on this phone</button> <span class="ver" style="opacity:.6">Version 25 Oct, 5.15pm</span></footer>
 
 <script>
 // [club, ground, lat, lng, group, aliases]
 const GROUNDS_RAW = [
 // Premier League 2025-26
-["Arsenal","Emirates Stadium",51.5549,-0.1084,"PL","ashburton grove|gunners"],
-["Aston Villa","Villa Park",52.5092,-1.8847,"PL","villa"],
+["Arsenal","Emirates Stadium",51.5549,-0.1084,"PL","ashburton grove|gunners|arsenal women","FB,WF"],
+["Aston Villa","Villa Park",52.5092,-1.8847,"PL","villa|aston villa women|villa women|wsl","FB,WF"],
 ["AFC Bournemouth","Vitality Stadium",50.7352,-1.8384,"PL","dean court|bournemouth|cherries"],
 ["Brentford","Gtech Community Stadium",51.4908,-0.2888,"PL","brentford community stadium|bees"],
 ["Brighton & Hove Albion","American Express Stadium",50.8616,-0.0837,"PL","amex|falmer|brighton|seagulls"],
@@ -379,13 +441,13 @@ const GROUNDS_RAW = [
 // Championship
 ["Birmingham City","St Andrew's",52.4757,-1.8682,"CH","st andrews|st andrews knighthead park|blues"],
 ["Blackburn Rovers","Ewood Park",53.7286,-2.4892,"CH","blackburn|rovers"],
-["Bristol City / Bristol Bears","Ashton Gate",51.4400,-2.6203,"CH","robins|bristol bears","FB,RU"],
-["Charlton Athletic","The Valley",51.4865,0.0364,"CH","charlton|addicks"],
+["Bristol City / Bristol Bears","Ashton Gate",51.44,-2.6203,"CH","robins|bristol bears|bristol city women|wsl 2","FB,RU,WF"],
+["Charlton Athletic","The Valley",51.4865,0.0364,"CH","charlton|addicks|charlton women|wsl 2","FB,WF"],
 ["Coventry City","Coventry Building Society Arena",52.4481,-1.4956,"CH","ricoh arena|cbs arena|coventry|sky blues"],
 ["Derby County","Pride Park",52.9150,-1.4473,"CH","pride park stadium|derby|rams"],
 ["Hull City / Hull FC","MKM Stadium",53.7462,-0.3677,"CH","kc stadium|kcom stadium|hull|tigers|hull fc","FB,RL"],
-["Ipswich Town","Portman Road",52.0545,1.1447,"CH","ipswich|tractor boys"],
-["Leicester City","King Power Stadium",52.6204,-1.1422,"CH","walkers stadium|leicester|foxes"],
+["Ipswich Town","Portman Road",52.0545,1.1447,"CH","ipswich|tractor boys|ipswich town women|ipswich women|wsl 2","FB,WF"],
+["Leicester City","King Power Stadium",52.6204,-1.1422,"CH","walkers stadium|leicester|foxes|leicester women|leicester city women|wsl","FB,WF"],
 ["Middlesbrough","Riverside Stadium",54.5782,-1.2170,"CH","boro|the riverside"],
 ["Millwall","The Den",51.4859,-0.0509,"CH","new den|lions"],
 ["Norwich City","Carrow Road",52.6222,1.3092,"CH","norwich|canaries"],
@@ -393,9 +455,9 @@ const GROUNDS_RAW = [
 ["Portsmouth","Fratton Park",50.7964,-1.0639,"CH","pompey"],
 ["Preston North End","Deepdale",53.7722,-2.6881,"CH","preston|pne"],
 ["Queens Park Rangers","Loftus Road",51.5093,-0.2322,"CH","qpr|kiyan prince foundation stadium|mattioli woods"],
-["Sheffield United","Bramall Lane",53.3703,-1.4709,"CH","sheff utd|sheffield utd|blades"],
+["Sheffield United","Bramall Lane",53.3703,-1.4709,"CH","sheff utd|sheffield utd|blades|sheffield united women|wsl 2","FB,WF"],
 ["Sheffield Wednesday","Hillsborough",53.4114,-1.5006,"CH","sheff wed|wednesday|owls"],
-["Southampton","St Mary's Stadium",50.9058,-1.3910,"CH","st marys|saints"],
+["Southampton","St Mary's Stadium",50.9058,-1.391,"CH","st marys|saints|southampton women|saints women|wsl 2","FB,WF"],
 ["Stoke City","bet365 Stadium",52.9884,-2.1755,"CH","britannia stadium|stoke|potters"],
 ["Swansea City","Swansea.com Stadium",51.6428,-3.9351,"CH","liberty stadium|swansea|swans"],
 ["Watford","Vicarage Road",51.6498,-0.4015,"CH","hornets"],
@@ -412,7 +474,7 @@ const GROUNDS_RAW = [
 ["Doncaster Rovers","Eco-Power Stadium",53.5098,-1.1139,"L1","keepmoat stadium|doncaster|donny"],
 ["Exeter City","St James Park",50.7307,-3.5211,"L1","exeter|grecians"],
 ["Huddersfield Town / Giants","John Smith's Stadium",53.6543,-1.7684,"L1","accu stadium|galpharm|mcalpine|huddersfield|terriers|huddersfield giants","FB,RL"],
-["Leyton Orient","Brisbane Road",51.5601,-0.0127,"L1","gaughan group stadium|breyer group stadium|matchroom stadium|orient|os"],
+["Leyton Orient","Brisbane Road",51.5601,-0.0127,"L1","gaughan group stadium|breyer group stadium|matchroom stadium|orient|os|tottenham women|spurs women|tottenham hotspur women|wsl","FB,WF"],
 ["Lincoln City","LNER Stadium",53.2183,-0.5408,"L1","sincil bank|lincoln|imps"],
 ["Luton Town","Kenilworth Road",51.8843,-0.4316,"L1","luton|hatters"],
 ["Mansfield Town","Field Mill",53.1381,-1.2005,"L1","one call stadium|mansfield|stags"],
@@ -431,12 +493,12 @@ const GROUNDS_RAW = [
 ["Barnet","The Hive",51.6027,-0.2944,"L2","hive london|bees barnet"],
 ["Barrow","Holker Street",54.1243,-3.2370,"L2","surety arena|barrow afc|bluebirds barrow"],
 ["Bristol Rovers","Memorial Stadium",51.4862,-2.5832,"L2","the mem|bristol rovers|gas"],
-["Bromley","Hayes Lane",51.3903,0.0203,"L2","bromley"],
+["Bromley","Hayes Lane",51.3903,0.0203,"L2","bromley|london city lionesses|lcl|wsl","FB,WF"],
 ["Cambridge United","Abbey Stadium",52.2121,0.1542,"L2","cledara abbey stadium|cambridge|the abbey|us"],
 ["Cheltenham Town","Whaddon Road",51.9061,-2.0602,"L2","completely suzuki stadium|jonny-rocks stadium|cheltenham|robins cheltenham"],
 ["Chesterfield","SMH Group Stadium",53.2537,-1.4249,"L2","proact stadium|b2net stadium|technique stadium|spireites"],
 ["Colchester United","JobServe Community Stadium",51.9233,0.8978,"L2","colchester community stadium|weston homes community stadium|colchester|us colchester"],
-["Crawley Town","Broadfield Stadium",51.0999,-0.1947,"L2","broadfield|crawley"],
+["Crawley Town","Broadfield Stadium",51.0999,-0.1947,"L2","broadfield|crawley|brighton women|brighton and hove albion women|wsl","FB,WF"],
 ["Crewe Alexandra","Gresty Road",53.0874,-2.4357,"L2","mornflake stadium|alexandra stadium|crewe|railwaymen"],
 ["Fleetwood Town","Highbury Stadium",53.9166,-3.0249,"L2","fleetwood|cod army"],
 ["Gillingham","Priestfield Stadium",51.3843,0.5607,"L2","priestfield|mems priestfield|gills"],
@@ -444,7 +506,7 @@ const GROUNDS_RAW = [
 ["Harrogate Town","Wetherby Road",53.9926,-1.5175,"L2","envirovent stadium|harrogate"],
 ["Milton Keynes Dons","Stadium MK",52.0096,-0.7333,"L2","mk dons|stadiummk"],
 ["Newport County / Dragons","Rodney Parade",51.5885,-2.9877,"L2","newport|exiles|dragons rfc|dragons","FB,RU"],
-["Notts County","Meadow Lane",52.9425,-1.1373,"L2","notts county|magpies notts"],
+["Notts County","Meadow Lane",52.9425,-1.1373,"L2","notts county|magpies notts|nottingham forest women|forest women|wsl 2","FB,WF"],
 ["Oldham Athletic","Boundary Park",53.5553,-2.1288,"L2","oldham|latics oldham"],
 ["Salford City","Peninsula Stadium",53.5133,-2.2768,"L2","moor lane|salford"],
 ["Shrewsbury Town","Croud Meadow",52.6886,-2.7491,"L2","new meadow|montgomery waters meadow|greenhous meadow|shrewsbury|shrews"],
@@ -453,15 +515,15 @@ const GROUNDS_RAW = [
 ["Walsall","Bescot Stadium",52.5655,-1.9908,"L2","poundland bescot|banks's stadium|bescot|saddlers"],
 // Non-league and national
 ["Wembley","Wembley Stadium",51.5560,-0.2796,"OT","national stadium|nfl london|challenge cup final","FB,RL,NFL"],
-["Morecambe","Mazuma Mobile Stadium",54.0614,-2.8689,"OT","globe arena|morecambe|shrimps"],
-["Sutton United","Gander Green Lane",51.3654,-0.1953,"OT","vbs community stadium|sutton"],
-["Forest Green Rovers","The New Lawn",51.6990,-2.2380,"OT","new lawn|forest green|fgr"],
-["York City / York Knights","LNER Community Stadium",53.9844,-1.0526,"OT","york community stadium|york|york knights","FB,RL"],
-["Hartlepool United","Victoria Park",54.6890,-1.2123,"OT","suit direct stadium|prestige group stadium|hartlepool|pools"],
-["Southend United","Roots Hall",51.5490,0.7016,"OT","southend|shrimpers"],
-["Carlisle United","Brunton Park",54.8957,-2.9135,"OT","carlisle|cumbrians"],
-["Scunthorpe United","Glanford Park",53.5867,-0.6946,"OT","sands venue stadium|scunthorpe|iron"],
-["Wealdstone","Grosvenor Vale",51.5839,-0.4017,"OT","wealdstone"],
+["Morecambe","Mazuma Mobile Stadium",54.0614,-2.8689,"NL","globe arena|morecambe|shrimps"],
+["Sutton United","Gander Green Lane",51.3654,-0.1953,"NL","vbs community stadium|sutton|crystal palace women|palace women|wsl 2","FB,WF"],
+["Forest Green Rovers","The New Lawn",51.699,-2.238,"NL","new lawn|forest green|fgr"],
+["York City / York Knights","LNER Community Stadium",53.9844,-1.0526,"NL","york community stadium|york|york knights","FB,RL"],
+["Hartlepool United","Victoria Park",54.689,-1.2123,"NL","suit direct stadium|prestige group stadium|hartlepool|pools"],
+["Southend United","Roots Hall",51.549,0.7016,"NL","southend|shrimpers"],
+["Carlisle United","Brunton Park",54.8957,-2.9135,"NL","carlisle|cumbrians"],
+["Scunthorpe United","Glanford Park",53.5867,-0.6946,"NL","sands venue stadium|scunthorpe|iron"],
+["Wealdstone","Grosvenor Vale",51.5839,-0.4017,"NL","wealdstone"],
 // Scotland
 ["Celtic","Celtic Park",55.8497,-4.2055,"SC","parkhead|paradise"],
 ["Rangers","Ibrox Stadium",55.8530,-4.3092,"SC","ibrox|gers"],
@@ -486,7 +548,7 @@ const GROUNDS_RAW = [
 ["Northern Ireland","Windsor Park",54.5826,-5.9549,"OT","national football stadium at windsor park|linfield"],
 ["Shamrock Rovers","Tallaght Stadium",53.2859,-6.3735,"OT","tallaght"],
 // Historic grounds
-["Everton (former)","Goodison Park",53.4388,-2.9663,"HI","goodison|grand old lady"],
+["Everton (former)","Goodison Park",53.4388,-2.9663,"WSL","goodison|grand old lady|everton women|wsl","FB,WF"],
 ["Arsenal (former)","Highbury",51.5577,-0.1027,"HI","arsenal stadium highbury"],
 ["West Ham (former)","Boleyn Ground",51.5321,0.0393,"HI","upton park|boleyn"],
 ["Manchester City (former)","Maine Road",53.4453,-2.2450,"HI","maine road"],
@@ -554,6 +616,119 @@ const GROUNDS_RAW = [
 ["Legia Warsaw","Stadion Wojska Polskiego",52.2206,21.0405,"EU","legia"],
 ["Malmö FF","Eleda Stadion",55.5853,12.9875,"EU","malmo"],
 ["Rosenborg","Lerkendal Stadion",63.4125,10.4044,"EU","lerkendal|rosenborg"],
+// More of Europe's top leagues (added 2026-10-25)
+// Spain
+["Deportivo La Coruña","Estadio Abanca-Riazor",43.3687,-8.4174,"EU","riazor|deportivo|depor|la coruna|a coruna"],
+["Celta Vigo","Abanca-Balaídos",42.2119,-8.7398,"EU","balaidos|celta|vigo"],
+["Espanyol","RCDE Stadium",41.3479,2.0757,"EU","cornella|espanyol|stage front"],
+["Getafe","Coliseum",40.3257,-3.7146,"EU","coliseum alfonso perez|getafe"],
+["Rayo Vallecano","Estadio de Vallecas",40.3919,-3.6588,"EU","vallecas|rayo"],
+["Osasuna","El Sadar",42.7966,-1.6370,"EU","sadar|osasuna|pamplona"],
+["Mallorca","Estadi Mallorca Son Moix",39.5900,2.6300,"EU","son moix|mallorca|palma"],
+["Alavés","Mendizorrotza",42.8372,-2.6880,"EU","mendizorroza|alaves|vitoria"],
+["Levante","Ciutat de València",39.4947,-0.3644,"EU","ciutat de valencia|levante"],
+["Elche","Estadio Manuel Martínez Valero",38.2671,-0.6634,"EU","martinez valero|elche"],
+["Real Oviedo","Estadio Carlos Tartiere",43.3608,-5.8700,"EU","tartiere|oviedo"],
+["Las Palmas","Estadio de Gran Canaria",28.1000,-15.4567,"EU","gran canaria|las palmas"],
+["Real Valladolid","Estadio José Zorrilla",41.6445,-4.7612,"EU","jose zorrilla|valladolid"],
+["Sporting Gijón","El Molinón",43.5361,-5.6374,"EU","molinon|sporting gijon|gijon"],
+["Málaga","La Rosaleda",36.7340,-4.4265,"EU","rosaleda|malaga"],
+["Real Zaragoza","La Romareda",41.6366,-0.9018,"EU","romareda|zaragoza"],
+["Cádiz","Nuevo Mirandilla",36.5027,-6.2729,"EU","ramon de carranza|mirandilla|cadiz"],
+["Granada","Nuevo Los Cármenes",37.1530,-3.5958,"EU","los carmenes|granada"],
+["Leganés","Estadio Municipal de Butarque",40.3402,-3.7605,"EU","butarque|leganes"],
+["Racing Santander","El Sardinero",43.4762,-3.7934,"EU","sardinero|racing|santander"],
+["Eibar","Ipurua",43.1817,-2.4757,"EU","ipurua|eibar"],
+["Almería","Power Horse Stadium",36.8400,-2.4355,"EU","juegos mediterraneos|almeria"],
+["Tenerife","Estadio Heliodoro Rodríguez López",28.4633,-16.2615,"EU","heliodoro|tenerife"],
+// Belgium
+["KAA Gent","Planet Group Arena",51.0164,3.7344,"EU","ghelamco arena|gent|ghent|aa gent|buffalos"],
+["Standard Liège","Stade Maurice Dufrasne",50.6097,5.5436,"EU","sclessin|standard|liege"],
+["KRC Genk","Cegeka Arena",50.9667,5.5242,"EU","luminus arena|genk"],
+["Royal Antwerp","Bosuil",51.2324,4.4724,"EU","bosuilstadion|antwerp"],
+["Union Saint-Gilloise","Stade Joseph Marien",50.8178,4.3272,"EU","joseph marien|union sg|usg|brussels"],
+["Charleroi","Stade du Pays de Charleroi",50.4145,4.4535,"EU","mambourg|charleroi"],
+["KV Mechelen","AFAS Stadion Achter de Kazerne",51.0372,4.4880,"EU","achter de kazerne|mechelen|malines"],
+["OH Leuven","Den Dreef",50.8653,4.6914,"EU","king power at den dreef|leuven"],
+["Beerschot","Olympisch Stadion Antwerpen",51.1931,4.4040,"EU","kiel|beerschot"],
+// Netherlands
+["AZ Alkmaar","AFAS Stadion",52.6128,4.7420,"EU","az|alkmaar"],
+["FC Twente","De Grolsch Veste",52.2366,6.8377,"EU","grolsch veste|twente|enschede"],
+["FC Utrecht","Stadion Galgenwaard",52.0784,5.1459,"EU","galgenwaard|utrecht"],
+["Heerenveen","Abe Lenstra Stadion",52.9586,5.9378,"EU","abe lenstra|heerenveen"],
+["FC Groningen","Euroborg",53.2063,6.5929,"EU","euroborg|groningen"],
+["Vitesse","GelreDome",51.9632,5.8932,"EU","gelredome|vitesse|arnhem"],
+["NEC Nijmegen","Goffertstadion",51.8241,5.8486,"EU","goffert|nec|nijmegen"],
+["Sparta Rotterdam","Het Kasteel",51.9200,4.4342,"EU","kasteel|sparta"],
+["Go Ahead Eagles","De Adelaarshorst",52.2555,6.1695,"EU","adelaarshorst|go ahead|deventer"],
+["Heracles Almelo","Erve Asito",52.3527,6.6604,"EU","polman stadion|heracles|almelo"],
+["NAC Breda","Rat Verlegh Stadion",51.5774,4.7656,"EU","rat verlegh|nac|breda"],
+["PEC Zwolle","MAC³PARK Stadion",52.5096,6.0807,"EU","mac3park|pec|zwolle"],
+["Fortuna Sittard","Fortuna Sittard Stadion",51.0003,5.8556,"EU","fortuna|sittard"],
+// Portugal
+["Braga","Estádio Municipal de Braga",41.5627,-8.4300,"EU","pedreira|braga"],
+["Vitória de Guimarães","Estádio D. Afonso Henriques",41.4459,-8.3009,"EU","afonso henriques|guimaraes|vitoria sc"],
+["Boavista","Estádio do Bessa",41.1622,-8.6427,"EU","bessa|boavista"],
+["Rio Ave","Estádio dos Arcos",41.3627,-8.7397,"EU","arcos|rio ave|vila do conde"],
+["Famalicão","Estádio Municipal 22 de Junho",41.4036,-8.5214,"EU","22 de junho|famalicao"],
+["Gil Vicente","Estádio Cidade de Barcelos",41.5361,-8.6253,"EU","barcelos|gil vicente"],
+["Marítimo","Estádio do Marítimo",32.6464,-16.9230,"EU","barreiros|maritimo|madeira|funchal"],
+["Estoril","Estádio António Coimbra da Mota",38.7110,-9.3990,"EU","coimbra da mota|estoril"],
+["Moreirense","Parque de Jogos Comendador Joaquim de Almeida Freitas",41.3794,-8.3560,"EU","moreirense|moreira de conegos"],
+// Germany
+["VfL Wolfsburg","Volkswagen Arena",52.4327,10.8039,"EU","vw arena|wolfsburg|wolfsburg women"],
+["Mainz 05","MEWA Arena",49.9839,8.2244,"EU","opel arena|mainz"],
+["SC Freiburg","Europa-Park Stadion",48.0216,7.8297,"EU","freiburg"],
+["TSG Hoffenheim","PreZero Arena",49.2381,8.8876,"EU","rhein neckar arena|sinsheim|hoffenheim"],
+["FC Augsburg","WWK Arena",48.3233,10.8862,"EU","augsburg"],
+["1. FC Heidenheim","Voith-Arena",48.6686,10.1394,"EU","heidenheim"],
+["VfL Bochum","Vonovia Ruhrstadion",51.4900,7.2366,"EU","ruhrstadion|bochum"],
+["Fortuna Düsseldorf","Merkur Spiel-Arena",51.2614,6.7331,"EU","esprit arena|dusseldorf|duesseldorf"],
+["Hannover 96","Heinz von Heiden Arena",52.3600,9.7311,"EU","niedersachsenstadion|hannover|hanover"],
+["1. FC Nürnberg","Max-Morlock-Stadion",49.4263,11.1258,"EU","nurnberg|nuremberg|frankenstadion"],
+["1. FC Kaiserslautern","Fritz-Walter-Stadion",49.4345,7.7766,"EU","betzenberg|kaiserslautern"],
+["Karlsruher SC","BBBank Wildpark",49.0200,8.4130,"EU","wildparkstadion|karlsruhe"],
+["Dynamo Dresden","Rudolf-Harbig-Stadion",51.0405,13.7478,"EU","harbig|dresden"],
+["Hansa Rostock","Ostseestadion",54.0848,12.0948,"EU","ostseestadion|rostock"],
+["Eintracht Braunschweig","Eintracht-Stadion",52.2900,10.5214,"EU","braunschweig|brunswick"],
+["Arminia Bielefeld","SchücoArena",52.0319,8.5167,"EU","alm|bielefeld"],
+["TSV 1860 München","Grünwalder Stadion",48.1110,11.5745,"EU","grunwalder|1860 munich|sechzig"],
+["Holstein Kiel","Holstein-Stadion",54.3493,10.1239,"EU","kiel"],
+["Darmstadt 98","Merck-Stadion am Böllenfalltor",49.8578,8.6724,"EU","bollenfalltor|darmstadt"],
+// Italy
+["Torino","Stadio Olimpico Grande Torino",45.0418,7.6500,"EU","grande torino|torino|toro"],
+["Udinese","Bluenergy Stadium",46.0816,13.2002,"EU","dacia arena|friuli|udinese|udine"],
+["Lecce","Stadio Via del Mare",40.3653,18.2087,"EU","via del mare|lecce"],
+["Cagliari","Unipol Domus",39.1999,9.1376,"EU","cagliari|sardegna arena"],
+["Hellas Verona","Stadio Marcantonio Bentegodi",45.4354,10.9686,"EU","bentegodi|verona|chievo"],
+["Parma","Stadio Ennio Tardini",44.7949,10.3384,"EU","tardini|parma"],
+["Como","Stadio Giuseppe Sinigaglia",45.8138,9.0722,"EU","sinigaglia|como"],
+["Sassuolo","Mapei Stadium",44.7148,10.6498,"EU","citta del tricolore|reggio emilia|sassuolo"],
+["Empoli","Stadio Carlo Castellani",43.7264,10.9550,"EU","castellani|empoli"],
+["Monza","U-Power Stadium",45.5832,9.3079,"EU","brianteo|monza"],
+["Palermo","Stadio Renzo Barbera",38.1527,13.3423,"EU","barbera|la favorita|palermo"],
+["Pisa","Arena Garibaldi",43.7192,10.3993,"EU","garibaldi|pisa"],
+["Cremonese","Stadio Giovanni Zini",45.1414,10.0370,"EU","zini|cremona|cremonese"],
+["Venezia","Stadio Pier Luigi Penzo",45.4277,12.3640,"EU","penzo|venice|venezia"],
+["Salernitana","Stadio Arechi",40.6455,14.8237,"EU","arechi|salerno"],
+["Bari","Stadio San Nicola",41.0848,16.8400,"EU","san nicola|bari"],
+// France
+["OGC Nice","Allianz Riviera",43.7053,7.1926,"EU","nice"],
+["RC Lens","Stade Bollaert-Delelis",50.4329,2.8150,"EU","bollaert|lens"],
+["Stade Rennais","Roazhon Park",48.1075,-1.7128,"EU","route de lorient|rennes"],
+["FC Nantes","Stade de la Beaujoire",47.2560,-1.5246,"EU","beaujoire|nantes"],
+["Girondins de Bordeaux","Matmut Atlantique",44.8973,-0.5615,"EU","nouveau stade de bordeaux|bordeaux"],
+["RC Strasbourg","Stade de la Meinau",48.5600,7.7553,"EU","meinau|strasbourg"],
+["Toulouse FC","Stadium de Toulouse",43.5833,1.4340,"EU","stadium municipal|toulouse"],
+["Montpellier","Stade de la Mosson",43.6222,3.8120,"EU","mosson|montpellier"],
+["Stade de Reims","Stade Auguste-Delaune",49.2467,4.0250,"EU","delaune|reims"],
+["Stade Brestois","Stade Francis-Le Blé",48.4029,-4.4617,"EU","francis le ble|brest"],
+["Le Havre","Stade Océane",49.4988,0.1697,"EU","oceane|le havre|hac"],
+["AJ Auxerre","Stade de l'Abbé-Deschamps",47.7867,3.5886,"EU","abbe deschamps|auxerre"],
+["Angers SCO","Stade Raymond Kopa",47.4604,-0.5306,"EU","jean bouin angers|kopa|angers"],
+["FC Lorient","Stade du Moustoir",47.7489,-3.3693,"EU","moustoir|lorient"],
+["FC Metz","Stade Saint-Symphorien",49.1097,6.1594,"EU","saint symphorien|metz"],
+["Paris FC","Stade Jean-Bouin",48.8433,2.2528,"EU","jean bouin|paris fc"],
 // Americas (MLS)
 ["Atlanta United / Falcons","Mercedes-Benz Stadium",33.7554,-84.4008,"WD","atlanta|atlanta falcons|falcons","FB,NFL"],
 ["Austin FC","Q2 Stadium",30.3878,-97.7193,"WD","austin"],
@@ -573,7 +748,7 @@ const GROUNDS_RAW = [
 ["CF Montréal","Stade Saputo",45.5627,-73.5528,"WD","montreal|saputo"],
 ["Nashville SC","GEODIS Park",36.1301,-86.7658,"WD","nashville"],
 ["New England Revolution / Patriots","Gillette Stadium",42.0909,-71.2643,"WD","new england|foxborough|boston|new england patriots|patriots","FB,NFL"],
-["New York City FC","Yankee Stadium",40.8296,-73.9262,"WD","nycfc|bronx"],
+["New York City FC","Yankee Stadium",40.8296,-73.9262,"WD","nycfc|bronx|new york yankees|yankees|bronx bombers","FB,BB"],
 ["New York Red Bulls","Sports Illustrated Stadium",40.7369,-74.1503,"WD","red bull arena harrison|ny red bulls|harrison"],
 ["Orlando City","Inter&Co Stadium",28.5411,-81.3893,"WD","exploria stadium|orlando"],
 ["Philadelphia Union","Subaru Park",39.8328,-75.3788,"WD","talen energy stadium|philadelphia|chester"],
@@ -614,6 +789,130 @@ const GROUNDS_RAW = [
 ["Urawa Red Diamonds","Saitama Stadium 2002",35.9031,139.7172,"WD","saitama|urawa"],
 ["South Africa","FNB Stadium",-26.2347,27.9825,"WD","soccer city|johannesburg"],
 ["Qatar","Lusail Stadium",25.4206,51.4900,"WD","lusail|iconic stadium"],
+// Women's Super League and WSL 2 (other clubs share grounds listed above)
+["Chelsea Women","Kingsmeadow",51.4053,-0.2817,"WSL","chelsea women|chelsea fc women|wsl","WF"],
+["Manchester City Women","Joie Stadium",53.4847,-2.1945,"WSL","academy stadium|man city women|manchester city women|wsl","WF"],
+["West Ham Women / Dagenham & Redbridge","Chigwell Construction Stadium",51.5479,0.1599,"WSL","victoria road|west ham women|dagenham|daggers|wsl","WF,FB"],
+["Arsenal Women / Boreham Wood","Meadow Park",51.6577,-0.2731,"WSL","arsenal women|boreham wood|borehamwood|wsl","WF,FB"],
+["Birmingham City Women / Solihull Moors","Damson Park",52.4162,-1.7491,"W2","birmingham city women|blues women|solihull moors|sportnation bet stadium|armco arena|wsl 2","WF,FB"],
+["Durham Women","Maiden Castle",54.7642,-1.5617,"W2","durham women|durham university|wsl 2","WF"],
+["Sunderland Women","Eppleton CW",54.8224,-1.4492,"W2","eppleton colliery welfare|hetton|sunderland women|wsl 2","WF"],
+["Portsmouth Women / Havant & Waterlooville","Westleigh Park",50.8616,-0.9946,"W2","portsmouth women|pompey women|havant|hawks|wsl 2","WF,FB"],
+// National League
+["Aldershot Town","Recreation Ground",51.2482,-0.7548,"NL","ebb stadium|aldershot|shots"],
+["Altrincham","Moss Lane",53.3809,-2.3486,"NL","j davidson stadium|altrincham|alty|robins alty"],
+["Boston United","Jakemans Community Stadium",52.9614,-0.0223,"NL","boston|pilgrims"],
+["Braintree Town","Cressing Road",51.8728,0.539,"NL","braintree|iron braintree"],
+["Brackley Town","St James Park",52.0303,-1.1547,"NL","brackley|saints brackley"],
+["Eastleigh","Silverlake Stadium",50.959,-1.3684,"NL","ten acres|eastleigh|spitfires"],
+["FC Halifax Town","The Shay",53.7135,-1.8528,"NL","shay|halifax|shaymen"],
+["Gateshead","Gateshead International Stadium",54.9605,-1.5765,"NL","gateshead|heed|tynesiders"],
+["Rochdale","Spotland",53.6208,-2.1801,"NL","crown oil arena|rochdale|dale"],
+["Tamworth","The Lamb Ground",52.6316,-1.695,"NL","lamb ground|tamworth|lambs"],
+["Woking","Kingfield Stadium",51.3089,-0.5605,"NL","laithwaite community stadium|kingfield|woking|cards"],
+["Yeovil Town","Huish Park",50.9505,-2.674,"NL","yeovil|glovers"],
+// National League North and South, and more non-league
+["Darlington","Blackwell Meadows",54.5047,-1.5592,"NL","darlington|darlo|quakers"],
+["South Shields","Mariners Park",54.9773,-1.4546,"NL","1st cloud arena|filtrona park|south shields|mariners"],
+["Spennymoor Town","Brewery Field",54.699,-1.6015,"NL","spennymoor|moors"],
+["Scarborough Athletic","Flamingo Land Stadium",54.2668,-0.4223,"NL","scarborough|boro scarborough|seadogs"],
+["Chester","Deva Stadium",53.1878,-2.9119,"NL","swansway chester stadium|chester fc|blues chester"],
+["Kidderminster Harriers","Aggborough",52.3821,-2.2381,"NL","kidderminster|harriers"],
+["Hereford","Edgar Street",52.0603,-2.7174,"NL","hereford|bulls"],
+["King's Lynn Town","The Walks",52.7517,0.4024,"NL","kings lynn|linnets"],
+["Chorley","Victory Park",53.6436,-2.637,"NL","chorley|magpies chorley"],
+["Buxton","Silverlands",53.2588,-1.914,"NL","buxton|bucks"],
+["Macclesfield","Moss Rose",53.2425,-2.1269,"NL","leasing com stadium|macclesfield|silkmen"],
+["AFC Fylde","Mill Farm",53.7826,-2.8742,"NL","fylde|coasters"],
+["Southport","Haig Avenue",53.6394,-2.9867,"NL","merseyrail community stadium|southport|sandgrounders"],
+["Marine","Rossett Park",53.4889,-3.0302,"NL","marine travel arena|crosby|mariners crosby"],
+["FC United of Manchester","Broadhurst Park",53.5197,-2.1789,"NL","fc united|fcum"],
+["Torquay United","Plainmoor",50.4762,-3.5235,"NL","torquay|gulls"],
+["Bath City","Twerton Park",51.3799,-2.394,"NL","bath city|romans"],
+["Maidstone United","Gallagher Stadium",51.2781,0.5232,"NL","maidstone|stones"],
+["Dorking Wanderers","Meadowbank",51.2327,-0.3331,"NL","dorking|wanderers"],
+["Ebbsfleet United","Stonebridge Road",51.444,0.3297,"NL","kuflink stadium|ebbsfleet|gravesend|fleet"],
+["Dartford","Princes Park",51.4361,0.2364,"NL","dartford|darts"],
+["Welling United","Park View Road",51.4637,0.1212,"NL","welling|wings"],
+["Chelmsford City","Melbourne Park",51.7486,0.4504,"NL","chelmsford|clarets chelmsford"],
+["Dulwich Hamlet","Champion Hill",51.4625,-0.0828,"NL","dulwich|hamlet"],
+["Blyth Spartans","Croft Park",55.126,-1.5135,"NL","blyth|spartans"],
+["Whitby Town","Turnbull Ground",54.4887,-0.6239,"NL","whitby|seasiders whitby"],
+["Bishop Auckland","Heritage Park",54.6553,-1.6604,"NL","bishop auckland|bishops|two blues"],
+["Shildon","Dean Street",54.6305,-1.6416,"NL","shildon|railwaymen"],
+["North Shields","Daren Persson Stadium",55.02,-1.4719,"NL","ralph gardner park|north shields|robins north shields"],
+["Morpeth Town","Craik Park",55.1752,-1.6844,"NL","morpeth|highwaymen"],
+["Hebburn Town","Hebburn Sports Ground",54.9691,-1.5163,"NL","hebburn|hornets"],
+["Consett","Belle View Stadium",54.8494,-1.8401,"NL","consett|steelmen"],
+["Stockton Town","Bishopton Road West",54.5826,-1.3423,"NL","stockton|anchors"],
+["Marske United","Mount Pleasant",54.5895,-1.0187,"NL","marske|seasiders marske"],
+// League of Ireland and Irish League
+["Bohemians","Dalymount Park",53.3613,-6.2768,"OT","dalymount|bohs|bohemian fc"],
+["Shelbourne","Tolka Park",53.3667,-6.2547,"OT","tolka|shels|shelbourne fc"],
+["St Patrick's Athletic","Richmond Park",53.3398,-6.3139,"OT","st pats|inchicore|richmond park dublin"],
+["Derry City","Brandywell Stadium",54.9913,-7.333,"OT","brandywell|derry|candystripes"],
+["Dundalk","Oriel Park",54.0003,-6.4126,"OT","oriel|dundalk|lilywhites"],
+["Sligo Rovers","The Showgrounds",54.2786,-8.4656,"OT","sligo|bit o red"],
+["Galway United","Eamonn Deacy Park",53.2789,-9.0614,"OT","terryland park|galway united|tribesmen"],
+["Waterford","Regional Sports Centre",52.2556,-7.0968,"OT","rsc|waterford fc|blues waterford"],
+["Drogheda United","Weavers Park",53.713,-6.3317,"OT","united park|head in the game park|drogheda|drogs"],
+["Cork City","Turner's Cross",51.8885,-8.4703,"OT","turners cross|cork city|rebel army"],
+["Glentoran","The Oval",54.6033,-5.9019,"OT","the oval belfast|glentoran|glens"],
+["Cliftonville","Solitude",54.6185,-5.9378,"OT","solitude|cliftonville|reds belfast"],
+["Crusaders","Seaview",54.6227,-5.923,"OT","seaview|crusaders|crues"],
+["Coleraine","The Showgrounds (Coleraine)",55.1337,-6.6656,"OT","coleraine|bannsiders"],
+["Larne","Inver Park",54.8497,-5.8197,"OT","larne|invermen"],
+// Gaelic games
+["GAA","Croke Park",53.3607,-6.2512,"GA","croker|hq|headquarters|gaa|all ireland final|dublin gaa"],
+["Tipperary GAA","Semple Stadium",52.6792,-7.8125,"GA","thurles|semple|fbd semple stadium|tipperary"],
+["Cork GAA","Páirc Uí Chaoimh",51.9002,-8.4381,"GA","pairc ui chaoimh|sse airtricity pairc|the pairc|cork gaa"],
+["Galway GAA","Pearse Stadium",53.258,-9.0839,"GA","salthill|galway gaa"],
+["Kerry GAA","Fitzgerald Stadium",52.0544,-9.5068,"GA","killarney|kerry"],
+["Kerry GAA","Austin Stack Park",52.2705,-9.6995,"GA","tralee|kerry tralee"],
+["Limerick GAA","TUS Gaelic Grounds",52.66,-8.646,"GA","gaelic grounds|limerick gaa"],
+["Kilkenny GAA","UPMC Nowlan Park",52.6593,-7.2463,"GA","nowlan park|kilkenny|cats"],
+["Mayo GAA","MacHale Park",53.853,-9.3009,"GA","castlebar|mayo"],
+["Monaghan GAA","St Tiernach's Park",54.1795,-7.2349,"GA","clones|st tiernachs park|monaghan"],
+["Tyrone GAA","Healy Park",54.5964,-7.298,"GA","omagh|o neills healy park|tyrone"],
+["Armagh GAA","Athletic Grounds",54.3465,-6.6702,"GA","box it athletic grounds|armagh"],
+["Derry GAA","Celtic Park (Derry)",54.9894,-7.3346,"GA","celtic park derry|derry gaa"],
+["Antrim GAA","Casement Park",54.5754,-5.98,"GA","casement|antrim|andersonstown"],
+["Cavan GAA","Kingspan Breffni",53.9884,-7.3587,"GA","breffni park|cavan"],
+["Roscommon GAA","Dr Hyde Park",53.6255,-8.1932,"GA","hyde park roscommon|roscommon"],
+["Wexford GAA","Chadwicks Wexford Park",52.3409,-6.4721,"GA","wexford park|wexford"],
+["Waterford GAA","Walsh Park",52.2525,-7.118,"GA","walsh park|waterford gaa|deise"],
+["Clare GAA","Cusack Park",52.8434,-8.9906,"GA","ennis|clare|banner"],
+["Laois GAA","O'Moore Park",53.0328,-7.291,"GA","omoore park|portlaoise|laois"],
+// Baseball (MLB; Yankee Stadium is listed above with football)
+["Arizona Diamondbacks","Chase Field",33.4455,-112.0667,"MLB","diamondbacks|d-backs|bank one ballpark|phoenix"],
+["Atlanta Braves","Truist Park",33.8908,-84.4678,"MLB","braves|suntrust park"],
+["Baltimore Orioles","Oriole Park at Camden Yards",39.2839,-76.6217,"MLB","camden yards|orioles|o's"],
+["Boston Red Sox","Fenway Park",42.3467,-71.0972,"MLB","fenway|red sox|green monster"],
+["Chicago Cubs","Wrigley Field",41.9484,-87.6553,"MLB","wrigley|cubs|friendly confines"],
+["Chicago White Sox","Rate Field",41.8299,-87.6338,"MLB","guaranteed rate field|us cellular field|comiskey park|white sox"],
+["Cincinnati Reds","Great American Ball Park",39.0975,-84.5066,"MLB","gabp|reds"],
+["Cleveland Guardians","Progressive Field",41.4962,-81.6852,"MLB","jacobs field|the jake|guardians|indians"],
+["Colorado Rockies","Coors Field",39.7559,-104.9942,"MLB","coors|rockies|denver baseball"],
+["Detroit Tigers","Comerica Park",42.339,-83.0485,"MLB","comerica|tigers detroit"],
+["Houston Astros","Daikin Park",29.7573,-95.3555,"MLB","minute maid park|astros|enron field"],
+["Kansas City Royals","Kauffman Stadium",39.0517,-94.4803,"MLB","kauffman|the k|royals"],
+["Los Angeles Angels","Angel Stadium",33.8003,-117.8827,"MLB","angel stadium of anaheim|angels|anaheim"],
+["Los Angeles Dodgers","Dodger Stadium",34.0739,-118.24,"MLB","chavez ravine|dodgers"],
+["Miami Marlins","loanDepot park",25.7781,-80.2197,"MLB","marlins park|loan depot park|marlins"],
+["Milwaukee Brewers","American Family Field",43.028,-87.9712,"MLB","miller park|brewers"],
+["Minnesota Twins","Target Field",44.9817,-93.2776,"MLB","twins|minneapolis baseball"],
+["New York Mets","Citi Field",40.7571,-73.8458,"MLB","mets|queens|flushing"],
+["Athletics","Sutter Health Park",38.5804,-121.5135,"MLB","athletics|a's|oakland athletics|sacramento|west sacramento"],
+["Philadelphia Phillies","Citizens Bank Park",39.9061,-75.1665,"MLB","phillies|cbp"],
+["Pittsburgh Pirates","PNC Park",40.4469,-80.0057,"MLB","pirates|pnc"],
+["San Diego Padres","Petco Park",32.7073,-117.1566,"MLB","padres|petco"],
+["San Francisco Giants","Oracle Park",37.7786,-122.3893,"MLB","at&t park|att park|pac bell park|sf giants|mccovey cove"],
+["Seattle Mariners","T-Mobile Park",47.5914,-122.3325,"MLB","safeco field|mariners"],
+["St. Louis Cardinals","Busch Stadium",38.6226,-90.1928,"MLB","busch|st louis cardinals|cards"],
+["Tampa Bay Rays","Tropicana Field",27.7682,-82.6534,"MLB","the trop|rays|st petersburg"],
+["Texas Rangers","Globe Life Field",32.7473,-97.0847,"MLB","texas rangers|arlington baseball"],
+["Toronto Blue Jays","Rogers Centre",43.6414,-79.3894,"MLB","skydome|blue jays|jays"],
+["Washington Nationals","Nationals Park",38.873,-77.0074,"MLB","nationals|nats"],
 // Cricket
 ["MCC / Middlesex","Lord's",51.5294,-0.1727,"CR","lords|home of cricket|middlesex"],
 ["Surrey","The Oval",51.4837,-0.1150,"CR","kia oval|kennington oval|surrey"],
@@ -648,14 +947,14 @@ const GROUNDS_RAW = [
 ["Sri Lanka","Galle International Stadium",6.0284,80.2167,"CR","galle"],
 // Rugby league
 ["Leeds Rhinos","Headingley Stadium",53.8175,-1.5806,"RL","headingley rugby|leeds rhinos|rhinos|amt headingley"],
-["St Helens","Totally Wicked Stadium",53.4400,-2.7206,"RL","langtree park|saints rugby|st helens"],
+["St Helens","Totally Wicked Stadium",53.44,-2.7206,"RL","langtree park|saints rugby|st helens|liverpool women|liverpool fc women|wsl","FB,WF"],
 ["Warrington Wolves","Halliwell Jones Stadium",53.3950,-2.5966,"RL","warrington|wolves rugby"],
 ["Hull Kingston Rovers","Sewell Group Craven Park",53.7537,-0.2970,"RL","craven park|hull kr|robins rugby"],
 ["Catalans Dragons","Stade Gilbert Brutus",42.7158,2.8817,"RL","catalans|perpignan|gilbert brutus"],
 ["Castleford Tigers","Wheldon Road",53.7244,-1.3404,"RL","the jungle|mend a hose jungle|castleford"],
 ["Wakefield Trinity","Belle Vue",53.6726,-1.4919,"RL","diy kitchens stadium|wakefield"],
 ["Salford Red Devils / Sale Sharks","Salford Community Stadium",53.4693,-2.3770,"RL","salford red devils|sale sharks|aj bell stadium|ajbell","RL,RU"],
-["Leigh Leopards","Leigh Sports Village",53.4870,-2.5185,"RL","leigh|leopards"],
+["Leigh Leopards","Leigh Sports Village",53.487,-2.5185,"RL","leigh|leopards|manchester united women|man utd women|man united women|wsl","FB,WF"],
 ["Bradford Bulls","Odsal Stadium",53.7639,-1.7489,"RL","odsal|bradford bulls"],
 ["Featherstone Rovers","Post Office Road",53.6797,-1.3594,"RL","featherstone|millennium stadium featherstone"],
 ["Widnes Vikings","DCBL Stadium",53.3537,-2.7372,"RL","halton stadium|widnes"],
@@ -670,7 +969,7 @@ const GROUNDS_RAW = [
 ["Gloucester Rugby","Kingsholm",51.8716,-2.2427,"RU","kingsholm stadium|gloucester"],
 ["Harlequins","Twickenham Stoop",51.4502,-0.3436,"RU","the stoop|quins"],
 ["Leicester Tigers","Mattioli Woods Welford Road",52.6243,-1.1338,"RU","welford road|tigers"],
-["Newcastle Red Bulls","Kingston Park",55.0237,-1.6728,"RU","newcastle falcons|kingston park"],
+["Newcastle Red Bulls","Kingston Park",55.0237,-1.6728,"RU","newcastle falcons|kingston park|newcastle united women|newcastle women|wsl 2","FB,WF"],
 ["Northampton Saints","cinch Stadium at Franklin's Gardens",52.2408,-0.9174,"RU","franklins gardens|saints rugby northampton"],
 ["Saracens","StoneX Stadium",51.6008,-0.2337,"RU","allianz park|copthall|sarries"],
 ["Munster","Thomond Park",52.6745,-8.6425,"RU","limerick|munster"],
@@ -717,7 +1016,7 @@ const CRITERIA = [
   ["charm", "Character", "Old-school charm or architecture"],
   ["day", "Day out", "Pubs, town, getting there"],
 ];
-const GROUP_NAMES = { PL: "Premier League", CH: "Championship", L1: "League One", L2: "League Two", SC: "Scotland", OT: "Other UK & Ireland", HI: "Former ground", EU: "Europe", WD: "Rest of the world", CR: "Cricket", RL: "Rugby league", RU: "Rugby union", NFL: "NFL" };
+const GROUP_NAMES = { PL: "Premier League", CH: "Championship", L1: "League One", L2: "League Two", SC: "Scotland", OT: "Other UK & Ireland", NL: "Non-league", WSL: "Women's Super League", W2: "WSL 2", GA: "Gaelic games", MLB: "MLB", HI: "Former ground", EU: "Europe", WD: "Rest of the world", CR: "Cricket", RL: "Rugby league", RU: "Rugby union", NFL: "NFL" };
 const IN92 = new Set(["PL", "CH", "L1", "L2"]);
 
 const norm = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
@@ -725,8 +1024,8 @@ const norm = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLow
   .replace(/\b(fc|afc|the|stadium|football club|ground|arena)\b/g, " ").replace(/\s+/g, " ").trim();
 const slug = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
 
-const SPORTS = { FB: "Football", CR: "Cricket", RL: "Rugby league", RU: "Rugby union", NFL: "NFL" };
-const SPORT_OF_GROUP = { CR: "CR", RL: "RL", RU: "RU", NFL: "NFL" };
+const SPORTS = { FB: "Football", WF: "Women's football", CR: "Cricket", RL: "Rugby league", RU: "Rugby union", NFL: "NFL", BB: "Baseball", GA: "Gaelic games" };
+const SPORT_OF_GROUP = { MLB: "BB", CR: "CR", RL: "RL", RU: "RU", NFL: "NFL", GA: "GA", WSL: "WF", W2: "WF" };
 const GROUNDS = GROUNDS_RAW.map(([club, ground, lat, lng, group, aliases, sports]) => ({
   id: slug(club + "-" + ground), club, ground, lat, lng, group,
   sports: sports ? sports.split(",") : [SPORT_OF_GROUP[group] || "FB"],
@@ -734,6 +1033,18 @@ const GROUNDS = GROUNDS_RAW.map(([club, ground, lat, lng, group, aliases, sports
 }));
 const sportOf = c => c.sport || (c.groundId && GBYID.get(c.groundId)?.sports[0]) || "FB";
 const GBYID = new Map(GROUNDS.map(g => [g.id, g]));
+
+// Completion tables, like The 92 for other competitions (2025–26 / 2026 seasons)
+const COMPS = [
+  { id: "spl", name: "Scottish Premiership", short: "SPFL", icon: "trophy", list: ["Celtic Park", "Ibrox Stadium", "Pittodrie Stadium", "Tynecastle Park", "Easter Road", "Tannadice Park", "Dens Park", "Fir Park", "Rugby Park", "SMiSA Stadium", "Almondvale Stadium", "Falkirk Stadium"] },
+  { id: "nl", name: "National League", short: "NL", icon: "whistle", list: ["Recreation Ground", "Moss Lane", "Meadow Park", "Jakemans Community Stadium", "Cressing Road", "St James Park", "Brunton Park", "Silverlake Stadium", "The Shay", "The New Lawn", "Gateshead International Stadium", "Hartlepool United@Victoria Park", "Mazuma Mobile Stadium", "Spotland", "Glanford Park", "Damson Park", "Roots Hall", "Gander Green Lane", "The Lamb Ground", "Grosvenor Vale", "Kingfield Stadium", "Huish Park", "LNER Community Stadium"] },
+  { id: "wsl", name: "Women's Super League", short: "WSL", icon: "ball", list: ["Meadow Park", "Villa Park", "Broadfield Stadium", "Kingsmeadow", "Goodison Park", "King Power Stadium", "Totally Wicked Stadium", "Hayes Lane", "Joie Stadium", "Leigh Sports Village", "Brisbane Road", "Chigwell Construction Stadium"] },
+  { id: "sl", name: "Super League", short: "SL", icon: "posts", list: ["Odsal Stadium", "Wheldon Road", "Stade Gilbert Brutus", "John Smith's Stadium", "MKM Stadium", "Sewell Group Craven Park", "Headingley Stadium", "Leigh Sports Village", "Totally Wicked Stadium", "Stade Ernest-Wallon", "Belle Vue", "Halliwell Jones Stadium", "Brick Community Stadium", "LNER Community Stadium"] },
+  { id: "prem", name: "Premiership Rugby", short: "PREM", icon: "oval", list: ["The Recreation Ground", "Ashton Gate", "Sandy Park", "Kingsholm", "Twickenham Stoop", "Mattioli Woods Welford Road", "Kingston Park", "cinch Stadium at Franklin's Gardens", "Salford Community Stadium", "StoneX Stadium"] },
+  { id: "county", name: "County Championship", short: "CC", icon: "bat", list: ["Lord's", "The Oval", "Emirates Old Trafford", "Edgbaston", "Headingley Cricket Ground", "Trent Bridge", "Utilita Bowl", "Sophia Gardens", "Seat Unique Riverside", "Seat Unique Stadium Bristol", "Cooper Associates County Ground", "Central County Ground", "Spitfire Ground, St Lawrence", "Cloudfm County Ground", "New Road", "County Ground Northampton", "Uptonsteel County Ground", "Incora County Ground"] },
+  { id: "mlb", name: "MLB", short: "MLB", icon: "baseball", list: ["Chase Field", "Truist Park", "Oriole Park at Camden Yards", "Fenway Park", "Wrigley Field", "Rate Field", "Great American Ball Park", "Progressive Field", "Coors Field", "Comerica Park", "Daikin Park", "Kauffman Stadium", "Angel Stadium", "Dodger Stadium", "loanDepot park", "American Family Field", "Target Field", "Citi Field", "Yankee Stadium", "Sutter Health Park", "Citizens Bank Park", "PNC Park", "Petco Park", "Oracle Park", "T-Mobile Park", "Busch Stadium", "Tropicana Field", "Globe Life Field", "Rogers Centre", "Nationals Park"] },
+  { id: "nfl", name: "NFL", short: "NFL", icon: "gridiron", list: ["State Farm Stadium", "Mercedes-Benz Stadium", "M&T Bank Stadium", "Highmark Stadium", "Bank of America Stadium", "Soldier Field", "Paycor Stadium", "Huntington Bank Field", "AT&T Stadium", "Empower Field at Mile High", "Ford Field", "Lambeau Field", "NRG Stadium", "Lucas Oil Stadium", "EverBank Stadium", "Arrowhead Stadium", "Allegiant Stadium", "SoFi Stadium", "Hard Rock Stadium", "U.S. Bank Stadium", "Gillette Stadium", "Caesars Superdome", "MetLife Stadium", "Lincoln Financial Field", "Acrisure Stadium", "Levi's Stadium", "Lumen Field", "Raymond James Stadium", "Nissan Stadium", "Northwest Stadium"] },
+].map(c => ({ ...c, ids: c.list.map(n => { const [club, gr] = n.includes("@") ? n.split("@") : [null, n]; const g = GROUNDS.find(x => x.ground === gr && (!club || x.club === club)); if (!g) console.warn("Turnstile: comp ground missing", n); return g?.id; }).filter(Boolean) }));
 
 // ---------- state ----------
 const S = {
@@ -789,6 +1100,7 @@ function nameOf(uid) {
   if (p && p.name) return p.name;
   return uid === S.me ? "You" : "Someone";
 }
+const isReal = c => !c.driveby;
 const groundKey = c => c.groundId || ("custom:" + slug(c.ground || "ground") + ":" + (+c.lat).toFixed(3) + "," + (+c.lng).toFixed(3));
 const isMine = c => c.by === S.me && !c.who || (c.who && S.me && norm(c.who) === norm(S.players.get(S.me)?.nick || "\u0000"));
 const canModify = c => !S.readOnly && (c.by === S.me || S.isOwner);
@@ -812,12 +1124,54 @@ function applyView() {
   const { W, H } = stageSize();
   vb.h = vb.w * H / W;
   svg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+  drawTiles();
   positionPins();
+}
+// Real map tiles where the page is allowed to load them (the hosted site). The SVG map's
+// coordinates are Web Mercator scaled to ±1800, so a tile maps straight onto them.
+const TILES = !!window.TURNSTILE_CONFIG;
+
+const tileEl = $("#tiles"), tileCache = new Map();
+const tileZoom = () => { const { W } = stageSize(); return Math.max(2, Math.min(19, Math.round(Math.log2(3600 * W / vb.w / 256)))); };
+function drawTiles() {
+  if (!TILES) return;
+  const { W, H } = stageSize();
+  const z = tileZoom(), n = 2 ** z, ts = 3600 / n;
+  const x0 = Math.floor((vb.x + 1800) / ts), x1 = Math.floor((vb.x + vb.w + 1800) / ts);
+  const y0 = Math.max(0, Math.floor((vb.y + 1800) / ts)), y1 = Math.min(n - 1, Math.floor((vb.y + vb.h + 1800) / ts));
+  if ((x1 - x0 + 1) * (y1 - y0 + 1) > 120) return;
+  const want = new Set(), px = ts / vb.w * W;
+  for (let tx = x0; tx <= x1; tx++) for (let ty = y0; ty <= y1; ty++) {
+    const wx = ((tx % n) + n) % n, key = `${z}/${wx}/${ty}/${tx}`;
+    want.add(key);
+    let img = tileCache.get(key);
+    if (!img) {
+      img = new Image(); img.alt = ""; img.decoding = "async";
+      img.onload = () => { img.classList.add("on"); svg.style.opacity = "0"; $("#stage").classList.add("sat"); }; img.onerror = () => img.remove();
+      img.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${ty}/${wx}`;
+      tileCache.set(key, img); tileEl.append(img);
+    }
+    img.style.left = ((tx * ts - 1800 - vb.x) / vb.w * W) + "px"; img.style.top = ((ty * ts - 1800 - vb.y) / vb.h * H) + "px";
+    img.style.width = img.style.height = (px + 0.6) + "px";
+  }
+  // keep old tiles a moment so zooming doesn't flash blank
+  for (const [k, img] of tileCache) if (!want.has(k)) { tileCache.delete(k); setTimeout(() => img.remove(), 350); }
+  const at = $("#attrib"); at.hidden = false;
+  at.textContent = "Imagery © Esri, Maxar, Earthstar Geographics";
+  const on = !!tileEl.querySelector("img.on");
+  svg.style.opacity = on ? "0" : ""; $("#stage").classList.toggle("sat", on);
+}
+function birdsEye(lat, lng) {
+  const { W, H } = stageSize();
+  const [x, y] = proj(lat, lng);
+  vb.w = 3600 * W / (256 * 2 ** 17); vb.h = vb.w * H / W;
+  vb.x = x - vb.w / 2; vb.y = y - vb.h / 2;
+  applyView();
 }
 function toScreen(lat, lng) { const [x, y] = proj(lat, lng); const { W, H } = stageSize(); return [(x - vb.x) / vb.w * W, (y - vb.y) / vb.h * H]; }
 function toWorld(sx, sy) { const { W, H } = stageSize(); return [vb.x + sx / W * vb.w, vb.y + sy / H * vb.h]; }
 function zoomAt(factor, sx, sy) {
-  const nw = Math.min(4200, Math.max(1.2, vb.w * factor)); factor = nw / vb.w;
+  const nw = Math.min(4200, Math.max(TILES ? 0.04 : 1.2, vb.w * factor)); factor = nw / vb.w;
   const [wx, wy] = toWorld(sx, sy);
   vb.x = wx - (wx - vb.x) * factor; vb.y = wy - (wy - vb.y) * factor; vb.w = nw;
   applyView();
@@ -865,6 +1219,8 @@ $("#fWD").onclick = () => fitBounds(-50, -170, 70, 175);
   for (const [k, label] of [["all", "All sports"], ...Object.entries(SPORTS)]) bar.append(h("button", { type: "button", "aria-pressed": String(S.sport === k), onclick: () => { S.sport = k; drawSports(); renderPins(); }, text: label }));
 })();
 $("#fTodo").onclick = e => { S.showTodo = !S.showTodo; e.currentTarget.setAttribute("aria-pressed", S.showTodo); renderPins(); };
+S.showDrive = true;
+$("#fDrive").onclick = e => { S.showDrive = !S.showDrive; e.currentTarget.setAttribute("aria-pressed", S.showDrive); renderPins(); };
 $("#fMine").onclick = e => { S.onlyMine = !S.onlyMine; e.currentTarget.setAttribute("aria-pressed", S.onlyMine); renderPins(); };
 new ResizeObserver(() => applyView()).observe(stage);
 function startPick(cb) { pickMode = cb; $("#pickBanner").hidden = false; stage.style.cursor = "crosshair"; switchTab("map"); }
@@ -886,12 +1242,13 @@ function groundIndex() {
   }
   for (const g of idx.values()) {
     g.list.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-    const sc = g.list.map(overall).filter(v => v != null);
+    g.real = g.list.filter(isReal); g.drives = g.list.length - g.real.length; g.ghost = !g.real.length;
+    const sc = g.real.map(overall).filter(v => v != null);
     g.avg = sc.length ? sc.reduce((a, b) => a + b, 0) / sc.length : null;
     g.crit = {};
-    for (const [k] of CRITERIA) { const v = g.list.map(c => c.ratings?.[k]).filter(v => v > 0); g.crit[k] = v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }
-    g.mine = g.list.some(isMine);
-    g.people = new Set(g.list.map(playerKey)).size;
+    for (const [k] of CRITERIA) { const v = g.real.map(c => c.ratings?.[k]).filter(v => v > 0); g.crit[k] = v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }
+    g.mine = g.real.some(isMine); g.mineDrive = g.list.some(c => c.driveby && isMine(c));
+    g.people = new Set(g.real.map(playerKey)).size;
   }
   return idx;
 }
@@ -906,10 +1263,12 @@ function renderPins() {
     const b = h("button", { class: "dot", type: "button", title: `${g.ground} · ${g.club}`, "aria-label": `${g.ground}, ${g.club}, not visited yet`, onclick: () => openGround({ key: g.id, base: g, ground: g.ground, club: g.club, lat: g.lat, lng: g.lng, group: g.group, list: [], crit: {} }) });
     pinsEl.append(b); pinRefs.push({ el: b, lat: g.lat, lng: g.lng, dot: true });
   }
-  const visited = [...idx.values()].filter(g => (!S.onlyMine || g.mine) && (S.sport === "all" || g.list.some(c => sportOf(c) === S.sport))).sort((a, b) => b.lat - a.lat);
+  const visited = [...idx.values()].filter(g => (S.showDrive || !g.ghost) && (!S.onlyMine || g.mine || g.mineDrive) && (S.sport === "all" || g.list.some(c => sportOf(c) === S.sport))).sort((a, b) => b.lat - a.lat);
   for (const g of visited) {
-    const b = h("button", { class: "pin" + (g.mine ? " mine" : ""), type: "button", "aria-label": `${g.ground}, ${g.list.length} check-ins`, onclick: () => openGround(g) },
-      h("span", { class: "head", text: g.list.length }), h("span", { class: "tail" }));
+    const head = h("span", { class: "head", text: g.ghost ? "" : g.real.length });
+    if (g.ghost) head.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>`;
+    const b = h("button", { class: "pin" + (g.ghost ? " ghost" : g.mine ? " mine" : ""), type: "button", "aria-label": g.ghost ? `${g.ground}, drive-by only` : `${g.ground}, ${g.real.length} check-ins`, onclick: () => openGround(g) },
+      head, h("span", { class: "tail" }));
     pinsEl.append(b); pinRefs.push({ el: b, lat: g.lat, lng: g.lng, name: g.ground });
   }
   positionPins();
@@ -966,29 +1325,34 @@ function openGround(g) {
     h("button", { class: "x", type: "button", "aria-label": "Close", onclick: closeSheet, text: "×" }));
   const sheet = h("aside", { class: "sheet", role: "dialog", "aria-label": g.ground }, head, body);
   if (g.list.length) {
-    body.append(h("div", { class: "row", style: "display:flex;gap:12px;align-items:center" },
+    const dtxt = g.drives ? `${g.drives} drive-by${g.drives > 1 ? "s" : ""}` : "";
+    if (g.ghost) body.append(h("div", { class: "drivenote" }, h("b", { text: "Seen it, not been in" }), h("div", { text: `${dtxt} so far. Get through the turnstile to tick it off properly.` })));
+    else body.append(h("div", { class: "row", style: "display:flex;gap:12px;align-items:center" },
       h("span", { class: "score big", text: f1(g.avg) }),
-      h("div", {}, h("b", { text: `${g.list.length} check-in${g.list.length > 1 ? "s" : ""}` }), h("div", { style: "color:var(--muted);font-size:13px", text: `by ${g.people} ${g.people > 1 ? "people" : "person"}` }))));
+      h("div", {}, h("b", { text: `${g.real.length} check-in${g.real.length > 1 ? "s" : ""}` }), h("div", { style: "color:var(--muted);font-size:13px", text: `by ${g.people} ${g.people > 1 ? "people" : "person"}${dtxt ? " · plus " + dtxt : ""}` }))));
     const crit = h("div", { style: "display:flex;flex-direction:column;gap:7px" });
     for (const [k, label] of CRITERIA) {
       const v = g.crit[k];
       crit.append(h("div", { class: "crit" }, h("span", { text: label }), h("span", { class: "track" }, h("i", { style: `width:${v ? v / 5 * 100 : 0}%` })), h("b", { text: f1(v) })));
     }
-    body.append(crit);
+    if (!g.ghost) body.append(crit);
     const list = h("div", {});
     for (const c of g.list) {
       const th = h("div", { class: "thumb" }); if (c.hasPhoto) loadPhoto(c.id).then(src => src && th.append(h("img", { src, alt: "" })));
       list.append(h("div", { class: "minirow" }, th, h("div", { class: "txt" },
         h("b", { text: playerName(c) }), " · ", fmtDate(c.date), c.match ? h("div", { text: c.match }) : null,
         c.note ? h("div", { style: "color:var(--muted)", text: c.note }) : null,
-        h("div", { class: "row", style: "display:flex;gap:10px;margin-top:4px;align-items:center" }, h("span", { class: "score", text: f1(overall(c)) }),
+        h("div", { class: "row", style: "display:flex;gap:10px;margin-top:4px;align-items:center" }, c.driveby ? h("span", { class: "tag drive", text: "Drive-by" }) : h("span", { class: "score", text: f1(overall(c)) }),
           canModify(c) ? h("button", { class: "linkbtn", type: "button", onclick: () => openForm(c), text: "Edit" }) : null))));
     }
     body.append(list);
   } else {
     body.append(h("p", { class: "sub", style: "margin:0", text: "Nobody in the group has ticked this one off yet." }));
   }
-  if (!S.readOnly) body.append(h("button", { class: "btn btn-amber", type: "button", onclick: () => openForm(null, g.base || { custom: true, ground: g.ground, club: g.club, lat: g.lat, lng: g.lng }), text: "+ Check in here" }));
+  if (TILES) body.append(h("button", { class: "btn btn-ghost", type: "button", style: "align-self:flex-start", onclick: () => { closeSheet(); switchTab("map"); birdsEye(g.lat, g.lng); }, text: "🛰 Bird's-eye view" }));
+  if (!S.readOnly) { const pre = g.base || { custom: true, ground: g.ground, club: g.club, lat: g.lat, lng: g.lng };
+    body.append(h("div", { style: "display:flex;gap:8px;flex-wrap:wrap" }, h("button", { class: "btn btn-amber", type: "button", onclick: () => openForm(null, pre), text: "+ Check in here" }),
+      h("button", { class: "btn btn-ghost", type: "button", onclick: () => openForm(null, pre, true), text: "Log a drive-by" }))); }
   host.append(sheet);
 }
 document.addEventListener("keydown", e => { if (e.key === "Escape") { if ($("#modalHost").firstChild) closeModal(); else closeSheet(); } });
@@ -1006,24 +1370,28 @@ function searchGrounds(q, n = 10) {
   }
   return scored.sort((a, b) => b[0] - a[0]).slice(0, n).map(x => x[1]);
 }
-function openForm(existing, preset) {
+function openForm(existing, preset, driveby) {
   if (S.readOnly) { toast("Join the group with the group code to check in."); return; }
   closeSheet();
   const st = {
     ground: existing ? (existing.groundId ? GBYID.get(existing.groundId) : { custom: true, ground: existing.ground, club: existing.club, lat: existing.lat, lng: existing.lng }) : (preset || null),
     date: existing ? (existing.date || "") : todayISO(), historic: existing ? !!(existing.historic || !existing.date || existing.date.length === 4) : false,
-    sport: existing?.sport || "", match: existing?.match || "", note: existing?.note || "",
+    driveby: existing ? !!existing.driveby : !!driveby, sport: existing?.sport || "", match: existing?.match || "", note: existing?.note || "",
     ratings: { ...(existing?.ratings || {}) }, photo: undefined, hadPhoto: !!existing?.hasPhoto,
   };
   const id = existing?.id || ("c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7));
   const err = h("div", { class: "err", role: "alert" });
   let sportReady = false;
   const gBox = h("div", {});
+  // iPhone can deliver the tap that picked a ground a second time, onto the "Change" button that
+  // has just appeared in the same spot, which wiped the choice. Ignore taps for a moment after a redraw.
+  let drawnAt = 0;
+  const settled = fn => () => { if (Date.now() - drawnAt > 600) fn(); };
   function drawGround() {
-    gBox.innerHTML = ""; if (sportReady) drawSport();
+    gBox.innerHTML = ""; drawnAt = Date.now(); if (sportReady) drawSport();
     if (st.ground && !st.ground.custom) {
       gBox.append(h("div", { class: "chosen" }, h("span", {}, st.ground.ground, h("small", { style: "display:block;font-weight:400;color:var(--muted)", text: st.ground.club })),
-        h("button", { class: "linkbtn", type: "button", onclick: () => { st.ground = null; drawGround(); }, text: "Change" })));
+        h("button", { class: "linkbtn", type: "button", onclick: settled(() => { st.ground = null; drawGround(); }), text: "Change" })));
       return;
     }
     if (st.ground && st.ground.custom) {
@@ -1032,13 +1400,16 @@ function openForm(existing, preset) {
       const where = h("span", { style: "font-size:13px;color:var(--muted)", text: st.ground.lat != null ? `Pinned at ${(+st.ground.lat).toFixed(4)}, ${(+st.ground.lng).toFixed(4)}` : "Not pinned yet" });
       gBox.append(h("div", { style: "display:flex;flex-direction:column;gap:8px" }, gn, cn,
         h("div", { style: "display:flex;gap:10px;align-items:center;flex-wrap:wrap" },
-          h("button", { class: "btn btn-ghost", type: "button", onclick: () => { modal.hidden = true; startPick((lat, lng) => { modal.hidden = false; if (lat != null) { st.ground.lat = lat; st.ground.lng = lng; } drawGround(); }); }, text: st.ground.lat != null ? "Move pin" : "Drop pin on map" }), where),
-        h("button", { class: "linkbtn", type: "button", style: "align-self:flex-start", onclick: () => { st.ground = null; drawGround(); }, text: "Search the list instead" })));
+          h("button", { class: "btn btn-ghost", type: "button", onclick: settled(() => { modal.hidden = true; startPick((lat, lng) => { modal.hidden = false; if (lat != null) { st.ground.lat = lat; st.ground.lng = lng; } drawGround(); }); }), text: st.ground.lat != null ? "Move pin" : "Drop pin on map" }), where),
+        h("button", { class: "linkbtn", type: "button", style: "align-self:flex-start", onclick: settled(() => { st.ground = null; drawGround(); }), text: "Search the list instead" })));
       return;
     }
     const inp = h("input", { class: "f-in", id: "g-search", placeholder: "Search any club or ground: Edgeley Park, Lord's, Lambeau…", autocomplete: "off" });
     const sug = h("div", {});
+    let lastQ = null;
     inp.addEventListener("input", () => {
+      // iPhone fires an extra input event when the keyboard closes; rebuilding then swallows the tap
+      if (inp.value === lastQ) return; lastQ = inp.value;
       sug.innerHTML = "";
       const r = searchGrounds(inp.value);
       const box = h("div", { class: "suggest" });
@@ -1087,6 +1458,17 @@ function openForm(existing, preset) {
   } });
 
   const saveBtn = h("button", { class: "btn btn-amber", type: "submit", text: existing ? "Save changes" : "Check in" });
+  const modeBox = h("div", { class: "modebox", role: "radiogroup", "aria-label": "Type of visit" });
+  const scoreBox = h("div", { class: "f", style: "display:flex;flex-direction:column;gap:8px" }, h("b", { style: "font-size:13px", text: "Your scores (tap again to clear)" }), rate);
+  const matchBox = h("label", { class: "f" }, "Match (optional)", h("input", { id: "f-match", value: st.match, placeholder: "Stockport 2–1 Barnsley", oninput: e => st.match = e.target.value }));
+  const driveHint = h("p", { class: "drivenote", style: "margin:0" }, h("b", { text: "Drive-by: " }), "seen it from the motorway, the train or the car park, but not been in. It goes on the map and the Drive-bys table, and doesn't count for points, the 92 or badges.");
+  function drawMode() {
+    modeBox.innerHTML = "";
+    for (const [v, label, sub] of [[false, "Been in", "Through the turnstile"], [true, "Drive-by", "Seen it, not been in"]])
+      modeBox.append(h("button", { type: "button", role: "radio", id: v ? "m-drive" : "m-in", "aria-checked": String(st.driveby === v), onclick: () => { st.driveby = v; drawMode(); } }, h("b", { text: label }), h("small", { text: sub })));
+    scoreBox.hidden = matchBox.hidden = st.driveby; driveHint.hidden = !st.driveby;
+    if (!existing) saveBtn.textContent = st.driveby ? "Log drive-by" : "Check in";
+  }
   const form = h("form", { onsubmit: async e => {
     e.preventDefault(); err.textContent = "";
     const g = st.ground;
@@ -1094,25 +1476,25 @@ function openForm(existing, preset) {
     if (g.custom && (!g.ground || g.lat == null)) { err.textContent = "Give the ground a name and drop a pin for it."; return; }
     const doc = {
       by: existing?.by || S.me, groundId: g.custom ? null : g.id, ground: g.ground, club: g.club || "",
-      lat: +(+g.lat).toFixed(5), lng: +(+g.lng).toFixed(5), date: st.historic || !st.date ? (st.date.length === 4 ? st.date : "") : st.date, historic: st.historic || !st.date, sport: st.sport || "FB", match: st.match.trim(), note: st.note.trim(),
-      ratings: Object.fromEntries(Object.entries(st.ratings).filter(([, v]) => v > 0)),
+      lat: +(+g.lat).toFixed(5), lng: +(+g.lng).toFixed(5), date: st.historic || !st.date ? (st.date.length === 4 ? st.date : "") : st.date, historic: st.historic || !st.date, sport: st.sport || "FB", match: st.driveby ? "" : st.match.trim(), note: st.note.trim(),
+      ratings: st.driveby ? {} : Object.fromEntries(Object.entries(st.ratings).filter(([, v]) => v > 0)),
       hasPhoto: st.photo ? true : st.hadPhoto, source: existing?.source || "app", createdAt: existing?.createdAt || Date.now(),
     };
     if (existing?.who) doc.who = existing.who;
+    if (st.driveby) doc.driveby = true;
     if (!doc.by) { err.textContent = "Join the group first."; return; }
     saveBtn.disabled = true; saveBtn.textContent = "Saving…";
     try {
       if (st.photo) { await S.db.doc("photos/" + id).set({ data: st.photo, by: S.me }); photoCache.set(id, Promise.resolve(st.photo)); }
       await S.db.doc("checkins/" + id).set(doc);
-      closeModal(); toast(existing ? "Saved" : `Checked in at ${g.ground}`);
+      closeModal(); toast(existing ? "Saved" : st.driveby ? `Drive-by logged: ${g.ground}` : `Checked in at ${g.ground}`);
       const k = groundKey(doc); const gi = groundIndex().get(k); if (gi) { switchTab("map"); const [x, y] = proj(gi.lat, gi.lng); if (vb.w > 30) { vb.w = 20; } vb.x = x - vb.w / 2; vb.y = y - vb.w * stageSize().H / stageSize().W / 2; applyView(); }
     } catch (ex) { saveBtn.disabled = false; saveBtn.textContent = existing ? "Save changes" : "Check in"; err.textContent = dbErr(ex); }
   } },
-    h("label", { class: "f" }, "Ground", gBox), sportBox,
-    h("div", { class: "grid2" },
-      dateBox,
-      h("label", { class: "f" }, "Match (optional)", h("input", { id: "f-match", value: st.match, placeholder: "Stockport 2–1 Barnsley", oninput: e => st.match = e.target.value }))),
-    h("div", { class: "f", style: "display:flex;flex-direction:column;gap:8px" }, h("b", { style: "font-size:13px", text: "Your scores (tap again to clear)" }), rate),
+    modeBox, driveHint,
+    h("div", { class: "f" }, h("span", { text: "Ground" }), gBox), sportBox,
+    h("div", { class: "grid2" }, dateBox, matchBox),
+    scoreBox,
     h("div", { class: "photo-drop" }, h("div", { style: "flex:1;min-width:180px;font-size:13px" }, h("b", { text: "Photo" }), h("div", { style: "color:var(--muted)", text: "One snap from the day. It gets shrunk to save space." }), fileIn), prev),
     h("label", { class: "f" }, "Notes (optional)", h("textarea", { id: "f-note", rows: 2, placeholder: "Steak pie was elite. Away end roof leaks.", oninput: e => st.note = e.target.value }, st.note)),
     err,
@@ -1125,6 +1507,7 @@ function openForm(existing, preset) {
       h("button", { class: "btn btn-ghost", type: "button", onclick: closeModal, text: "Cancel" }), saveBtn));
   const modal = h("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-label": "Check in" },
     h("header", {}, h("h3", { text: existing ? "Edit check-in" : "Check in" }), h("button", { class: "x", type: "button", "aria-label": "Close", onclick: closeModal, text: "×" })), form);
+  drawMode();
   const bg = h("div", { class: "modal-bg", onclick: e => { if (e.target === bg) closeModal(); } }, modal);
   // when picking a pin the whole overlay hides so the map is usable
   new MutationObserver(() => { bg.hidden = modal.hidden; }).observe(modal, { attributes: true, attributeFilter: ["hidden"] });
@@ -1202,7 +1585,7 @@ const HOME = new Set(["England", "Scotland", "Wales", "Northern Ireland", "Irela
 
 // ---------- players & badges ----------
 const DIVS = [["PL", "Premier League", 20], ["CH", "Championship", 24], ["L1", "League One", 24], ["L2", "League Two", 24]];
-const SHELVES = [["grounds", "Grounds"], ["the92", "The 92"], ["road", "On the road"], ["loyal", "Loyalty"], ["matchday", "Matchday"], ["sports", "Other sports"]];
+const SHELVES = [["grounds", "Grounds"], ["the92", "The 92"], ["road", "On the road"], ["loyal", "Loyalty"], ["matchday", "Matchday"], ["sports", "Other sports"], ["sets", "Complete sets"]];
 const cnt = (cur, target) => [Math.min(cur, target), target];
 const BADGES = [
   { id: "first", shelf: "grounds", icon: "whistle", name: "First Whistle", desc: "Your first check-in", code: "1", tier: "b", prog: r => cnt(r.n, 1) },
@@ -1210,6 +1593,7 @@ const BADGES = [
   { id: "ten", shelf: "grounds", icon: "pin", name: "Double Figures", desc: "10 different grounds", code: "10", tier: "s", prog: r => cnt(r.g, 10) },
   { id: "fifty", shelf: "grounds", icon: "pin", name: "Half Century", desc: "50 different grounds", code: "50", tier: "g", prog: r => cnt(r.g, 50) },
   { id: "ton", shelf: "grounds", icon: "pin", name: "Centurion", desc: "100 different grounds", code: "100", tier: "g", prog: r => cnt(r.g, 100) },
+  { id: "nonleague", shelf: "grounds", icon: "whistle", name: "Non-League Day", desc: "5 non-league grounds", code: "NL", tier: "b", prog: r => cnt(r.nonLeague, 5) },
   { id: "half92", shelf: "the92", icon: "ball", name: "Halfway There", desc: "46 of the 92 league grounds", code: "46", tier: "s", prog: r => cnt(r.n92, 46) },
   { id: "l2", shelf: "the92", icon: "trophy", name: "League Two Done", desc: "Every League Two ground", code: "L2", tier: "s", prog: r => cnt(r.div.L2.size, 24) },
   { id: "l1", shelf: "the92", icon: "trophy", name: "League One Done", desc: "Every League One ground", code: "L1", tier: "s", prog: r => cnt(r.div.L1.size, 24) },
@@ -1234,9 +1618,24 @@ const BADGES = [
   { id: "howzat", shelf: "sports", icon: "bat", name: "Howzat", desc: "A cricket ground", code: "CR", tier: "b", prog: r => cnt(r.sports.has("CR") ? 1 : 0, 1) },
   { id: "league13", shelf: "sports", icon: "posts", name: "Up and Under", desc: "A rugby league ground", code: "RL", tier: "b", prog: r => cnt(r.sports.has("RL") ? 1 : 0, 1) },
   { id: "union15", shelf: "sports", icon: "oval", name: "Over the Gain Line", desc: "A rugby union ground", code: "RU", tier: "b", prog: r => cnt(r.sports.has("RU") ? 1 : 0, 1) },
+  { id: "lionesses", shelf: "sports", icon: "ball", name: "Lionesses' Roar", desc: "A women's football match", code: "WSL", tier: "b", prog: r => cnt(r.sports.has("WF") ? 1 : 0, 1) },
+  { id: "croker", shelf: "sports", icon: "posts", name: "Up for the Match", desc: "A Gaelic games ground", code: "GAA", tier: "b", prog: r => cnt(r.sports.has("GA") ? 1 : 0, 1) },
+  { id: "ballgame", shelf: "sports", icon: "baseball", name: "Take Me Out to the Ball Game", desc: "A Major League ballpark", code: "MLB", tier: "b", prog: r => cnt(r.sports.has("BB") ? 1 : 0, 1) },
+  { id: "stretch", shelf: "sports", icon: "baseball", name: "Seventh-Inning Stretch", desc: "7 different ballparks", code: "7", tier: "s", prog: r => cnt([...r.grounds].filter(k => GBYID.get(k)?.sports.includes("BB")).length, 7) },
   { id: "gridiron", shelf: "sports", icon: "gridiron", name: "Gridiron", desc: "An NFL stadium", code: "NFL", tier: "b", prog: r => cnt(r.sports.has("NFL") ? 1 : 0, 1) },
   { id: "allround", shelf: "sports", icon: "medal", name: "All-Rounder", desc: "Grounds in 3 different sports", code: "3", tier: "s", prog: r => cnt(r.sports.size, 3) },
-  { id: "fullset", shelf: "sports", icon: "medal", name: "Full Set", desc: "Football, cricket, both rugbies and the NFL", code: "5", tier: "g", prog: r => cnt(r.sports.size, 5) },
+  { id: "fullset", shelf: "sports", icon: "medal", name: "Full Set", desc: "Grounds in 6 different sports", code: "6", tier: "g", prog: r => cnt(r.sports.size, 6) },
+  { id: "london", shelf: "road", icon: "pin", name: "London Calling", desc: "10 grounds within 15 miles of central London", code: "LDN", tier: "s", prog: r => cnt(r.london.size, 10) },
+  { id: "north", shelf: "road", icon: "flag", name: "Grim Up North", desc: "25 grounds north of Manchester", code: "N", tier: "s", prog: r => cnt(r.north.size, 25) },
+  { id: "weekend", shelf: "matchday", icon: "calendar", name: "Hat-trick Weekend", desc: "3 different grounds in 3 days", code: "3D", tier: "s", prog: r => cnt(r.weekend, 3) },
+  { id: "marathon", shelf: "matchday", icon: "whistle", name: "Groundhop Marathon", desc: "5 check-ins in a week", code: "7D", tier: "g", prog: r => cnt(r.week, 5) },
+  { id: "decade", shelf: "loyal", icon: "calendar", name: "Ten-Year Itch", desc: "Check-ins 10 years apart", code: "10Y", tier: "s", prog: r => cnt(r.span, 10) },
+  { id: "veteran", shelf: "loyal", icon: "crown", name: "Old Timer", desc: "Check-ins 25 years apart", code: "25Y", tier: "g", prog: r => cnt(r.span, 25) },
+  { id: "trail", shelf: "grounds", icon: "flag", name: "Trailblazer", desc: "First in the group to 10 grounds", code: "1ST", tier: "s", prog: r => cnt(r.firsts, 10) },
+  ...COMPS.flatMap(c => [
+    { id: "half-" + c.id, shelf: "sets", icon: c.icon, name: `Halfway: ${c.name}`, desc: `Half the ${c.name} grounds`, code: c.short, tier: "b", prog: r => cnt(r.comp[c.id], Math.ceil(c.ids.length / 2)) },
+    { id: "full-" + c.id, shelf: "sets", icon: c.icon, name: `${c.name} Complete`, desc: `Every ${c.name} ground (${c.ids.length})`, code: c.short, tier: "g", prog: r => cnt(r.comp[c.id], c.ids.length) },
+  ]),
 ].map(b => ({ ...b, test: r => { const [c, t] = b.prog(r); return c >= t; } }));
 function countryBadges(r) {
   const out = [];
@@ -1265,6 +1664,7 @@ const ICONS = {
   posts: '<path d="M7 3v18M17 3v18M7 12h10"/><ellipse cx="12" cy="17.5" rx="3.6" ry="2.2"/>',
   oval: '<ellipse cx="12" cy="12" rx="9.5" ry="5.6" transform="rotate(-35 12 12)"/><path d="m9.2 14.8 5.6-5.6M10 12.2l1.8 1.8M12.2 10l1.8 1.8"/>',
   gridiron: '<path d="M3.5 12C6 5.5 18 5.5 20.5 12 18 18.5 6 18.5 3.5 12z"/><path d="M8 12h8M10 10.6v2.8M12 10.6v2.8M14 10.6v2.8"/>',
+  baseball: '<circle cx="12" cy="12" r="9"/><path d="M6.2 5.2c2.3 2.2 2.3 11.4 0 13.6M17.8 5.2c-2.3 2.2-2.3 11.4 0 13.6"/><path d="m7.6 8 1.4-.6M7.9 12h1.5M7.6 16l1.4.6M16.4 8 15 7.4M16.1 12h-1.5M16.4 16l-1.4.6"/>',
   medal: '<circle cx="12" cy="14.5" r="6"/><path d="M8 3h3l1 5M16 3h-3l-1 5"/><path d="m12 11.6 1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z"/>',
 };
 const METAL = { b: ["#8a4f22", "#d99a5e", "#f3c99b"], s: ["#6f7c84", "#c9d2d7", "#f4f7f8"], g: ["#9a6f05", "#f2b134", "#ffe28a"] };
@@ -1298,14 +1698,14 @@ ${starSvg}
 }
 function leagueRows() {
   const rows = new Map();
-  const list = [...S.checkins.entries()].map(([id, c]) => ({ id, ...c })).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+  const list = [...S.checkins.entries()].map(([id, c]) => ({ id, ...c })).filter(isReal).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
   for (const c of list) {
     const k = playerKey(c);
     let r = rows.get(k);
     if (!r) {
       r = { key: k, uid: c.who ? null : c.by, name: playerName(c), grounds: new Set(), n: 0, scores: [], last: "", n92set: new Set(),
         div: { PL: new Set(), CH: new Set(), L1: new Set(), L2: new Set() }, countries: new Map(), same: new Map(), days: new Map(),
-        photos: 0, fullRated: 0, pie5: 0, sports: new Set(), americas: false, south: false, historic: false, wembley: false };
+        photos: 0, fullRated: 0, pie5: 0, nl: new Set(), gids: new Set(), y0: 9999, y1: 0, dated: [], north: new Set(), london: new Set(), sports: new Set(), americas: false, south: false, historic: false, wembley: false };
       rows.set(k, r);
     }
     r.n++; const gk = groundKey(c); r.grounds.add(gk);
@@ -1313,6 +1713,11 @@ function leagueRows() {
     const base = c.groundId && GBYID.get(c.groundId);
     if (base && IN92.has(base.group)) { r.n92set.add(base.id); r.div[base.group].add(base.id); }
     if (base && base.group === "HI") r.historic = true;
+    if (base && base.group === "NL") r.nl.add(base.id);
+    if (base) r.gids.add(base.id);
+    if (c.date) { const y = +c.date.slice(0, 4); if (y) { r.y0 = Math.min(r.y0, y); r.y1 = Math.max(r.y1, y); } }
+    if (c.date && c.date.length === 10) r.dated.push([c.date, gk]);
+    { const la = base ? base.lat : +c.lat, ln = base ? base.lng : +c.lng; if (la > 53.5) r.north.add(gk); if (miles(la, ln, 51.5074, -0.1278) < 15) r.london.add(gk); }
     if (base && base.ground === "Wembley Stadium") r.wembley = true;
     const lat = base ? base.lat : +c.lat, lng = base ? base.lng : +c.lng;
     if (lng < -30) r.americas = true;
@@ -1328,11 +1733,24 @@ function leagueRows() {
     const o = overall(c); if (o != null) r.scores.push(o);
     if ((c.date || "") > r.last) r.last = c.date;
   }
+  const firsts = new Map(), seenG = new Set();
+  for (const c of list) if (c.date && c.date.length === 10) { const gk = groundKey(c); if (seenG.has(gk)) continue; seenG.add(gk); const k = playerKey(c); firsts.set(k, (firsts.get(k) || 0) + 1); }
   return [...rows.values()].map(r => {
     const x = { ...r, g: r.grounds.size, n92: r.n92set.size, pts: r.grounds.size * 3 + (r.n - r.grounds.size),
       avg: r.scores.length ? r.scores.reduce((a, b) => a + b, 0) / r.scores.length : null,
-      maxSame: Math.max(0, ...r.same.values()), maxCountry: Math.max(0, ...[...r.countries.values()].map(s => s.size)), doubleDay: [...r.days.values()].some(s => s.size >= 2),
+      maxSame: Math.max(0, ...r.same.values()), nonLeague: r.nl.size, maxCountry: Math.max(0, ...[...r.countries.values()].map(s => s.size)), doubleDay: [...r.days.values()].some(s => s.size >= 2),
       abroad: [...r.countries.entries()].filter(([c]) => !HOME.has(c)).reduce((a, [, s]) => a + s.size, 0) };
+    x.comp = Object.fromEntries(COMPS.map(c => [c.id, c.ids.filter(id => r.gids.has(id)).length]));
+    x.span = r.y1 ? r.y1 - r.y0 : 0;
+    x.firsts = firsts.get(r.key) || 0;
+    // most grounds in any 3-day window, and most check-ins in any 7-day window
+    const ds = r.dated.map(([d, g]) => [Date.parse(d) / 864e5, g]).sort((a, b) => a[0] - b[0]);
+    x.weekend = 0; x.week = 0;
+    for (let i = 0; i < ds.length; i++) {
+      const g3 = new Set(); let n7 = 0;
+      for (let j = i; j < ds.length && ds[j][0] - ds[i][0] <= 6; j++) { n7++; if (ds[j][0] - ds[i][0] <= 2) g3.add(ds[j][1]); }
+      x.weekend = Math.max(x.weekend, g3.size); x.week = Math.max(x.week, n7);
+    }
     x.badges = [...BADGES.filter(b => b.test(x)), ...countryBadges(x)];
     return x;
   }).sort((a, b) => b.pts - a.pts || b.g - a.g || a.name.localeCompare(b.name));
@@ -1362,15 +1780,17 @@ S.leagueTab = "points";
 async function renderLeague() {
   const el = $("#league"); el.innerHTML = "";
   const rows = leagueRows();
-  const subs = [["points", "Points"], ["the92", "The 92"], ["globe", "Globetrotter"], ["badges", "Badges"]];
+  const subs = [["points", "Points"], ["the92", "The 92"], ["globe", "Globetrotter"], ["sets", "More leagues"], ["badges", "Badges"], ["drive", "Drive-bys"]];
   el.append(h("div", { class: "subtabs", role: "tablist", "aria-label": "League tables" }, subs.map(([id, label]) =>
     h("button", { type: "button", role: "tab", "aria-selected": String(S.leagueTab === id), onclick: () => { S.leagueTab = id; renderLeague(); }, text: label }))));
   const intro = { points: "Three points for every new ground, one for a return visit. Ties go to whoever has seen more grounds.",
     the92: "The Premier League and EFL grounds for the 2025–26 season. Tap a name to see which grounds are still to do.",
     globe: "Who has been the furthest. Countries come from where each ground is on the map, with England, Scotland, Wales and Northern Ireland counted separately.",
+    sets: "Like The 92, for other competitions. Pick one to see who's closest to doing the lot. Tap a name for what's left.",
+    drive: "Grounds you've seen but not been inside: from the motorway, the train window or the car park. They don't count for points, the 92 or badges.",
     badges: "Badges are earned automatically as check-ins come in. Open anyone's trophy cabinet to see what they've collected and what's still to earn. Tap a badge for details." }[S.leagueTab];
   el.append(h("p", { class: "sub", text: intro }));
-  if (!rows.length && S.leagueTab !== "badges") { el.append(emptyState("No one's on the table yet", "Check in at a ground, or import a spreadsheet, and you'll go top.")); return; }
+  if (!rows.length && S.leagueTab !== "badges" && S.leagueTab !== "drive") { el.append(emptyState("No one's on the table yet", "Check in at a ground, or import a spreadsheet, and you'll go top.")); return; }
   if (S.leagueTab === "points") {
     const tb = h("tbody");
     rows.forEach((r, i) => tb.append(h("tr", { class: i === 0 ? "top" : "" },
@@ -1394,6 +1814,41 @@ async function renderLeague() {
         h("td", {}, h("div", { class: "p92" }, h("div", { class: "bar92" }, h("i", { style: `width:${r.n92 / 92 * 100}%` })), h("b", { text: `${r.n92}/92` })))), left);
     });
     el.append(...table([["#"], ["Hopper"], ["Prem", 1], ["Champ", 1], ["Lg 1", 1], ["Lg 2", 1], ["The 92"]], tb));
+  } else if (S.leagueTab === "sets") {
+    if (!S.comp) S.comp = "sl";
+    const comp = COMPS.find(c => c.id === S.comp);
+    el.append(h("div", { class: "sportbar", style: "margin-bottom:10px" }, COMPS.map(c => h("button", { type: "button", "aria-pressed": String(c.id === S.comp), onclick: () => { S.comp = c.id; renderLeague(); }, text: c.name }))));
+    const n = comp.ids.length, tb = h("tbody");
+    [...rows].sort((a, b) => b.comp[comp.id] - a.comp[comp.id] || b.g - a.g).forEach((r, i) => {
+      const done = r.comp[comp.id];
+      const todo = comp.ids.filter(id => !r.gids.has(id)).map(id => GBYID.get(id));
+      const left = h("tr", { class: "leftrow", hidden: true }, h("td", { colspan: 3 }, h("div", { class: "todo" }, h("b", { text: todo.length ? `${todo.length} to go` : "All done. Legend." }), h("span", { text: todo.map(g => `${g.ground} (${g.club})`).join(" · ") }))));
+      tb.append(h("tr", { class: i === 0 && done ? "top" : "" }, h("td", { class: "pos", text: i + 1 }),
+        h("td", {}, h("button", { class: "plbtn", type: "button", "aria-expanded": "false", onclick: e => { left.hidden = !left.hidden; e.currentTarget.setAttribute("aria-expanded", !left.hidden); } }, playerCell(r))),
+        h("td", {}, h("div", { class: "p92" }, h("div", { class: "bar92" }, h("i", { style: `width:${done / n * 100}%` })), h("b", { text: `${done}/${n}` })))), left);
+    });
+    el.append(...table([["#"], ["Hopper"], [comp.name]], tb));
+  } else if (S.leagueTab === "drive") {
+    const real = new Map();
+    for (const c of S.checkins.values()) if (isReal(c)) { const k = playerKey(c); if (!real.has(k)) real.set(k, new Set()); real.get(k).add(groundKey(c)); }
+    const dr = new Map();
+    for (const [id, c] of S.checkins) if (c.driveby) {
+      const k = playerKey(c);
+      if (!dr.has(k)) dr.set(k, { name: playerName(c), uid: c.who ? null : c.by, key: k, n: 0, grounds: new Map(), last: null });
+      const r = dr.get(k); r.n++; const gk = groundKey(c);
+      r.grounds.set(gk, c.groundId && GBYID.get(c.groundId)?.ground || c.ground);
+      if (!r.last || (c.date || "") > (r.last.date || "")) r.last = c;
+    }
+    if (!dr.size) { el.append(emptyState("No drive-bys yet", "Seen a ground from the motorway? Hit + Check in and pick Drive-by.")); return; }
+    const tb = h("tbody");
+    [...dr.values()].sort((a, b) => b.grounds.size - a.grounds.size || b.n - a.n).forEach((r, i) => {
+      const mine = real.get(r.key) || new Set();
+      const tease = [...r.grounds.entries()].filter(([k]) => !mine.has(k)).map(([, n]) => n);
+      tb.append(h("tr", { class: i === 0 ? "top" : "" }, h("td", { class: "pos", text: i + 1 }), h("td", {}, playerCell(r)),
+        h("td", { class: "num", text: r.grounds.size }), h("td", { class: "num", text: tease.length }),
+        h("td", { class: "wrapcell", text: tease.length ? tease.slice(0, 8).join(" · ") + (tease.length > 8 ? ` +${tease.length - 8}` : "") : "Been in every one. Respect." })));
+    });
+    el.append(...table([["#"], ["Hopper"], ["Spotted", 1], ["Not been in", 1], ["Still just a view from the road"]], tb, "Spotted = different grounds seen on drive-bys · Not been in = spotted but never checked in properly"));
   } else if (S.leagueTab === "globe") {
     const tb = h("tbody");
     [...rows].sort((a, b) => b.countries.size - a.countries.size || b.abroad - a.abroad || b.g - a.g).forEach((r, i) => {
@@ -1484,7 +1939,7 @@ function emptyState(t, s) { return h("div", { class: "empty" }, h("b", { text: t
 // ---------- ground ratings ----------
 function renderGroundsTable() {
   const el = $("#groundsTable"); el.innerHTML = "";
-  const gs = [...groundIndex().values()].sort((a, b) => (b.avg ?? -1) - (a.avg ?? -1) || b.list.length - a.list.length);
+  const gs = [...groundIndex().values()].filter(g => !g.ghost).sort((a, b) => (b.avg ?? -1) - (a.avg ?? -1) || b.list.length - a.list.length);
   if (!gs.length) { el.append(emptyState("No grounds rated yet", "Scores from every check-in end up here, best ground first.")); return; }
   const tb = h("tbody");
   gs.forEach((g, i) => tb.append(h("tr", {},
@@ -1512,7 +1967,7 @@ function renderFeed() {
       h("div", { class: "gname", text: c.ground }),
       h("div", { class: "row" }, c.club ? h("span", { style: "color:var(--muted)", text: c.club }) : null, c.match ? h("span", { text: "· " + c.match }) : null),
       c.note ? h("div", { class: "note", text: c.note }) : null,
-      h("div", { class: "row" }, h("span", { class: "score", text: f1(o) }), c.source === "import" ? h("span", { class: "tag", text: "imported" }) : null,
+      h("div", { class: "row" }, c.driveby ? h("span", { class: "tag drive", text: "Drive-by" }) : h("span", { class: "score", text: f1(o) }), c.source === "import" ? h("span", { class: "tag", text: "imported" }) : null,
         canModify(c) ? h("button", { class: "linkbtn", type: "button", style: "margin-left:auto", onclick: () => openForm(c), text: "Edit" }) : null))));
   }
   el.append(grid);
@@ -1685,17 +2140,164 @@ async function runImport(btn, prog) {
 // ---------- header stats ----------
 function renderStats() {
   const idx = groundIndex();
-  const g92 = new Set([...idx.values()].filter(g => g.base && IN92.has(g.base.group)).map(g => g.base.id)).size;
-  $("#sCheckins").textContent = S.checkins.size;
-  $("#sGrounds").textContent = idx.size;
+  const g92 = new Set([...idx.values()].filter(g => !g.ghost && g.base && IN92.has(g.base.group)).map(g => g.base.id)).size;
+  $("#sCheckins").textContent = [...S.checkins.values()].filter(isReal).length;
+  $("#sGrounds").textContent = [...idx.values()].filter(g => !g.ghost).length;
   $("#s92").textContent = `${g92}/92`;
   $("#b92").style.width = (g92 / 92 * 100) + "%";
-  $("#sHoppers").textContent = new Set([...S.checkins.values()].map(playerKey)).size;
+  $("#sHoppers").textContent = new Set([...S.checkins.values()].filter(isReal).map(playerKey)).size;
+}
+// ---------- what's new ----------
+const lsGet2 = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet2 = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+let knownIds = null;
+function othersNews() {
+  return [...S.checkins.entries()].map(([id, c]) => ({ id, ...c })).filter(c => isReal(c) && !isMine(c) && c.source !== "import")
+    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+}
+function newsLine(c, all) {
+  const ord = x => (x.date || "") + ":" + String(x.createdAt || 0).padStart(14, "0");
+  const before = all.filter(x => isReal(x) && x.id !== c.id && playerKey(x) === playerKey(c) && groundKey(x) === groundKey(c) && ord(x) < ord(c)).length;
+  const name = (c.groundId && GBYID.get(c.groundId)?.ground) || c.ground || "a ground";
+  return before ? `is back at ${name}` : `ticked off ${name}`;
+}
+function ago(ms) { const m = Math.round((Date.now() - ms) / 6e4); return m < 60 ? `${Math.max(1, m)}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`; }
+function renderBell() {
+  const b = $("#bell"); if (!b) return;
+  b.hidden = !S.me || S.readOnly;
+  let seen = +lsGet2("turnstile-seen") || 0;
+  if (!seen && S.snapReady) { seen = Date.now(); lsSet2("turnstile-seen", seen); }
+  const n = othersNews().filter(c => (c.createdAt || 0) > seen).length;
+  $("#bellN").hidden = !n; $("#bellN").textContent = n > 9 ? "9+" : n;
+  b.setAttribute("aria-label", n ? `What's new, ${n} new` : "What's new");
+}
+function noticeNew() {
+  if (!S.snapReady) return;
+  const ids = new Set(S.checkins.keys());
+  if (knownIds) {
+    const all = [...S.checkins.entries()].map(([id, c]) => ({ id, ...c }));
+    const fresh = all.filter(c => !knownIds.has(c.id) && isReal(c) && !isMine(c) && c.source !== "import");
+    if (fresh.length === 1) toast(`${playerName(fresh[0])} ${newsLine(fresh[0], all)}`);
+    else if (fresh.length > 1) toast(`${fresh.length} new check-ins from the group`);
+  }
+  knownIds = ids;
+}
+function openNews() {
+  const host = $("#modalHost"); host.innerHTML = "";
+  const seen = +lsGet2("turnstile-seen") || 0;
+  const all = [...S.checkins.entries()].map(([id, c]) => ({ id, ...c }));
+  const list = othersNews().slice(0, 25);
+  const body = h("div", { style: "padding:4px 18px 18px;display:flex;flex-direction:column;gap:12px" });
+  if (S.pushPanel) body.append(S.pushPanel());
+  body.append(list.length ? h("div", {}, list.map(c => h("div", { class: "newsrow" + ((c.createdAt || 0) > seen ? " fresh" : "") },
+    h("div", { style: "min-width:0" }, h("b", { text: playerName(c) }), " " + newsLine(c, all), h("div", { style: "font-size:13px;color:var(--muted)", text: [fmtDate(c.date), c.match].filter(Boolean).join(" · ") })),
+    h("span", { class: "when", text: c.createdAt ? ago(c.createdAt) : "" })))) : h("p", { class: "sub", style: "margin:0", text: "Nothing from your mates yet. When they check in, it shows up here." }));
+  host.append(h("div", { class: "modal-bg", onclick: e => { if (e.target === e.currentTarget) closeModal(); } },
+    h("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-label": "What's new" },
+      h("header", {}, h("h3", { text: "What's new" }), h("button", { class: "x", type: "button", "aria-label": "Close", onclick: closeModal, text: "×" })), body)));
+  lsSet2("turnstile-seen", Date.now()); renderBell();
+}
+$("#bell").onclick = openNews;
+
+// ---------- fact file ----------
+const miles = (a, b, c, d) => { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 3959 * 2 * Math.asin(Math.sqrt(x)); };
+const nfmt = n => Math.round(n).toLocaleString("en-GB");
+S.factSeed = 0;
+function buildFacts() {
+  const drives = [...S.checkins.values()].filter(c => c.driveby);
+  const list = [...S.checkins.values()].filter(isReal).map(c => {
+    const base = c.groundId && GBYID.get(c.groundId);
+    return { c, who: playerName(c), pk: playerKey(c), gk: groundKey(c), name: base ? base.ground : c.ground || "a ground", lat: base ? base.lat : +c.lat, lng: base ? base.lng : +c.lng };
+  }).filter(x => isFinite(x.lat) && isFinite(x.lng));
+  const F = [];
+  if (drives.length) {
+    const dg = new Map(); for (const c of drives) { const k = groundKey(c); dg.set(k, { n: (dg.get(k)?.n || 0) + 1, name: c.groundId && GBYID.get(c.groundId)?.ground || c.ground }); }
+    const top = [...dg.values()].sort((a, b) => b.n - a.n)[0];
+    const realKeys = new Set(list.map(x => x.gk));
+    const tease = [...dg.keys()].filter(k => !realKeys.has(k)).length;
+    F.push({ icon: "plane", k: "So near, so far", v: `${tease} ground${tease === 1 ? "" : "s"}`, s: `Spotted on a drive-by but nobody has been in yet. Most waved at: ${top.name}.` });
+  }
+  if (!list.length) return F;
+  const byGround = new Map(), byPerson = new Map();
+  for (const x of list) {
+    if (!byGround.has(x.gk)) byGround.set(x.gk, { name: x.name, lat: x.lat, lng: x.lng, n: 0, people: new Set(), grub: [], atmos: [], all: [] });
+    const g = byGround.get(x.gk); g.n++; g.people.add(x.who);
+    const r = x.c.ratings || {};
+    if (r.grub > 0) g.grub.push(r.grub); if (r.atmos > 0) g.atmos.push(r.atmos);
+    const o = overall(x.c); if (o != null) g.all.push(o);
+    if (!byPerson.has(x.pk)) byPerson.set(x.pk, { who: x.who, items: [], same: new Map() });
+    const p = byPerson.get(x.pk); p.items.push(x); p.same.set(x.gk, (p.same.get(x.gk) || 0) + 1);
+  }
+  const avg = a => a.reduce((s, v) => s + v, 0) / a.length;
+  const gs = [...byGround.values()];
+  // furthest trip from each person's usual ground
+  let far = null;
+  for (const p of byPerson.values()) {
+    const homeK = [...p.same.entries()].sort((a, b) => b[1] - a[1])[0][0], home = byGround.get(homeK);
+    for (const x of p.items) { const d = miles(home.lat, home.lng, x.lat, x.lng); if (!far || d > far.d) far = { d, x, home }; }
+  }
+  if (far && far.d > 20) F.push({ icon: "plane", k: "Furthest trip", v: `${nfmt(far.d)} miles`, s: `${far.x.who} went from ${far.home.name} to ${far.x.name}.` });
+  // most visited
+  const top = gs.sort((a, b) => b.n - a.n)[0];
+  if (top.n > 1) F.push({ icon: "ticket", k: "Most visited", v: top.name, s: `${top.n} check-ins from ${top.people.size} ${top.people.size === 1 ? "person" : "people"}.` });
+  // pies
+  const pies = gs.filter(g => g.grub.length).map(g => ({ g, a: avg(g.grub) }));
+  if (pies.length) { const best = pies.sort((a, b) => b.a - a.a || b.g.grub.length - a.g.grub.length)[0]; F.push({ icon: "pie", k: "Best pie & pint", v: best.g.name, s: `Rated ${best.a.toFixed(1)} out of 5. Worth the queue.` }); }
+  if (pies.length > 2) { const worst = pies.sort((a, b) => a.a - b.a)[0]; if (worst.a < 3) F.push({ icon: "pie", k: "Bring sandwiches", v: worst.g.name, s: `The pie scored ${worst.a.toFixed(1)}. You've been warned.` }); }
+  const atm = gs.filter(g => g.atmos.length).map(g => ({ g, a: avg(g.atmos) }));
+  if (atm.length) { const loud = atm.sort((a, b) => b.a - a.a)[0]; F.push({ icon: "whistle", k: "Loudest ground", v: loud.g.name, s: `Atmosphere rated ${loud.a.toFixed(1)}.` }); }
+  if (atm.length > 2) { const lib = atm.sort((a, b) => a.a - b.a)[0]; if (lib.a <= 2.5) F.push({ icon: "whistle", k: "The library award", v: lib.g.name, s: `Atmosphere ${lib.a.toFixed(1)}. Bring a book.` }); }
+  // hidden gem: one visit, top overall
+  const gems = gs.filter(g => g.n === 1 && g.all.length && avg(g.all) >= 4).sort((a, b) => avg(b.all) - avg(a.all));
+  if (gems.length) F.push({ icon: "star", k: "Hidden gem", v: gems[0].name, s: `Only one visit so far, scored ${avg(gems[0].all).toFixed(1)}. Someone go back.` });
+  // oldest memory
+  const dated = list.filter(x => x.c.date).sort((a, b) => a.c.date.localeCompare(b.c.date));
+  if (dated.length) { const o = dated[0]; const y = o.c.date.slice(0, 4); const ago = new Date().getFullYear() - +y; F.push({ icon: "calendar", k: "Oldest memory", v: y, s: `${o.who} at ${o.name}${ago > 1 ? `, ${ago} years ago` : ""}.` }); }
+  const undated = list.filter(x => !x.c.date).length;
+  if (undated) F.push({ icon: "stone", k: "Lost in the mists", v: `${undated} visit${undated > 1 ? "s" : ""}`, s: "Historic check-ins with no date at all. Proper old-school." });
+  // extremes
+  const north = gs.reduce((a, b) => b.lat > a.lat ? b : a), south = gs.reduce((a, b) => b.lat < a.lat ? b : a);
+  F.push({ icon: "flag", k: "Furthest north", v: north.name, s: `${Math.abs(north.lat).toFixed(1)}° ${north.lat >= 0 ? "N" : "S"}. Pack a coat.` });
+  if (south !== north) F.push({ icon: "globe", k: "Furthest south", v: south.name, s: `${Math.abs(south.lat).toFixed(1)}° ${south.lat >= 0 ? "N" : "S"}.` });
+  // loyalty
+  let loyal = null;
+  for (const p of byPerson.values()) for (const [gk, n] of p.same) if (!loyal || n > loyal.n) loyal = { who: p.who, n, g: byGround.get(gk) };
+  if (loyal && loyal.n >= 3) F.push({ icon: "ticket", k: "Most loyal", v: loyal.who, s: `${loyal.n} visits to ${loyal.g.name}. Basically lives there.` });
+  // busiest day
+  const days = new Map();
+  for (const x of list) if (x.c.date && x.c.date.length === 10) days.set(x.c.date, (days.get(x.c.date) || 0) + 1);
+  const bd = [...days.entries()].sort((a, b) => b[1] - a[1])[0];
+  if (bd && bd[1] > 1) F.push({ icon: "calendar", k: "Busiest day", v: fmtDate(bd[0]), s: `${bd[1]} check-ins across the group in one day.` });
+  // in-form
+  const cut = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+  const form = new Map();
+  for (const x of list) if (x.c.date && x.c.date.length === 10 && x.c.date >= cut) form.set(x.who, (form.get(x.who) || 0) + 1);
+  const fm = [...form.entries()].sort((a, b) => b[1] - a[1])[0];
+  if (fm) F.push({ icon: "medal", k: "In form", v: fm[0], s: `${fm[1]} check-in${fm[1] > 1 ? "s" : ""} in the last 30 days.` });
+  // coverage
+  const builtIn = new Set(list.map(x => x.c.groundId).filter(id => id && GBYID.has(id))).size;
+  F.push({ icon: "pin", k: "Ticked off", v: `${(builtIn / GROUNDS.length * 100).toFixed(1)}%`, s: `${builtIn} of the ${GROUNDS.length} grounds built into Turnstile. Long way to go.` });
+  return F;
+}
+function renderFacts() {
+  const el = $("#facts"); if (!el) return; el.innerHTML = "";
+  const F = buildFacts();
+  const shuffle = F.length > 6 ? h("button", { type: "button", onclick: () => { S.factSeed++; renderFacts(); }, text: "Shuffle" }) : null;
+  el.append(h("div", { class: "facthead" }, h("h3", { text: "Fact file" }), shuffle));
+  if (!F.length) { el.append(h("div", { class: "fact" }, h("div", {}, h("small", { text: "Nothing yet" }), h("p", { text: "Check in somewhere and the quirky stats start appearing here: furthest trip, best pie, loudest ground and more." })))); return; }
+  // rotate which facts show, keeping 6 at a time
+  const n = Math.min(6, F.length), start = (S.factSeed * n) % F.length;
+  const pick = Array.from({ length: n }, (_, i) => F[(start + i) % F.length]);
+  el.append(h("div", { class: "factlist" }, pick.map(f => {
+    const fi = h("span", { class: "fi", "aria-hidden": "true" });
+    fi.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[f.icon] || ICONS.star}</svg>`;
+    return h("div", { class: "fact" }, fi, h("div", { style: "min-width:0" }, h("small", { text: f.k }), h("b", { text: f.v }), h("p", { text: f.s })));
+  })));
 }
 function renderCurrent() {
-  renderStats();
+  renderStats(); noticeNew(); renderBell();
   checkNewBadges(leagueRows());
-  if (S.tab === "map") renderPins();
+  if (S.tab === "map") { renderPins(); renderFacts(); }
   else if (S.tab === "league") renderLeague();
   else if (S.tab === "grounds") renderGroundsTable();
   else if (S.tab === "feed") renderFeed();
@@ -1780,9 +2382,13 @@ const sbDb = {
           if (error) throw sbErr(error); return;
         }
         if (col === "checkins") {
+          const isNew = !S.checkins.has(id);
           const { error } = await sb.from("ts_checkins").upsert({ id, player_id: d.by, data: d, updated_at: new Date().toISOString() });
           if (error) throw sbErr(error);
-          S.checkins.set(id, d); scheduleRender(); return;
+          S.checkins.set(id, d); scheduleRender();
+          // tell the rest of the group (the server skips drive-bys, imports and anything already sent)
+          if (isNew && !d.driveby && d.source !== "import") try { sb.functions.invoke("ts-notify", { body: { checkin_id: id } }).catch(() => {}); } catch {}
+          return;
         }
         if (col === "players") {
           const { error } = await sb.from("ts_players").update({ nick: d.nick }).eq("id", id);
@@ -1851,9 +2457,10 @@ function showSecret(secret, fresh) {
       h("div", { class: "actions" }, copy, h("button", { class: "btn btn-amber", type: "submit", text: "Got it" }))));
   host.append(h("div", { class: "modal-bg" }, modal));
 }
+const inviteParam = new URLSearchParams(location.search).get("join");
 function joinPanel() {
   const err = h("div", { class: "err", role: "alert" });
-  const code = h("input", { class: "f-in", id: "j-code", placeholder: "The code Sean sent you", autocomplete: "off", autocapitalize: "none" });
+  const code = h("input", { class: "f-in", id: "j-code", placeholder: "The code Sean sent you", autocomplete: "off", autocapitalize: "none", value: inviteParam || "" });
   const nick = h("input", { class: "f-in", id: "j-nick", placeholder: "What your mates call you", maxlength: 24 });
   const go = h("button", { class: "btn btn-amber", type: "submit", text: "Join the group" });
   const n2 = h("input", { class: "f-in", id: "c-nick", placeholder: "Your name in Turnstile", maxlength: 24 });
@@ -1871,7 +2478,7 @@ function joinPanel() {
   } }, h("label", { class: "f" }, "Name", n2), h("label", { class: "f" }, "Login code", s2), err2, h("button", { class: "btn btn-ghost", type: "submit", text: "Sign in" }));
   return h("div", { class: "join" },
     h("h2", { text: "Join the group" }),
-    h("p", { class: "sub", style: "margin:0", text: "Turnstile is for our group of groundhoppers. Ask Sean for the group code, pick the name you want on the league table, and you're in. No email or password." }),
+    h("p", { class: "sub", style: "margin:0", text: inviteParam ? "You've been invited. The group code is filled in for you, so just pick the name you want on the league table. No email or password." : "Turnstile is for our group of groundhoppers. Ask Sean for the group code, pick the name you want on the league table, and you're in. No email or password." }),
     h("form", { style: "display:flex;flex-direction:column;gap:10px", onsubmit: async e => {
       e.preventDefault(); err.textContent = ""; go.disabled = true;
       try {
@@ -1879,6 +2486,7 @@ function joinPanel() {
         const { data, error } = await sb.rpc("ts_join", { p_code: code.value, p_nick: nick.value });
         if (error) throw error;
         lsSet("turnstile-secret", data.secret);
+        if (inviteParam) history.replaceState(null, "", location.pathname);
         await signedIn(data.player_id); showSecret(data.secret, true);
       } catch (ex) { err.textContent = joinErr(ex); }
       go.disabled = false;
@@ -1888,10 +2496,11 @@ function joinPanel() {
 }
 async function signedIn(pid) {
   S.me = pid; S.readOnly = false; S.loaded = true; S.db = sbDb;
-  $("#myCode").hidden = !lsGet("turnstile-secret"); $("#signOut").hidden = false;
+  $("#myCode").hidden = !lsGet("turnstile-secret"); $("#signOut").hidden = false; $("#invite").hidden = false;
   await loadAll();
   if (!signedIn.live) { signedIn.live = true; subscribeLive(); }
   renderMe();
+  askAlerts();
 }
 $("#myCode").onclick = () => { const s = lsGet("turnstile-secret"); if (s) showSecret(s, false); };
 $("#signOut").onclick = async e => {
@@ -1899,6 +2508,143 @@ $("#signOut").onclick = async e => {
   if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again to sign out. Make sure you have your login code."; return; }
   await sb.auth.signOut(); lsSet("turnstile-secret", null); location.reload();
 };
+// ---------- install as an app ----------
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+let installEvt = null;
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+navigator.serviceWorker?.addEventListener?.("message", e => { if (e.data?.type === "ts-refresh" && S.me) loadAll().catch(() => {}); });
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; $("#getApp").hidden = false; });
+addEventListener("appinstalled", () => { $("#getApp").hidden = true; toast("Turnstile is on your home screen"); });
+if (!isStandalone() && (isIOS || /android/i.test(navigator.userAgent))) $("#getApp").hidden = false;
+function showInstall() {
+  const host = $("#modalHost"); host.innerHTML = "";
+  const steps = isIOS
+    ? ["Open this page in Safari.", "Tap the Share button (the square with an arrow).", "Scroll down and tap Add to Home Screen, then Add.", "Open Turnstile from your home screen. You can then turn on alerts."]
+    : ["Open this page in Chrome.", "Tap the three-dot menu at the top right.", "Tap Add to Home screen or Install app.", "Open Turnstile from your home screen."];
+  host.append(h("div", { class: "modal-bg", onclick: e => { if (e.target === e.currentTarget) closeModal(); } },
+    h("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-label": "Get the app" },
+      h("header", {}, h("h3", { text: "Get the app" }), h("button", { class: "x", type: "button", "aria-label": "Close", onclick: closeModal, text: "×" })),
+      h("div", { style: "padding:4px 18px 18px;display:flex;flex-direction:column;gap:12px" },
+        h("p", { style: "margin:0", text: "Turnstile works like an app on your phone: its own icon, full screen, and alerts when your mates tick off a ground. Nothing to download from an app store." }),
+        h("ol", { class: "steps" }, steps.map(s => h("li", { text: s }))),
+        h("div", { class: "actions" }, h("button", { class: "btn btn-amber", type: "button", onclick: closeModal, text: "Got it" }))))));
+}
+$("#getApp").onclick = async () => {
+  if (installEvt) { installEvt.prompt(); const r = await installEvt.userChoice.catch(() => null); installEvt = null; if (r?.outcome === "accepted") $("#getApp").hidden = true; return; }
+  showInstall();
+};
+
+// ---------- invite friends ----------
+async function showInvite() {
+  const host = $("#modalHost"); host.innerHTML = "";
+  const body = h("form", { onsubmit: e => e.preventDefault() });
+  const modal = h("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-label": "Invite mates" },
+    h("header", {}, h("h3", { text: "Invite mates" }), h("button", { class: "x", type: "button", "aria-label": "Close", onclick: closeModal, text: "×" })), body);
+  host.append(h("div", { class: "modal-bg" }, modal));
+  body.append(h("p", { style: "margin:0", text: "Loading…" }));
+  const { data: code } = await sb.rpc("ts_invite_code");
+  body.innerHTML = "";
+  if (!code) {
+    // the code was set before Turnstile kept a copy: someone who knows it types it once
+    const inp = h("input", { class: "f-in", placeholder: "The group code", autocomplete: "off", autocapitalize: "none" });
+    const err = h("div", { class: "err", role: "alert" });
+    body.onsubmit = async e => {
+      e.preventDefault(); err.textContent = "";
+      const { error } = await sb.rpc("ts_set_invite_code", { p_code: inp.value });
+      if (error) { err.textContent = /bad_code/.test(error.message) ? "That isn't the group code. Check it with Sean." : "Couldn't save it just now."; return; }
+      showInvite();
+    };
+    body.append(h("p", { style: "margin:0", text: "Type the group code once and Turnstile will remember it, so anyone in the group can send invites after that." }),
+      h("label", { class: "f" }, "Group code", inp), err, h("div", { class: "actions" }, h("button", { class: "btn btn-amber", type: "submit", text: "Save" })));
+    return;
+  }
+  const link = location.origin + location.pathname + "?join=" + encodeURIComponent(code);
+  const msg = `Join our groundhopping league on Turnstile. Tap the link and pick a name, the code's already filled in: ${link}`;
+  const copy = async () => { try { await navigator.clipboard.writeText(msg); toast("Invite copied"); } catch { toast("Press and hold the link to copy it"); } };
+  body.append(h("p", { style: "margin:0", text: "Send this link to a mate. It opens Turnstile with the group code filled in, so all they do is pick a name." }),
+    h("div", { class: "invlink", text: link }),
+    h("p", { class: "sub", style: "margin:0", text: `Group code: ${code}` }),
+    h("div", { class: "share3" },
+      navigator.share ? h("button", { class: "btn btn-amber", type: "button", onclick: () => navigator.share({ title: "Join Turnstile", text: msg }).catch(() => {}), text: "Share…" }) : null,
+      h("a", { class: "btn btn-ghost", href: "https://wa.me/?text=" + encodeURIComponent(msg), target: "_blank", rel: "noopener", text: "WhatsApp" }),
+      h("button", { class: "btn btn-ghost", type: "button", onclick: copy, text: "Copy invite" })));
+}
+$("#invite").onclick = showInvite;
+// ---------- push notifications ----------
+const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+function b64ToBytes(s) { const p = "=".repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, c => c.charCodeAt(0)); }
+async function currentSub() {
+  if (!pushOK()) return null;
+  const reg = await Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(r, 4000))]);
+  return reg ? reg.pushManager.getSubscription() : null;
+}
+S.pushPanel = () => {
+  const box = h("div", { class: "alertbox" });
+  const draw = async () => {
+    box.innerHTML = "";
+    box.append(h("b", { text: "Phone alerts" }));
+    if (!pushOK()) {
+      box.append(h("span", { text: isIOS && !isStandalone() ? "On iPhone, add Turnstile to your home screen first, then open it from there to turn on alerts." : "This browser can't do alerts. Try Chrome on Android, or Safari on iPhone with Turnstile added to your home screen." }));
+      if (isIOS && !isStandalone()) box.append(h("button", { class: "btn btn-ghost", type: "button", onclick: showInstall, text: "Show me how" }));
+      return;
+    }
+    if (Notification.permission === "denied") { box.append(h("span", { text: "Alerts are blocked for Turnstile in your phone's settings. Allow notifications there, then come back." })); return; }
+    const sub = await currentSub().catch(() => null);
+    let on = false;
+    if (sub) { const { data } = await sb.rpc("ts_push_status", { p_endpoint: sub.endpoint }); on = !!data; }
+    if (on) {
+      box.append(h("span", { text: "On for this phone. You'll get a ping when someone in the group checks in." }),
+        h("div", { style: "display:flex;gap:8px;flex-wrap:wrap" },
+          h("button", { class: "btn btn-ghost", type: "button", onclick: async () => { const r = await sb.functions.invoke("ts-notify", { body: { test: true } }); toast(r.error ? "Couldn't send a test just now" : "Test sent"); }, text: "Send a test" }),
+          h("button", { class: "btn btn-ghost", type: "button", onclick: async () => { await sb.rpc("ts_push_remove", { p_endpoint: sub.endpoint }); await sub.unsubscribe().catch(() => {}); toast("Alerts off"); draw(); }, text: "Turn off" })));
+    } else {
+      box.append(h("span", { text: "Get a notification when your mates log a new stadium." }),
+        h("button", { class: "btn btn-amber", type: "button", onclick: async ev => {
+          ev.currentTarget.disabled = true;
+          try {
+            if ((await Notification.requestPermission()) !== "granted") throw new Error("denied");
+            const reg = await navigator.serviceWorker.ready;
+            const s = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(CFG.vapidPublicKey) });
+            const { error } = await sb.rpc("ts_push_save", { p_sub: s.toJSON() });
+            if (error) throw error;
+            toast("Alerts on");
+            if ($(".alertask")) { lsSet("turnstile-alert-ask", String(Date.now() + 3650 * 864e5)); closeModal(); return; }
+          } catch (ex) { toast(ex.message === "denied" ? "No worries, alerts stay off" : "Couldn't turn alerts on just now"); }
+          draw();
+        }, text: "Turn on alerts" }));
+    }
+  };
+  draw();
+  return box;
+};
+
+// ask once after signing in (and again a week after "Not now") so nobody misses alerts
+async function askAlerts() {
+  try {
+    const last = +lsGet("turnstile-alert-ask") || 0;
+    if (Date.now() - last < 7 * 864e5) return;
+    if (pushOK()) {
+      if (Notification.permission === "denied") return;
+      const sub = await currentSub().catch(() => null);
+      if (sub) { const { data } = await sb.rpc("ts_push_status", { p_endpoint: sub.endpoint }); if (data) return; }
+    } else if (!(isIOS && !isStandalone())) return;
+    // wait for the login code popup to be closed first
+    while ($("#modalHost").firstChild) await new Promise(r => setTimeout(r, 700));
+    const host = $("#modalHost");
+    const later = () => { lsSet("turnstile-alert-ask", String(Date.now())); closeModal(); };
+    const body = h("div", { class: "alertask", style: "display:flex;flex-direction:column;gap:12px;padding:4px 2px" },
+      h("div", { class: "big", text: "🔔" }),
+      h("h3", { style: "margin:0", text: "Never miss a new ground" }),
+      h("p", { style: "margin:0", text: pushOK() ? "Get a ping on this phone whenever one of your mates checks in somewhere." : "To get a ping when your mates check in, add Turnstile to your home screen first, then open it from there." }),
+      pushOK() ? S.pushPanel() : h("button", { class: "btn btn-amber", type: "button", onclick: () => { lsSet("turnstile-alert-ask", String(Date.now())); showInstall(); }, text: "Show me how" }),
+      h("button", { class: "linkbtn", type: "button", onclick: later, text: "Not now" }));
+    host.innerHTML = "";
+    host.append(h("div", { class: "modal-bg" }, h("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-label": "Turn on alerts" },
+      h("header", {}, h("h3", { text: "Phone alerts" }), h("button", { class: "x", type: "button", "aria-label": "Close", onclick: later, text: "×" })), body)));
+  } catch {}
+}
+
 (async () => {
   if (!sb) { S.readOnly = true; S.loaded = true; renderMe(); toast("Turnstile couldn't load. Refresh the page."); return; }
   try {

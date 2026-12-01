@@ -23,7 +23,7 @@ self.TEAM = {
              accent: "#FFFFFF", accentDeep: "#B3141B" },
   crest: "crest.png",
   sponsor: null,
-  potm: { sponsor: "", logo: "", icon: "⭐", ribbon: "DU U14s" },
+  potm: { sponsor: "", logo: "", icon: "🏆", ribbon: "DU U14s" },
   kitSponsor: null,
   kits: {
     home: { label: "Home", body: "#ED1B24", trim: "#111111", ink: "#FFFFFF", band: "#FFFFFF", bandInk: "#111111" }
@@ -33,5 +33,6 @@ self.TEAM = {
   hashtags: "",
   shortHashtags: "",
   cheer: "⚽",
+  area: { name: "Darlington", lat: 54.524, lon: -1.553 },   // home town: match-day weather looks venues up near here
   storageKey: "dufc-u14s"
 };

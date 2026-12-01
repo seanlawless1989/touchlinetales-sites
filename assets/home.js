@@ -1,11 +1,6 @@
 // Touchline Tales home page: sign-up form.
 //
-// Sign-ups are emailed to the team inbox by FormSubmit (formsubmit.co), a free form-to-email
-// service, so the site needs no server of its own. FORM_ID is FormSubmit's code for
-// the activated form; it stands in for the email address so the address isn't
-// visible in the page source.
-const FORM_ID = "5f26f2b94f7b8df49f80d9aced927305";
-const FORM_ENDPOINT = `https://formsubmit.co/ajax/${FORM_ID}`;
+// Sign-ups are saved to our database and emailed by FormSubmit at the same time: see assets/signup-send.js.
 
 document.getElementById("year").textContent = new Date().getFullYear();
 
@@ -13,7 +8,7 @@ const form = document.getElementById("signup-form");
 const msg = form.querySelector(".form-msg");
 
 const LABELS = {
-  name: "Name", email: "Email", phone: "Mobile", club: "Club", team: "Team",
+  name: "Name", email: "Email", phone: "Mobile", club: "Club or team", sport: "Sport",
   role: "Role", age_group: "Age group", format: "Format", heard: "Heard about us",
   ref: "Link used", message: "Message"
 };
@@ -23,7 +18,23 @@ const ref = new URLSearchParams(location.search).get("ref");
 if (ref) form.querySelector("[name=ref]").value = ref.slice(0, 40);
 
 // Visitor stats (assets/stats.js): sign-ups and demo visits are counted as events, nothing about the person.
-const count = (name, title) => window.ttCount && window.ttCount(name, title);
+const count = (name, title, props) => window.ttCount && window.ttCount(name, title, props);
+
+// What a sign-up event carries: only the dropdown choices marked data-track (sport, age group, role, format,
+// how they heard) and the ?ref= tag. Never the name, email, club or anything typed, as the privacy page promises.
+function trackedChoices() {
+  const out = { page: location.pathname };
+  form.querySelectorAll("[data-track]").forEach(el => { const v = (el.value || "").trim(); if (v) out[el.dataset.track] = v.slice(0, 40); });
+  return out;
+}
+
+// The funnel: someone starts filling in the form (once per visit), then sends it.
+let started = false;
+form.addEventListener("focusin", () => {
+  if (started) return;
+  started = true;
+  count("signup-started", "Sign-up form started", { page: location.pathname });
+});
 
 function say(text, kind) {
   msg.textContent = text;
@@ -40,9 +51,7 @@ form.addEventListener("submit", async e => {
   const missing = [...form.querySelectorAll("[required]")].filter(el => !el.checkValidity());
   missing.forEach(el => el.classList.add("invalid"));
   if (missing.length) {
-    say(missing.some(el => el.type === "checkbox") && missing.length === 1
-      ? "Please tick the box so we can get back to you."
-      : "Please fill in the highlighted boxes.", "err");
+    say("Please fill in the highlighted boxes.", "err");
     missing[0].focus();
     return;
   }
@@ -52,7 +61,7 @@ form.addEventListener("submit", async e => {
     .filter(([, v]) => v);
 
   const payload = Object.fromEntries(fields);
-  payload._subject = `Touchline Tales sign up: ${data.get("club")} ${data.get("team")}`;
+  payload._subject = `Touchline Tales sign up: ${data.get("club")}`;
   payload._replyto = data.get("email");
   payload._template = "table";
   payload._captcha = "false";
@@ -60,77 +69,119 @@ form.addEventListener("submit", async e => {
   const button = form.querySelector("button");
   button.disabled = true;
   say("Sending…");
-  try {
-    const res = await fetch(FORM_ENDPOINT, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify(payload)
-    });
-    const out = await res.json().catch(() => ({}));
-    if (!res.ok || String(out.success) !== "true") throw new Error(out.message || res.status);
+  // Saved to our database and emailed at the same time (assets/signup-send.js); either one is enough.
+  const sent = await window.ttSendSignup("home", payload);
+  if (sent.ok) {
     form.classList.add("sent");
-    count("signup-sent", "Sign-up form sent");
-    say(`Thanks, ${data.get("name").split(" ")[0]}! We'll be in touch soon to book your demo.`, "ok");
-  } catch {
-    button.disabled = false;
-    say("Sorry, that didn't send. Please try again in a minute.", "err");
-  }
-});
-
-// Demo gate: links to the demo site first ask who you are, so we can follow up. It can be skipped,
-// and once someone has filled it in (or skipped) on this device the links go straight through.
-// The demo itself asks again later, gently, if it hasn't heard from them (see demo.js in nayfcu9).
-const LEAD_KEY = "tt-lead";
-const gate = document.getElementById("demo-gate");
-const demoForm = document.getElementById("demo-form");
-const demoMsg = demoForm.querySelector(".form-msg");
-// each demo link says which demo it opens (football, rugby union or rugby league); the gate remembers the one clicked
-let demoPath = "demo/";
-const demoUrl = () => demoPath + (ref ? "?ref=" + encodeURIComponent(ref.slice(0, 40)) : "");
-const remember = v => { try { localStorage.setItem(LEAD_KEY, v); } catch {} };
-const known = () => { try { return !!localStorage.getItem(LEAD_KEY); } catch { return false; } };
-
-document.querySelectorAll("[data-demo-gate]").forEach(a => a.addEventListener("click", e => {
-  demoPath = (a.getAttribute("href") || "demo/").split("?")[0];
-  count("demo-click", "Demo link clicked");
-  if (known() || typeof gate.showModal !== "function") { a.href = demoUrl(); return; }
-  e.preventDefault();
-  gate.showModal();
-}));
-gate.querySelector("[data-close]").addEventListener("click", () => gate.close());
-gate.querySelector("[data-skip]").addEventListener("click", e => { e.preventDefault(); count("demo-gate-skipped", "Demo form skipped"); remember("skipped"); location.href = demoUrl(); });
-gate.addEventListener("click", e => { if (e.target === gate) gate.close(); });
-demoForm.addEventListener("input", e => e.target.classList.remove("invalid"));
-
-demoForm.addEventListener("submit", async e => {
-  e.preventDefault();
-  const data = new FormData(demoForm);
-  if (data.get("website")) return;
-  const missing = [...demoForm.querySelectorAll("[required]")].filter(el => !el.checkValidity());
-  missing.forEach(el => el.classList.add("invalid"));
-  if (missing.length) {
-    demoMsg.textContent = missing.length === 1 && missing[0].type === "checkbox"
-      ? "Please tick the box so we can get back to you." : "Please fill in the highlighted boxes.";
-    demoMsg.className = "form-msg err";
-    missing[0].focus();
+    // The success event: fires only once the sign-up is safely saved or emailed, so a failed send never counts.
+    count("signup-completed", "Sign-up completed", trackedChoices());
+    if (sent.reason) count("signup-partial", "Sign-up sent by one route only", { page: location.pathname, reason: sent.reason });
+    try { localStorage.setItem("tt-lead", "sent"); } catch {} // the demo then won't ask them again
+    const first = data.get("name").split(" ")[0];
+    const pay = window.ttPay;
+    if (pay && pay.isFree(data.get("club"))) {
+      say(`Thanks, ${first}! Newton Aycliffe and Washington Athletic teams are free, so there's nothing to pay. We'll be in touch soon to set up your site.`, "ok");
+      return;
+    }
+    if (pay && pay.on) { showPay(first, pay.url(sent.id, data.get("email"))); return; }
+    say(`Thanks, ${first}! We'll be in touch soon to book your demo.`, "ok");
     return;
   }
-  const payload = {
-    "Name": data.get("name").trim(), "Email": data.get("email").trim(), "Club and team": data.get("club").trim(),
-    "Role": data.get("role"), "Where": `Before opening the ${demoPath.replace(/\/$/, "")} demo (home page)`, "Link used": ref || "",
-    _subject: `Touchline Tales demo: ${data.get("club").trim()}`, _replyto: data.get("email").trim(),
-    _template: "table", _captcha: "false"
-  };
-  demoForm.querySelector("button[type=submit]").disabled = true;
-  demoMsg.textContent = "Opening the demo…";
-  demoMsg.className = "form-msg";
-  // Let them in whatever happens: a slow or failed send shouldn't stand between them and the demo.
-  await Promise.race([
-    fetch(FORM_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify(payload), keepalive: true }).catch(() => {}),
-    new Promise(r => setTimeout(r, 4000))
-  ]);
-  count("demo-gate-sent", "Demo form sent");
-  remember("sent");
-  location.href = demoUrl();
+  const reason = sent.reason;
+  // Both routes failed: record why (FormSubmit's reply only, nothing the visitor typed) and give them a
+  // ready-filled email instead, so the sign-up isn't lost.
+  count("signup-failed", "Sign-up failed to send", { page: location.pathname, reason });
+  button.disabled = false;
+  const body = fields.map(([k, v]) => `${k}: ${v}`).join("\n");
+  const mail = `mailto:hello@touchlinetales.club?subject=${encodeURIComponent(payload._subject)}&body=${encodeURIComponent(body)}`;
+  msg.className = "form-msg err";
+  msg.innerHTML = `Sorry, that didn't send. <a href="${mail}">Tap here to email it to us instead</a> (your details are already filled in), or email <a href="mailto:hello@touchlinetales.club">hello@touchlinetales.club</a>.`;
 });
+
+// Last step after a sign-up is saved: pay the £5 a month on Stripe's own page (assets/pay.js).
+// Built from DOM nodes, never innerHTML, because the first name is what the visitor typed.
+function showPay(first, url) {
+  msg.className = "form-msg ok pay-step";
+  msg.textContent = "";
+  const h = document.createElement("strong");
+  h.textContent = `Thanks, ${first}! Last step: start your team plan.`;
+  const p = document.createElement("span");
+  p.className = "pay-line";
+  p.textContent = "First month free, then £5 a month per team, by card or Direct Debit. Setup is free and you can cancel any time. We'll have your site ready within a few days.";
+  const a = document.createElement("a");
+  a.className = "btn pay-btn";
+  a.href = url;
+  a.textContent = "Start my free month";
+  a.addEventListener("click", () => count("pay-click", "Pay button tapped", { page: location.pathname }));
+  const s = document.createElement("span");
+  s.className = "pay-small small";
+  s.textContent = "Payments are handled by Stripe. Rather chat first? Skip this and we'll be in touch to book a quick demo.";
+  msg.append(h, p, a, s);
+  if (window.ttPay.test) {
+    const t = document.createElement("span");
+    t.className = "pay-small small";
+    t.textContent = "Test mode: use card 4242 4242 4242 4242, any future date, any CVC.";
+    msg.append(t);
+  }
+  count("pay-shown", "Pay step shown", { page: location.pathname });
+}
+
+// Demo links open the demo straight away, keeping any ?ref= tag. The demo itself asks, gently and later on,
+// whether they'd like a chat (see demo.js in nayfcu9), so nobody has to fill in a form to see it.
+document.querySelectorAll("[data-demo]").forEach(a => a.addEventListener("click", () => {
+  count("demo-click", "Demo link clicked");
+  if (ref) a.href = (a.getAttribute("href") || "demo/").split("?")[0] + "?ref=" + encodeURIComponent(ref.slice(0, 40));
+}));
+
+// Founding places: the count and the five slots come from data-teams in the hero ("Name|INITIALS|#colour;…"),
+// so there's one list to change. Taken places show the team's name on a crest in its colours; open ones link to the form.
+const founding = document.querySelector(".founding");
+if (founding) {
+  const esc = t => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const teams = (founding.dataset.teams || "").split(";").map(t => t.split("|").map(x => x.trim())).filter(t => t[0]);
+  const total = +founding.dataset.total || 5, taken = Math.min(teams.length, total), left = total - taken;
+  const label = founding.dataset.label || "founding-team places left", full = founding.dataset.full || `All ${total} places are taken. Thank you!`;
+  founding.querySelector(".founding-count").innerHTML = left ? `<b class="founding-left">${left} of ${total}</b> ${esc(label)}` : esc(full);
+  founding.querySelector(".founding-slots").innerHTML = Array.from({ length: total }, (_, i) => {
+    if (i < taken) {
+      const [name, initials, colour] = teams[i];
+      const kit = /^#[0-9a-f]{3,6}$/i.test(colour || "") ? ` style="--kit:${colour}"` : "";
+      return `<li class="taken"${kit}><span class="crest" aria-hidden="true">${esc((initials || name.slice(0, 2)).slice(0, 3))}</span><span class="slot-name">${esc(name)}</span></li>`;
+    }
+    return `<li class="open"><a href="#try"><span class="crest" aria-hidden="true">?</span><span class="slot-name">${esc(founding.dataset.open || "Your team?")}</span></a></li>`;
+  }).join("");
+}
+
+// Try it now: team name + email opens the instant trial (try/) straight away. The lead is saved first (form "trial",
+// assets/signup-send.js), so we hear about everyone who starts, even if they never come back. try/trial.js reads
+// what's kept here (localStorage "tt-trial") and opens the site in their team's name, with them as the coach.
+const tryForm = document.getElementById("try-form");
+if (tryForm) {
+  const tmsg = tryForm.querySelector(".form-msg");
+  tryForm.addEventListener("input", e => e.target.classList.remove("invalid"));
+  tryForm.addEventListener("submit", async e => {
+    e.preventDefault();
+    const d = new FormData(tryForm);
+    if (d.get("website")) return; // spam trap
+    const missing = [...tryForm.querySelectorAll("[required]")].filter(el => !el.value.trim() || !el.checkValidity());
+    missing.forEach(el => el.classList.add("invalid"));
+    if (missing.length) { tmsg.textContent = "Please fill in the highlighted boxes."; tmsg.className = "form-msg err"; missing[0].focus(); return; }
+    const team = d.get("team").toString().trim().slice(0, 60), email = d.get("email").toString().trim(), sport = d.get("sport").toString();
+    const button = tryForm.querySelector("button");
+    button.disabled = true;
+    tmsg.className = "form-msg";
+    tmsg.textContent = "Opening your site…";
+    const sportName = { "football": "Football", "rugby-union": "Rugby union", "rugby-league": "Rugby league" }[sport] || "Football";
+    const payload = { "Team": team, "Email": email, "Sport": sportName, "Where": "Home page", "Link used": (ref || "").slice(0, 40),
+      _subject: `Touchline Tales trial started: ${team}`, _replyto: email, _template: "table", _captcha: "false" };
+    if (!payload["Link used"]) delete payload["Link used"];
+    let id = null;
+    try { const sent = await window.ttSendSignup("trial", payload); id = sent && sent.id; } catch {}
+    try {
+      localStorage.setItem("tt-trial", JSON.stringify({ team, email, sport, at: new Date().toISOString(), lead: id, ref: (ref || "").slice(0, 40) }));
+      localStorage.setItem("tt-lead", "sent");
+    } catch {}
+    count("trial-started", "Trial site started", { page: location.pathname, where: "home", sport });
+    location.href = "try/" + (ref ? "?ref=" + encodeURIComponent(ref.slice(0, 40)) : "");
+  });
+}

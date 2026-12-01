@@ -8,8 +8,15 @@ Allow: /$
 Allow: /index.html
 Allow: /assets/
 Allow: /guides/
+Allow: /vs/
 Allow: /privacy/
+Allow: /support/
+Allow: /delete-account/
 Allow: /dpa/
+Allow: /about/
+Allow: /changelog/
+Allow: /blog/
+Allow: /llms.txt
 Disallow: /*/badges/
 Disallow: /*.png$
 Disallow: /*.jpg$
@@ -30,8 +37,13 @@ Allow: /$
 Allow: /index.html
 Allow: /assets/
 Allow: /guides/
+Allow: /vs/
 Allow: /privacy/
 Allow: /dpa/
+Allow: /about/
+Allow: /changelog/
+Allow: /blog/
+Allow: /llms.txt
 Disallow: /
 
 Sitemap: https://touchlinetales.club/sitemap.xml
