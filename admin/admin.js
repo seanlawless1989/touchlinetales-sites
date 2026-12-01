@@ -135,18 +135,18 @@ function appCard(list){const A=WEB&&!WEB.error&&WEB.app||null;
   const head=`<h2>📲 The app</h2><p class="hint">How much the iPhone and Android app is used. It opens the same team sites, so these visits are also in the totals above.</p>`;
   if(!list.some(x=>x.s.app_views7!=null)&&!A)return `<section class="card">${head}<div class="note">Counting starts once the database update (app_usage_ALL_TEAMS.sql) has been run.</div></section>`;
   const days=A&&A.days||[],mx=Math.max(1,...days.map(d=>d.opens));
-  const chart=days.length?`<div class="bars" style="height:60px" aria-label="App opens, last 14 days">${days.map(d=>`<i style="height:${Math.max(2,Math.round(d.opens/mx*100))}%" title="${esc(day(d.day))}: ${d.opens} opens, ${d.first_opens} new phones, ${d.joins} teams joined"></i>`).join("")}</div><div class="hint">App opens per day, last 14 days</div>`:"";
+  const chart=days.length?`<div class="bars" style="height:60px" aria-label="App opens, last 14 days">${days.map(d=>`<i style="height:${Math.max(2,Math.round(d.opens/mx*100))}%" title="${esc(day(d.day))}: ${d.opens} opens, ${d.first_opens} downloads, ${d.joins} teams joined"></i>`).join("")}</div><div class="hint">App opens per day, last 14 days</div>`:"";
   const rows=list.slice().sort((a,b)=>(b.s.app_views7||0)-(a.s.app_views7||0)||(b.s.alert_app||0)-(a.s.alert_app||0));
   return `<section class="card">${head}
-    <div class="stats top">${A?stat(n(A.opens7),"app opens, 7 days",`${n(A.phones7)} phone-days · ${n(A.opens_today)} today`):""}
-      ${A?stat(n(A.first_opens),"new phones",`${n(A.first_opens7)} this week · ${n(A.first_opens30)} in 30 days`):""}
+    <div class="stats top">${A?stat(n(A.first_opens),"app downloads",`opened at least once, with or without a team · ${n(A.first_opens7)} this week · ${n(A.first_opens30)} in 30 days`):""}
+      ${A?stat(n(A.opens7),"app opens, 7 days",`${n(A.phones7)} phone-days · ${n(A.opens_today)} today`):""}
       ${A?stat(n(A.joins30),"teams joined, 30 days",`${n(A.joins7)} this week${A.join_fails30?` · ${n(A.join_fails30)} wrong codes`:""}`):""}
       ${stat(n(sum("app_views7")),"team-site visits in the app, 7 days",appPct(sum("app_views7"),sum("views7")).replace(/^ · /,""))}
       ${stat(n(sum("alert_app")),"app alert phones",`of ${n(sum("alert_phones"))} alert phones in all`)}</div>
     ${chart}
     <div class="tbl"><table><thead><tr><th>Site</th><th>App visits, 7 days</th><th>App visits, 30 days</th><th>App alert phones</th></tr></thead><tbody>
     ${rows.map(x=>`<tr><td>${esc(x.site.short||x.site.name)}</td><td>${n(x.s.app_views7||0)}</td><td>${n(x.s.app_views30||0)}</td><td>${n(x.s.alert_app||0)}</td></tr>`).join("")}</tbody></table></div>
-    <p class="hint">"New phones" counts the first time the app opens on a phone, so it's close to installs (Apple's own download numbers come later). Coaches' phones aren't in team-site visits, as above.</p></section>`}
+    <p class="hint">"App downloads" counts each phone the first time the app is opened, whether or not it has joined a team yet. A download that has never been opened isn't counted, and a phone that deletes and reinstalls the app counts again. Apple's own download figure is in App Store Connect, under App Analytics. Coaches' phones aren't in team-site visits, as above.</p></section>`}
 
 // coaches' own use of each site (nayfcu9 supabase/48_coach_views.sql): screen views per coach per day, read with
 // public.tt_coach_views() (owners only). CV = {schema: summary}, or {error} if the database isn't set up yet.
