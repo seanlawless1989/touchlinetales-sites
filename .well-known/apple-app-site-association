@@ -1,0 +1,52 @@
+{
+ "applinks": {
+  "details": [
+   {
+    "appIDs": [
+     "9KQ33KZA4G.club.touchlinetales.app"
+    ],
+    "components": [
+     {
+      "/": "/app/*"
+     },
+     {
+      "/": "/darlington-united-u14s/*"
+     },
+     {
+      "/": "/demo/*"
+     },
+     {
+      "/": "/demo-rugby/*"
+     },
+     {
+      "/": "/demo-rugby-league/*"
+     },
+     {
+      "/": "/hilda-park-u9s-girls/*"
+     },
+     {
+      "/": "/newton-aycliffe-u11s-pumas/*"
+     },
+     {
+      "/": "/newton-aycliffe-u11s-wildcats/*"
+     },
+     {
+      "/": "/newton-aycliffe-u8s-wildcats/*"
+     },
+     {
+      "/": "/newton-aycliffe-u9s/*"
+     },
+     {
+      "/": "/try/*"
+     },
+     {
+      "/": "/washington-samba-u13s/*"
+     },
+     {
+      "/": "/washington-wolves-u11s/*"
+     }
+    ]
+   }
+  ]
+ }
+}

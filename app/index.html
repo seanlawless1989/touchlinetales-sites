@@ -45,8 +45,9 @@
   <div class="brand"><img src="../assets/mark.svg" alt=""><span>Touchline <b>Tales</b></span></div>
 
   <section id="fromWeb" hidden>
+    <h1 id="fromWebHead" hidden>Came from your team's website?</h1>
     <button class="ghost" type="button" id="paste">📋 Paste from the website</button>
-    <p class="muted" style="margin:8px 0 22px">Came from your team's website? After tapping <b>Get the app</b> there, tap this. Your team, family code and alerts come with you.</p>
+    <p class="muted" style="margin:8px 0 22px">After tapping <b>Get the app</b> on your team's website, tap this. Your team, sign-in, family code and alerts come with you. If your phone asks, tap <b>Allow Paste</b>.</p>
   </section>
 
   <section id="mine" hidden>
@@ -56,7 +57,7 @@
   </section>
 
   <section id="join">
-    <h1>Join your team</h1>
+    <h1 id="joinHead">Join your team</h1>
     <p>Live scores, results, stats and match alerts for your child's team, from the coaches.</p>
     <form class="card" id="joinForm" autocomplete="off">
       <label for="code">Team code</label>
@@ -138,6 +139,8 @@
   $("startTeam").addEventListener("click",function(){ev("app-start-team")});
   $("addAnother").addEventListener("click",function(){$("mine").hidden=true;$("join").hidden=false;$("code").focus()});
   if(!NATIVE)$("webNote").hidden=false;else $("fromWeb").hidden=false;
+  // first open with no team yet: most people arrive from a team site's Get the app, so pasting is the main step
+  if(NATIVE&&!teams.length){$("paste").classList.remove("ghost");$("fromWebHead").hidden=false;$("joinHead").textContent="Or type your team code"}
   ttLog({p_path:"/app/"});if(!store.get("ttapp.seen")){store.set("ttapp.seen","1");ev("app-first-open")}
   $("paste").addEventListener("click",function(){err("");
     var no=function(){$("mine").hidden=true;$("join").hidden=false;$("code").focus();err("Nothing from the website was copied. On your team's website, tap Get the app, then come back and tap Paste. Or long-press the box below and paste.")};
@@ -146,6 +149,20 @@
       if(!path){no();return}ev("app-join-link");open(path,"",handover(tx))},no)});
   // links that open the app on a team: touchlinetales.club/app/?team=/<team>/
   var want=q.get("team");if(want&&validPath(want)){open(want,"");return}
+  route();
+  if(NATIVE&&Capacitor.Plugins&&Capacitor.Plugins.App)Capacitor.Plugins.App.addListener("appUrlOpen",function(e){goLink(e&&e.url)});
+  // a team link tapped while the app was closed (.well-known/apple-app-site-association): the app starts here, so go
+  // to that link once (it can carry ?handover=, which brings the family code, alerts and coach sign-in)
+  function goLink(url){var path=fromLink(url||"");if(!path)return false;var u=new URL(url);
+    location.href=(u.hostname==="touchlinetales.club"?u.pathname+u.search:path);return true}
+  function route(){
+    var A=NATIVE&&Capacitor.Plugins&&Capacitor.Plugins.App;
+    if(!A||!A.getLaunchUrl){home();return}
+    Promise.race([A.getLaunchUrl(),new Promise(function(r){setTimeout(r,800)})]).then(function(r){
+      var url=r&&r.url;var seen=null;try{seen=sessionStorage.getItem("ttapp.launch")}catch(e){}
+      if(url&&url!==seen){try{sessionStorage.setItem("ttapp.launch",url)}catch(e){}if(goLink(url))return}
+      home()},home)}
+  function home(){
   var last=store.get("ttapp.last");
   if(!q.has("switch")&&last&&validPath(last)&&teams.some(function(t){return t.path===last})){location.replace(last);return}
   if(teams.length){
@@ -154,8 +171,7 @@
       a.addEventListener("click",function(e){e.preventDefault();open(t.path,t.name)});li.appendChild(a);$("teamList").appendChild(li)});
     $("mine").hidden=false;$("join").hidden=true;
   }
-  if(NATIVE&&Capacitor.Plugins&&Capacitor.Plugins.App)Capacitor.Plugins.App.addListener("appUrlOpen",function(e){
-    var path=fromLink(e&&e.url||"");if(path){var u=new URL(e.url);location.href=(u.hostname==="touchlinetales.club"?u.pathname+u.search:path)}});
+  }
 })();
 </script>
 </body>
