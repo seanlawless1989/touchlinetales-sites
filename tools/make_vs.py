@@ -131,7 +131,6 @@ def page(slug, p):
 </script>
 <meta property="article:published_time" content="{DATE_ISO}">
 <script src="/assets/stats.js" async></script>
-<script type="module" src="/assets/heycatch.js"></script>
 </head>
 <body>
 

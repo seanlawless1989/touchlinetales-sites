@@ -27,9 +27,8 @@
   document.head.appendChild(s);
 })();
 
-// Counts a moment worth knowing about (a sign-up sent, the demo opened) as an event in GoatCounter, and in HeyCatch where it's loaded.
+// Counts a moment worth knowing about (a sign-up sent, the demo opened) as an event in GoatCounter and in our own database.
 // Safe to call before the counter has loaded or when it's blocked: then it does nothing.
-// props (optional) go to HeyCatch only, e.g. the sport and age group picked on a sign-up; GoatCounter just counts.
 function ttLog(body) {
   try {
     var KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVscXdrc3lxd2V6aGtla2RxaXZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE3NDA4MzAsImV4cCI6MjEwNzMxNjgzMH0.7HFhSDvpQS5WHDgu4x5ABat-8hl5ZIpmeFlp2pV9wts"; // public anon key, as on every team site
@@ -40,8 +39,7 @@ function ttLog(body) {
   } catch (e) {}
 }
 
-window.ttCount = function (name, title, props) {
+window.ttCount = function (name, title) {
   try { ttLog({ p_path: location.pathname, p_event: name }); } catch (e) {}
   try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: name, title: title || name, event: true }); } catch (e) {}
-  try { if (window.ttHeyCatch) window.ttHeyCatch(name, props); } catch (e) {} // heycatch.js: the same moment as a HeyCatch event
 };
