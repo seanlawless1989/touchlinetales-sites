@@ -14,7 +14,8 @@ const PROJECTS={
     key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVscXdrc3lxd2V6aGtla2RxaXZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE3NDA4MzAsImV4cCI6MjEwNzMxNjgzMH0.7HFhSDvpQS5WHDgu4x5ABat-8hl5ZIpmeFlp2pV9wts",
     code:true}
 };
-// Team sites. Add a line here for each new team (project + the schema its data lives in).
+// Team sites. Add a line here for each new team (project + the schema its data lives in). Sites made at sign-up are
+// added from public.tt_sites when the page loads (loadMade below), so they need no line here.
 const SITES=[
   {name:"Newton Aycliffe U9s",short:"NA U9s",project:"nayfc",schema:"public",url:"https://touchlinetales.club/newton-aycliffe-u9s/",club:"newton-aycliffe"},
   {name:"Newton Aycliffe U11s Wildcats",short:"NA Wildcats",project:"nayfc",schema:"na_u11_wildcats",url:"https://touchlinetales.club/newton-aycliffe-u11s-wildcats/",club:"newton-aycliffe"},
@@ -96,7 +97,7 @@ function render(){
       if(!s){rows.push(`<article class="card"><h2>${esc(site.name)}</h2><p class="hint">No data area called ${esc(site.schema)} in the ${esc(PROJECTS[k].label)}.</p></article>`);return}
       tot.sites++;tot.coaches7+=s.coaches7||0;tot.parents+=s.parent_phones||0;tot.views7+=s.views7||0;tot.games+=s.games_logged||0;tot.alerts+=s.alert_phones||0;tot.appAlerts+=s.alert_app||0;tot.appViews7+=s.app_views7||0;
       vis.push({site,s});rows.push(siteCard(site,s))});
-    Object.values(by).forEach(s=>extra.push({k,s}));
+    Object.values(by).filter(s=>!HIDE.has(s.schema)).forEach(s=>extra.push({k,s}));
   }
   const who=Object.keys(PROJECTS).filter(k=>ST[k].user).map(k=>`<span>${esc(PROJECTS[k].label.split(" (")[0])}: ${esc(ST[k].user.email)} <button class="mini" data-out="${k}">Sign out</button></span>`).join("");
   $("#who").innerHTML=who;
@@ -104,7 +105,7 @@ function render(){
       ${stat(n(tot.sites),"team sites")}${stat(n(tot.coaches7),"coaches in this week")}${stat(n(tot.parents),"parent phones")}
       ${stat(n(tot.views7),"views this week",appPct(tot.appViews7,tot.views7).replace(/^ · /,""))}${stat(n(tot.games),"games logged")}${stat(n(tot.alerts),"alert phones",tot.appAlerts?`${n(tot.appAlerts)} in the app`:"")}</div>
       <div class="btns">${CLUBS.map(c=>`<a class="mini" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>`).join("")}<button class="mini" id="refresh">Refresh</button></div>
-      <p class="hint">Counts only, never children's names. Updated ${esc(new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}))}.</p></section>`:
+      <p class="hint">${SPARE!=null?`${n(SPARE)} spare places for sign-up sites${SPARE<3?" (running low: ask Claude to make more)":""}. `:""}Counts only, never children's names. Updated ${esc(new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}))}.</p></section>`:
       `<section class="card"><h2>Owner sign-in</h2><p class="hint">This page shows how every team site is being used. Only the Touchline Tales owner can see anything here. Each database is signed in to once on this device.</p></section>`)
     +(any?webCard():"")+(any?coachCard(vis):"")+rows.join("")
     +(extra.length?`<details class="card"><summary>Other data areas with no site listed (${extra.length})</summary><div class="rows">${extra.map(({k,s})=>`<div class="row"><span>${esc(s.schema)} <span class="hint">(${esc(PROJECTS[k].label)})</span></span><span class="hint">${n(s.coaches)} coaches · ${n(s.games)} games · ${n(s.views)} visits</span></div>`).join("")}</div></details>`:"");
@@ -218,7 +219,17 @@ async function load(k){const st=ST[k];st.data=null;
   const {data,error}=await st.sb.rpc("tt_overview");
   if(error){st.err=error.code==="PGRST202"?"This database isn't set up for the owner page yet (run 28_platform_admin.sql).":"Couldn't load the numbers. Try again.";render();return}
   if(data==null){st.err=`${st.user.email} isn't on the owner list for this database.`;await st.sb.auth.signOut();return}
+  if(k==="nayfc")await loadMade(st);
   st.err="";st.data=data;render();if(k==="nayfc"){loadWeb();loadCV()}}
+// sites made at sign-up (tt-new-site, 3 Dec 2026): listed from public.tt_sites, not typed into SITES above.
+// Spare schemas waiting for a team are left out of the page; how many are left shows in the totals card.
+let SPARE=null;
+async function loadMade(st){try{const {data,error}=await st.sb.rpc("tt_admin_sites");if(error||!data)return;
+  SPARE=data.spare;const have=new Set(SITES.map(x=>x.schema));
+  (data.sites||[]).forEach(x=>{if(have.has(x.schema))return;have.add(x.schema);
+    SITES.push({name:x.team||x.slug,short:(x.team||x.slug).slice(0,18),project:"nayfc",schema:x.schema,url:`https://touchlinetales.club/${x.slug}/`,made:x.created_at,status:x.status})});
+  (data.spare_list||[]).forEach(sc=>HIDE.add(sc))}catch(e){}}
+const HIDE=new Set();
 
 document.addEventListener("submit",async e=>{e.preventDefault();const f=e.target;
   if(f.dataset.login){const k=f.dataset.login,st=ST[k],email=f.email.value.trim().toLowerCase();if(!email)return;
