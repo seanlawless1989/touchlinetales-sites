@@ -152,9 +152,10 @@ if (founding) {
   }).join("");
 }
 
-// Try it now: team name + email opens the instant trial (try/) straight away. The lead is saved first (form "trial",
-// assets/signup-send.js), so we hear about everyone who starts, even if they never come back. try/trial.js reads
-// what's kept here (localStorage "tt-trial") and opens the site in their team's name, with them as the coach.
+// Try it now: team name + email makes the team's real site straight away (assets/new-site.js, the tt-new-site function).
+// The lead is saved first (form "trial", assets/signup-send.js), so we hear about everyone who starts. If the site
+// can't be made just now, the instant trial (try/) opens instead: try/trial.js reads what's kept here (localStorage
+// "tt-trial") and opens a site in their team's name on this phone, with them as the coach.
 const tryForm = document.getElementById("try-form");
 if (tryForm) {
   const tmsg = tryForm.querySelector(".form-msg");
@@ -177,6 +178,13 @@ if (tryForm) {
     if (!payload["Link used"]) delete payload["Link used"];
     let id = null;
     try { const sent = await window.ttSendSignup("trial", payload); id = sent && sent.id; } catch {}
+    // their real site, made there and then (assets/new-site.js): /start/ opens it once it's live
+    if (window.ttStartSite) {
+      tmsg.textContent = "Building your site…";
+      const going = await window.ttStartSite({ team, email, sport, lead: id, ref: (ref || "").slice(0, 40), where: "home" });
+      if (going) return;
+    }
+    // couldn't make it just now: the on-this-phone trial, as before
     try {
       localStorage.setItem("tt-trial", JSON.stringify({ team, email, sport, at: new Date().toISOString(), lead: id, ref: (ref || "").slice(0, 40) }));
       localStorage.setItem("tt-lead", "sent");
