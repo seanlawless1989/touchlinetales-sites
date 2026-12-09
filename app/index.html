@@ -64,6 +64,7 @@
       <button type="submit" id="go">Open my team</button>
       <p class="err" id="err" role="alert"></p>
       <p class="muted" style="margin:6px 0 0">Your coach or club gives you the code. You can also paste the link to your team's site.</p>
+      <p class="muted" style="margin:6px 0 0"><b>Parents:</b> this is the <b>team</b> code, not your child's family code. Your family code goes in next, at the top of the team's page (<b>👪 Parent sign in</b>).</p>
     </form>
     <p class="muted">Just looking? Type <b>DEMO</b> to open Sample Town, a made-up team.</p>
     <p class="muted" id="webNote" hidden>This page is for the Touchline Tales app. It works in a browser too: it opens your team's site.</p>
@@ -129,7 +130,7 @@
     var p=isLink?Promise.resolve(fromLink(raw)).then(function(path){return path?{path:path,name:""}:null})
                :fromCode(raw.toUpperCase().replace(/[^A-Z0-9]/g,""));
     p.then(function(t){
-      if(!t){done();ev("app-join-fail");err(isLink?"That link isn't a Touchline Tales team. Check it with your coach.":"That code doesn't match a team. Check it with your coach.");return}
+      if(!t){done();ev("app-join-fail");err(isLink?"That link isn't a Touchline Tales team. Check it with your coach.":"That code doesn't match a team. If it's your child's family code, that goes in after this: first type the team code (or paste the team's link), then use 👪 Parent sign in on the team's page. Not sure? Ask your coach.");return}
       return check(t.path).then(function(ok){if(!ok){done();ev("app-join-fail");err("That team's site isn't there any more. Ask your coach.");return}ev(isLink?"app-join-link":"app-join-code");open(t.path,t.name,isLink?handover(raw):"")});
     }).catch(function(){done();err("Couldn't check the code. Check your signal and try again.")});
   });
