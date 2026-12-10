@@ -57,6 +57,22 @@ def main():
     (ROOT / "app").mkdir(exist_ok=True)
     (ROOT / "app" / "codes.json").write_text(json.dumps(out, indent=0, sort_keys=True) + "\n")
     print(f"app/codes.json: {len(out)} teams")
+    write_aasa()
+
+
+# Apple's link file: a tap on a team link (WhatsApp, email, a text) opens that team in the app when the app is on the
+# phone. Only team folders (ones with a team.js) and /app/ open the app; the main website stays in Safari.
+# The app's entitlement is applinks:touchlinetales.club (nayfcu9 app/ios/App/App/App.entitlements).
+APPLE_APP_ID = "9KQ33KZA4G.club.touchlinetales.app"
+
+
+def write_aasa():
+    teams = sorted(d.name for d in ROOT.iterdir() if d.is_dir() and (d / "team.js").is_file())
+    comps = [{"/": "/app/*"}] + [{"/": f"/{t}/*"} for t in teams]
+    aasa = {"applinks": {"details": [{"appIDs": [APPLE_APP_ID], "components": comps}]}}
+    (ROOT / ".well-known").mkdir(exist_ok=True)
+    (ROOT / ".well-known" / "apple-app-site-association").write_text(json.dumps(aasa, indent=1) + "\n")
+    print(f".well-known/apple-app-site-association: {len(teams)} team folders")
 
 
 if __name__ == "__main__":
