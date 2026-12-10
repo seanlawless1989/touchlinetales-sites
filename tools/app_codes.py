@@ -8,6 +8,7 @@ The CSV (code,path,name) is the private list and lives in the project files, nev
 This writes app/codes.json: for each code, a hash to look it up by and the team's address encrypted with the code,
 so the file can't be read as a list of teams. The app page does the same sums to turn a typed code into a team.
 --add makes a new random code for a team, adds it to the CSV and prints it. Commit app/codes.json afterwards.
+Codes already in app/codes.json that the CSV doesn't make (sites made at sign-up) are kept. To retire a code, delete its line from the file.
 """
 import argparse, base64, csv, hashlib, json, os, secrets, sys
 from pathlib import Path
@@ -47,6 +48,12 @@ def main():
             w = csv.DictWriter(f, ["code", "path", "name"]); w.writeheader(); w.writerows(rows)
         print(f"{name}: {code}")
     out = dict(entry(r["code"], r["path"], r["name"]) for r in rows)
+    # Teams made at sign-up (tt-new-site, 3 Dec 2026) get their code added straight to app/codes.json and kept in
+    # public.tt_sites.app_code, not in the CSV: keep every entry already in the file that the CSV doesn't make.
+    old = ROOT / "app" / "codes.json"
+    if old.exists():
+        for k, v in json.loads(old.read_text()).items():
+            out.setdefault(k, v)
     (ROOT / "app").mkdir(exist_ok=True)
     (ROOT / "app" / "codes.json").write_text(json.dumps(out, indent=0, sort_keys=True) + "\n")
     print(f"app/codes.json: {len(out)} teams")

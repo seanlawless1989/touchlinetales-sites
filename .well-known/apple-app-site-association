@@ -10,6 +10,12 @@
       "/": "/app/*"
      },
      {
+      "/": "/coxhoe-united-u12s-girls/*"
+     },
+     {
+      "/": "/cullercoats-city-u14s/*"
+     },
+     {
       "/": "/darlington-united-u14s/*"
      },
      {
@@ -35,6 +41,9 @@
      },
      {
       "/": "/newton-aycliffe-u9s/*"
+     },
+     {
+      "/": "/newton-aycliffe-u9s-eagles/*"
      },
      {
       "/": "/try/*"

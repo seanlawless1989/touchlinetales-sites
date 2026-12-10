@@ -1,0 +1,29 @@
+{
+  "name": "Cullercoats City Under 14s",
+  "short_name": "Cullercoats City U14s",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#13804A",
+  "theme_color": "#13804A",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -82,7 +82,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/home.css?v=15">
 <script src="/assets/stats.js" async></script>
-<script type="module" src="/assets/heycatch.js"></script>
 </head>
 <body>
 
@@ -539,15 +538,16 @@
   </div>
 </section>
 
-<!-- Try it now: team name + email opens a working trial site straight away (try/, built by nayfcu9 tools/package_demo.py --trial).
-     home.js saves the lead first (assets/signup-send.js, form "trial"), then opens it. -->
+<!-- Try it now: team name + email makes the team's real site straight away (assets/new-site.js, the tt-new-site function,
+     then /start/ opens it). home.js saves the lead first (assets/signup-send.js, form "trial"). If the site can't be made
+     just now it falls back to the on-this-phone trial (try/, built by nayfcu9 tools/package_demo.py --trial). -->
 <section id="try" class="band dark try-band">
   <div class="wrap signup">
     <div class="signup-copy">
       <p class="eyebrow">Try it now</p>
-      <h2>See your own team's site in a minute</h2>
-      <p>Type your team's name and your email, and your site opens straight away, in your team's name. Add your players and fixtures, record a live match, and make a matchday graphic.</p>
-      <p>No card and nothing to download. When you're happy, tap <b>Make it my real site</b> and we'll put it live for your parents, with your first month free.</p>
+      <h2>Your team's own site in a minute</h2>
+      <p>Type your team's name and your email, and we'll build your team's real site there and then, with its own web address. Add your players and fixtures, record a live match, and make a matchday graphic.</p>
+      <p>No card and nothing to download. Only you can see it until you're ready, then share the link with your parents. Your first month is free.</p>
     </div>
     <form id="try-form" class="card form" novalidate>
       <div class="field">
@@ -565,8 +565,8 @@
         </select>
       </div>
       <div class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
-      <button class="btn" type="submit">Open my team's site</button>
-      <p class="form-small small">What you add stays on your phone. We'll only use your email about your trial (<a href="privacy/">privacy</a>). Rather talk first? <a href="#signup">Send us your details</a>.</p>
+      <button class="btn" type="submit">Make my team's site</button>
+      <p class="form-small small">We'll email you a code to sign in. We'll only use your email about your site (<a href="privacy/">privacy</a>). Rather talk first? <a href="#signup">Send us your details</a>.</p>
       <p class="form-msg" role="status" aria-live="polite"></p>
     </form>
   </div>
@@ -734,7 +734,8 @@
 </footer>
 
 <script src="assets/signup-send.js?v=4" defer></script>
+<script src="assets/new-site.js?v=1" defer></script>
 <script src="assets/pay.js?v=1" defer></script>
-<script src="assets/home.js?v=16" defer></script>
+<script src="assets/home.js?v=17" defer></script>
 </body>
 </html>
