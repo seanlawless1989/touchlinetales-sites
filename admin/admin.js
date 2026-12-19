@@ -38,8 +38,10 @@ function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTim
 const n=v=>v==null?"–":Number(v).toLocaleString("en-GB");
 function ago(d){if(!d)return "never";const t=new Date(String(d).length===10?d+"T12:00:00":d),days=Math.floor((Date.now()-t)/864e5);
   if(days<=0){const h=Math.floor((Date.now()-t)/36e5);return h<1?"just now":h<24&&String(d).length>10?h+"h ago":"today"}
-  return days===1?"yesterday":days<14?days+" days ago":t.toLocaleDateString("en-GB",{day:"numeric",month:"short"})}
-const day=d=>d?new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}):"none";
+  return days===1?"yesterday":days<14?days+" days ago":uk(t)}
+// dates the UK way, DD/MM/YYYY (Sean, 19 Dec 2026)
+const uk=t=>{const p=n=>String(n).padStart(2,"0");return p(t.getDate())+"/"+p(t.getMonth()+1)+"/"+t.getFullYear()};
+const day=d=>d?(t=>["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][t.getDay()]+" "+uk(t))(new Date(d+"T12:00:00")):"none";
 const latest=(...ds)=>ds.filter(Boolean).map(d=>String(d).length===10?d+"T12:00:00":d).sort().pop()||null;
 
 // ---------- drawing ----------
