@@ -170,19 +170,20 @@ function render(){btPaint();
   if(PRACTICE&&view!=="live"&&view!=="tl"){matches=matches.filter(m=>!m.practice);PRACTICE=null;if(LV&&LV.id==="practice")LV=null}
   if(setupPending()&&!canWrite&&view!=="login"){main.innerHTML=settingUpView();document.body.classList.toggle("ro",true);return}
   renderTicker();
-  if(view==="home")main.innerHTML=(canWrite&&setupPending()?setupBanner():"")+parentHomeCard()+abBanner()+bdHomeCard()+wrHomeCard()+myBadgeStrip()+tuHomeCard()+fyHomeCard()+ntHomeCard()+evHomeCard()+homeView();
+  if(view==="home")main.innerHTML=(canWrite&&setupPending()?setupBanner():"")+parentHomeCard()+abBanner()+bdHomeCard()+wrHomeCard()+myBadgeStrip()+tuHomeCard()+mxHomeCard()+fyHomeCard()+ntHomeCard()+evHomeCard()+homeView();
   else if(view==="setup")main.innerHTML=setupView();
   else if(view==="sponsors")main.innerHTML=sponsorsView();
   else if(view==="fund")main.innerHTML=fundView();
   else if(view==="ratings")main.innerHTML=ratingsView();
   else if(view==="cards")main.innerHTML=cardsView();
   else if(view==="wrap")main.innerHTML=wrView();
+  else if(view==="poster")main.innerHTML=szView();
   else if(view==="certs")main.innerHTML=certsView();
   else if(view==="notices")main.innerHTML=noticesView();
+  else if(view==="msgs")main.innerHTML=msgsView();
   else if(view==="event")main.innerHTML=evView();
   else if(view==="evnew"){if(!evEdit)evEdit=evBlank();view="event";main.innerHTML=evView()}
   else if(view==="splan")main.innerHTML=splanView();
-  else if(view==="assist")main.innerHTML=assistView();
   else if(view==="coaches")main.innerHTML=coachesView();
   else if(view==="insights")main.innerHTML=insightsView();
   else if(view==="kit")main.innerHTML=kitView();
@@ -230,7 +231,7 @@ function render(){btPaint();
   else if(view==="new"||view==="edit")main.innerHTML=formView();
   document.body.classList.toggle("ro",!canWrite);
   if(me)medalCheck();if(me)fyCheck();
-  paintCards();
+  paintCards();if(view==="poster")szPaint();
 }
 
 // a tournament we've entered whose games aren't on the site yet comes before the next match when it's sooner
@@ -289,30 +290,13 @@ function btPaint(){let n=document.getElementById("btabs");if(!n){n=document.crea
   const h=tabs.map(([v,l])=>`<button data-view="${v}"${v===cur?' aria-current="page"':""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BT_SVG[v]}</svg><span>${l}</span></button>`).join("");if(n.innerHTML!==h)n.innerHTML=h}
 
 const HOME_ITEMS=[["matchday","📣","Matchday","The next game: when, where, kit and the squad"],["notices","📌","Noticeboard","News and notes from the coaches"],["fixtures","📅","Fixtures","Next games, kick-off times and venues"],["results",SP.ball,"Results","Every score, scorer and player of the match"],["reports","📝","Match reports","Write-ups from the coaches"],["players",/girl/i.test(PL)?"👧":/boy|lad/i.test(PL)?"👦":"🧒","Players",`${RUGBY?"Tries, points":"Goals"}, games and awards for each ${PL.replace(/s$/,"")}`],["medals","🏅","Medals",`Badges the ${PL} win across the season`],["cards","🃏","Player cards","A football card for every player"],["certs","📜","Certificates","Print one when a player reaches a level"],["alerts","🔔","Match alerts",`Kick-off, ${SP.goals} and full time on your phone`],["parents","👪","Parents","Sign in with your family code"],["app","📲","Get the app","On your home screen, like any other app"],["calendar","🗓️","Add to calendar","Every game in your phone's calendar"],["training","🏃","Training","When, where and what to bring"],["gallery","📸","Photos","Match-day photos and videos"],["honours","🏆","Honours","Trophies and tournaments we've won"],["review","📊","Season review","Records and milestones"],["wrap","🎁","Wrapped","The year as a story to tap through"],["opps","🆚","Opponents","Our record against every team"],["squad","👕","Squad","Players, coaches and shirt numbers"]];
-const HOME_COACH=[["new","➕","Add a match","Fixture or result"],["tupd","📲","Send a team update","An alert to every family's phone"],["gfx","🎨","Graphics","Posts for Facebook and WhatsApp"],["book","📒","Sticker book","Print the season book"],["tnew","🏅","Tournament","Add a tournament day"],["evnew","🎉","Add an event","Party, presentation night, fundraiser"],["sponsors","🤝","Sponsors","Logos and links on the home page"],["fund","💷","Fundraiser","Sell squares on a virtual pitch"],["pom","🏅","Player of the month","Pick the star, make the poster"],["ratings","⭐","Player ratings","Scores out of 10, coaches only"],["assist","🤖","Coaching assistant","Session ideas, matchday plans and reports"],["splan","🗒️","Session plans","Plan training from the drills library"],["coaches","👥","Coaches","Who can do what"],["insights","📊","Data hub","Stats and charts, coaches only"],["birthdays","🎂","Birthdays","Reminders, coaches only"],["kit","📏","Kit sizes","Shirts, shorts and socks for ordering kit"],["cphotos","🔒","Coach photos","Private photos and videos, coaches only"],["share","📣","Tell another coach","Know a team that would like this? Send them a link"],["help","🛟","Help and changes","Ask for a fix or a change"]];
+const HOME_COACH=[["new","➕","Add a match","Fixture or result"],["tupd","📲","Send a team update","An alert to every family's phone"],["gfx","🎨","Graphics","Posts for Facebook and WhatsApp"],["book","📒","Sticker book","Print the season book"],["poster","🖼️","Season posters","Team and player posters to print"],["tnew","🏅","Tournament","Add a tournament day"],["evnew","🎉","Add an event","Party, presentation night, fundraiser"],["sponsors","🤝","Sponsors","Logos and links on the home page"],["fund","💷","Fundraiser","Sell squares on a virtual pitch"],["pom","🏅","Player of the month","Pick the star, make the poster"],["ratings","⭐","Player ratings","Scores out of 10, coaches only"],["splan","🗒️","Session plans","Plan training from the drills library"],["coaches","👥","Coaches","Who can do what"],["insights","📊","Data hub","Stats and charts, coaches only"],["birthdays","🎂","Birthdays","Reminders, coaches only"],["kit","📏","Kit sizes","Shirts, shorts and socks for ordering kit"],["cphotos","🔒","Coach photos","Private photos and videos, coaches only"],["msgs","💬","Messages","Families message the coaches"],["share","📣","Tell another coach","Know a team that would like this? Send them a link"],["help","🛟","Help and changes","Ask for a fix or a change"]];
 function homeMenu(more){const tile=([v,ic,t,d],c)=>{if(v==="wrap")t=wrYear()+" Wrapped";if(v==="training"&&TR)d=`Every ${TR.day} ${clock(TR.start)}, ${TR.venue.split(",")[0]}`;if(v==="parents"&&myKids().length)d="Signed in for "+myKids().join(" and ");if(noScores())d=({results:"Every game and "+POTM,players:`Games and awards for each ${PL.replace(/s$/,"")}`,alerts:"Kick-off, half time and full time on your phone",opps:"Every team we play",review:"Appearances and milestones"})[v]||d;else if(NOSC)d=({results:"Every score and "+POTM,players:`Games and awards for each ${PL.replace(/s$/,"")}`})[v]||d;return `<button class="hm-tile${c}" data-view="${v}"><span class="ic">${ic}</span><b>${t}</b><span>${esc(d)}</span></button>`};
   const pics=GAL.filter(galOk),openPolls=POLLS.filter(pollOpen);
   if(openPolls.length||canWrite)HOME_ITEMS.some(x=>x[0]==="votes")||HOME_ITEMS.splice(4,0,["votes","🗳️","Votes",`${RUGBY?"Try":"Goal"} of the month and more`]);
   const fi=HOME_ITEMS.findIndex(x=>x[0]==="fund");if(fLive()){const t=["fund","💷","Fundraiser","Get your name on our pitch"];if(fi<0)HOME_ITEMS.splice(1,0,t)}else if(fi>=0)HOME_ITEMS.splice(fi,1);
   const vt=HOME_ITEMS.find(x=>x[0]==="votes");if(vt)vt[3]=openPolls.length?`${openPolls.length} vote${openPolls.length>1?"s":""} open now`:`${RUGBY?"Try":"Goal"} of the month and more`;
-  return `${more?"":'<div class="hm-home">'}<h2 class="sect">${more?"Everything on the site":"What's on the site"}</h2><div class="hm-tiles">${HOME_ITEMS.filter(x=>(x[0]!=="app"||!alStandalone())&&(x[0]!=="gallery"||(PHOTOS_ON&&GAL_DB))&&(x[0]!=="parents"||(PL_ON&&!canWrite))&&(x[0]!=="wrap"||wrOk())).map(x=>tile(x,"")).join("")}${fyTiles()}${canWrite?(hasSetup()?[...HOME_COACH,["setup","🛠️","Team setup","Name, colours, squad and coaches"]]:HOME_COACH).filter(x=>crCan(x[0])&&(x[0]!=="share"||!window.DEMO)).map(x=>tile(x," coach")).join(""):""}</div>${more?"":"</div>"}${guidesCard()}${galWaiting().length?`<section class="card" style="margin-top:12px"><b>⚑ ${galWaiting().length} photo${galWaiting().length>1?"s":""} to look at.</b> A family asked for ${galWaiting().length>1?"them":"it"} to come down. <button class="mini" data-view="gallery">Check now</button></section>`:""}${!more&&pics.length?`<h2 class="sect">Latest photos</h2>${albums(4)}<div class="btns" style="margin-top:10px"><button class="btn ghost" data-view="gallery">All photos (${pics.length})</button></div>`:""}`}
-// ---------- quick guides: a short video and a printable PDF for parents (family code, Home Screen, alerts) and coaches
-// (sign in, Team setup). One generic set for every team, made from the made-up Sample Town demo and kept on touchlinetales.club,
-// so a fix there reaches every site at once. TEAM.guides=false hides them. (25 Nov 2026)
-const GUIDES=TEAM.guides===false?null:"https://touchlinetales.club/guides/getting-started/";
-const GUIDE={parents:{ic:"👪",t:"Parents",d:"Family code, Home Screen and match alerts",v:"parents-guide",pdf:"Touchline_Tales_parents_guide.pdf",len:"45 sec"},
-  coaches:{ic:"🧢",t:"Coaches",d:"Signing in and Team setup",v:"coaches-guide",pdf:"Touchline_Tales_coaches_guide.pdf",len:"1 min"}};
-const guideBtns=k=>{const g=GUIDE[k];return `<button class="btn gold" type="button" data-guide="${k}">▶ Watch (${g.len})</button><a class="btn ghost" href="${GUIDES+g.pdf}" target="_blank" rel="noopener">📄 PDF guide</a>`};
-function guidesCard(){if(!GUIDES)return "";const order=canWrite?["coaches","parents"]:["parents","coaches"];
-  return `<section class="card gd-card"><h3>📘 New to the site? Quick guides</h3><p class="hint" style="margin-top:0">A short video and a guide you can print, on signing in and getting set up.</p>
-  <div class="gd-cols">${order.map(k=>{const g=GUIDE[k];return `<div class="gd"><b>${g.ic} ${g.t}</b><span class="hint">${g.d}</span><div class="btns">${guideBtns(k)}</div></div>`}).join("")}</div><div class="gd-play" hidden></div></section>`}
-// the video opens in the card it was tapped from, so the page doesn't jump
-document.addEventListener("click",e=>{const b=e.target.closest("[data-guide]");if(!b||!GUIDES)return;const g=GUIDE[b.dataset.guide];if(!g)return;
-  const card=b.closest(".card"),box=card&&card.querySelector(".gd-play");if(!box)return;
-  box.hidden=false;box.innerHTML=`<video src="${GUIDES+g.v}.mp4" poster="${GUIDES+g.v}.jpg" controls autoplay playsinline preload="metadata"></video><button class="mini" type="button" data-guideclose>Close video</button>`;
-  box.scrollIntoView({block:"nearest",behavior:"smooth"})});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-guideclose]");if(!b)return;const box=b.closest(".gd-play");if(box){box.innerHTML="";box.hidden=true}});
-function guideLine(k,lead){if(!GUIDES)return "";return `<div class="gd-line"><p class="hint" style="margin:0">${lead}</p><div class="btns">${guideBtns(k)}</div><div class="gd-play" hidden></div></div>`}
+  return `${more?"":'<div class="hm-home">'}<h2 class="sect">${more?"Everything on the site":"What's on the site"}</h2><div class="hm-tiles">${HOME_ITEMS.filter(x=>(x[0]!=="app"||!alStandalone())&&(x[0]!=="gallery"||(PHOTOS_ON&&GAL_DB))&&(x[0]!=="parents"||(PL_ON&&!canWrite))&&(x[0]!=="wrap"||wrOk())).map(x=>tile(x,"")).join("")}${fyTiles()}${canWrite?(hasSetup()?[...HOME_COACH,["setup","🛠️","Team setup","Name, colours, squad and coaches"]]:HOME_COACH).filter(x=>crCan(x[0])&&(x[0]!=="share"||!window.DEMO)).map(x=>tile(x," coach")).join(""):""}</div>${more?"":"</div>"}${galWaiting().length?`<section class="card" style="margin-top:12px"><b>⚑ ${galWaiting().length} photo${galWaiting().length>1?"s":""} to look at.</b> A family asked for ${galWaiting().length>1?"them":"it"} to come down. <button class="mini" data-view="gallery">Check now</button></section>`:""}${!more&&pics.length?`<h2 class="sect">Latest photos</h2>${albums(4)}<div class="btns" style="margin-top:10px"><button class="btn ghost" data-view="gallery">All photos (${pics.length})</button></div>`:""}`}
 // ---------- Wrapped: the year in review as a tap-through story (22 Dec 2026) ----------
 // A story of full-screen cards for the calendar year, made only from what's already on the site: games, goals, assists,
 // player of the match, keepers, tournaments, training and photos. A year usually spans two seasons (Jan-Jul and Aug-Dec).
@@ -580,7 +564,7 @@ function tGameRow(m){const r=result(m);return `<div class="tgame" role="button" 
 // what to bring, address and postcode for directions, parking, cost, finish time and a last-minute notice
 const TMD=t=>t&&t.matchday||{};
 const tHasInfo=t=>Object.keys(TMD(t)).some(k=>TMD(t)[k]);
-const kitWear=k=>!k?"":TKITS()[k]||k==="Training kit"?`Wear the ${kitLabel(k).toLowerCase()}`:`Kit: ${k}`;
+const kitWear=k=>!k?"":TKITS()[k]||k==="Training kit"?`Wear the ${kitLow(k)}`:`Kit: ${k}`;
 const tMaps=t=>{const d=TMD(t);return gmaps(mapClean(t.venue)||t.venue,d.address,d.postcode)};
 function tFacts(t,full){const d=TMD(t);return [["📣",d.notice||""],["🕘",d.meet?`Meet at ${d.meet}${d.where?` · ${d.where}`:""}`:d.where?`Meet: ${d.where}`:""],["👕",kitWear(d.kit)],
   ["🎒",d.bring?`Bring: ${d.bring}`:""],["📍",full?[t.venue,d.address,d.postcode].filter(Boolean).join(", "):""],["🅿️",full&&d.parking?`Parking: ${d.parking}`:""],["💷",full&&d.cost?d.cost:""],["🏁",full&&d.finish?`Finishes around ${d.finish}`:""]].filter(([,v])=>v)}
@@ -1126,7 +1110,7 @@ async function parentJoin(){const el=$("#pCode"),code=(el&&el.value||"").replace
   const {data,error}=await sb.rpc("link_family",{p_code:code});
   if(error){toast(/too many/i.test(error.message)?"Too many tries. Wait an hour, or ask the coach to check the code.":"Couldn't check that code. Try again.");return}
   if(!data){toast("That code isn't right. Check it with the coach.");return}
-  await loadParent();await loadKit();kitDraft=null;await loadNotices();await loadTav();logActive();await loadMyDays();await loadGallery();alSync();authBox();toast(`Signed in. This phone is linked to ${data}.`);
+  await loadParent();await loadKit();kitDraft=null;await loadNotices();await loadMsgs();await loadTav();logActive();await loadMyDays();await loadGallery();alSync();authBox();toast(`Signed in. This phone is linked to ${data}.`);
   const nx=parentNext;parentNext=null;if(nx)setView(nx);else render()}
 async function parentLeave(n){
   if(n){await sb.rpc("unlink_family",{p_player:n});await loadParent();await loadKit();await loadGallery();kitDraft=null;authBox();render();toast(`${n} is no longer linked to this phone.`);return}
@@ -1144,7 +1128,7 @@ function parentsView(){const kid=PRN.kid,kids=myKids();
     <h3>Another ${kid} in the squad?</h3>${joinBox("Type their family code as well.")}
     <div class="btns"><button class="btn ghost" id="pLeave">Sign this phone out</button></div>${coachToo()}</section>${kitFamCard()}`;
   return `<section class="card stack"><h2>👪 Parents</h2><p>Sign in with the family code the coach sent you. You only do this once on each phone, and both parents (or any carer) can use the same code on their own phones. Then you can:</p>${what}${joinBox("")}
-    <p class="hint">No code? Ask the coach. We don't ask for your name or email: the code just tells the site which ${kid} is yours, so please keep it to your family.</p>${guideLine("parents","New to the site? The parents' guide shows how to sign in, add it to your Home Screen and turn on alerts.")}${coachToo()}</section>`}
+    <p class="hint">No code? Ask the coach. We don't ask for your name or email: the code just tells the site which ${kid} is yours, so please keep it to your family.</p>${coachToo()}</section>`}
 // Home, top of the page: a parent not signed in sees the family-code box first thing (9 Dec 2026: parents opening the
 // app couldn't find it lower down). Gone once the phone is signed in; anyone who isn't a parent can hide it.
 function parentHomeCard(){if(!PL_ON||canWrite||myKids().length)return "";try{if(localStorage.getItem(SK+".plHide"))return ""}catch(e){}
@@ -1219,6 +1203,8 @@ const MD=m=>m&&m.matchday||{};
 // a tournament game shows the tournament's meet time, kit and postcode unless the game has its own (display only, never in forms)
 const MDX=m=>{const t=m&&m.tournament_id&&tournaments.find(x=>x.id===m.tournament_id);if(!t||!t.matchday)return MD(m);const d=TMD(t);return Object.assign({},d.meet?{meet:d.meet}:{},d.kit?{kit:d.kit}:{},d.postcode?{postcode:d.postcode}:{},d.notice?{notice:d.notice}:{},MD(m))};
 const TKITS=()=>TEAM.kits||{home:{label:"Home"}},kitLabel=k=>!k?"":(TKITS()[k]&&TKITS()[k].label?TKITS()[k].label+" kit":k);
+// Kit name inside a sentence: "Wear the yellow kit", but a name like "Octopus Energy kit" keeps its capitals
+function kitLow(k){const l=kitLabel(k);return /^[A-Z]?[a-z]* kit$/.test(l)?l.toLowerCase():l}
 function mdBits(m){const d=MDX(m);return [d.meet?`Meet ${d.meet}`:"",d.pitch?`Pitch ${d.pitch}`:"",kitLabel(d.kit)].filter(Boolean)}
 // map links (26 Nov 2026): a Google Maps search for the venue without pitch numbers and formats ("RUSSELL FOSTER FOOTBALL CENTRE 7 v 7
 // Pitch 7" -> "RUSSELL FOSTER FOOTBALL CENTRE"), plus the postcode when one was added, so the map finds the ground and not "Pitch 7"
@@ -1276,7 +1262,7 @@ function matchdayView(){const m=matches.find(x=>x.id===mdayMatch)||mdayPick();if
   const when=new Date(m.date+"T12:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
   const head=`<section class="card"><div class="kick hint" style="font-weight:800;text-transform:uppercase;letter-spacing:.08em">${live?"🔴 Live now":done?"Full time":"Matchday"} · ${esc(when)}</div><h2 style="margin:4px 0 0">${m.ha==="A"?"at":"v"} ${esc(m.opp||"TBC")}</h2>
     ${done&&!m.hidden&&r?`<p style="font:800 28px var(--body);margin:6px 0 0">${m.us}–${m.them} <span class="chip ${r}">${r}</span></p>`:""}${m.postponed?`<div class="note" style="margin-top:8px"><b>⚠️ Postponed.</b> New date to be confirmed.</div>`:""}${d.notice?`<div class="note" style="margin-top:8px"><b>📣 Latest:</b> ${esc(d.notice)}</div>`:""}</section>`;
-  const facts=[["🕘",d.meet?`Arrive by ${d.meet}`:""],["⏰",m.ko?`${m.ko} kick-off`:"Kick-off TBC"],["📍",[m.venue,d.pitch?`Pitch ${d.pitch}`:""].filter(Boolean).join(" · ")],["👕",d.kit?`Wear the ${kitLabel(d.kit).toLowerCase()}`:""],[wxIcon(m),(t=>t?t+" at kick-off":"")(wxText(m,true))]].filter(([,v])=>v);
+  const facts=[["🕘",d.meet?`Arrive by ${d.meet}`:""],["⏰",m.ko?`${m.ko} kick-off`:"Kick-off TBC"],["📍",[m.venue,d.pitch?`Pitch ${d.pitch}`:""].filter(Boolean).join(" · ")],["👕",d.kit?`Wear the ${kitLow(d.kit)}`:""],[wxIcon(m),(t=>t?t+" at kick-off":"")(wxText(m,true))]].filter(([,v])=>v);
   const parents=done?"":`<section class="card stack"><h3>For parents</h3><div class="mdinfo" style="display:flex;flex-direction:column;gap:6px;font-weight:600">${facts.map(([i,v])=>`<div><span style="display:inline-block;width:26px">${i}</span>${esc(v)}</div>`).join("")}</div>
     ${m.squad&&m.squad.length?`<div><b>👕 Who's playing (${m.squad.length})</b>${wpChips(m.squad)}</div>`:""}
     <div class="btns">${live?`<button class="btn gold" data-tl="${id}">Follow live</button>`:`<button class="btn gold" data-mdayav="${esc(avKey(m))}">Can your ${PRN.kid} make it?</button><button class="btn ghost" data-view="availall">All games</button>`}${mapsUrl(m)?`<a class="btn ghost" href="${mapsUrl(m)}" target="_blank" rel="noopener">🧭 Directions</a>`:""}<button class="btn ghost" data-view="alerts">🔔 Alerts</button></div></section>`;
@@ -1378,7 +1364,7 @@ async function alOff(){if(!AL.sub)return;AL.busy=true;render();try{const ep=AL.s
 function alNotify(id){if(sb&&id&&id!=="practice")sb.functions.invoke("notify",{body:fnBody({match:id})}).catch(()=>{})}
 // squad and player of the match alerts: resolves to how many phones were sent it, -1 when nothing needed sending, null when it failed
 async function alSend(body){if(!sb||!CFG.vapidPublicKey)return null;   // alerts not switched on for this team
-try{const {data,error}=await sb.functions.invoke("notify",{body:fnBody(body)});if(error||!data)return null;const v=data.event??data.notice??data.squad??data.tsquad??data.potm??data.postponed??data.preview??data.tournament??data.treport??data.avail??data.fixture;return typeof v==="number"?v:null}catch(e){return null}}
+try{const {data,error}=await sb.functions.invoke("notify",{body:fnBody(body)});if(error||!data)return null;const v=data.event??data.msg??data.notice??data.squad??data.tsquad??data.potm??data.postponed??data.preview??data.tournament??data.treport??data.avail??data.fixture;return typeof v==="number"?v:null}catch(e){return null}}
 function alertsView(){if(!AL.checked)alCheck();
   const head=`<h2>🔔 Match alerts</h2><p>Get a message on this phone when the squad is picked, before kick-off, and on match day. You choose how much.</p>`;
   let bodyHtml;
@@ -1521,7 +1507,7 @@ async function abTake(t){try{history.replaceState(null,"",location.pathname)}cat
     if(!error&&data&&data.signin&&!me&&!canWrite){const r=await sb.auth.signInAnonymously();if(r.data&&r.data.user){me=r.data.user;({data,error}=await sb.rpc("app_handover_take",{p_token:t}))}}
     if(error||!data||data.signin){toast("Welcome to the app! That link from the website has already been used. Sign in with your family code in 👪 Parents if you need to.");return}
     const kids=(data.kids||[]).filter(Boolean);
-    if(kids.length){await loadParent();await loadKit();kitDraft=null;await loadNotices();await loadTav();logActive();await loadMyDays();await loadGallery();authBox()}
+    if(kids.length){await loadParent();await loadKit();kitDraft=null;await loadNotices();await loadMsgs();await loadTav();logActive();await loadMyDays();await loadGallery();authBox()}
     let on=false;if(data.alerts&&CFG.vapidPublicKey){if(data.prefs&&typeof data.prefs==="object")for(const k of Object.keys(AL.prefs))if(typeof data.prefs[k]==="boolean")AL.prefs[k]=data.prefs[k];await alOn();on=!!AL.sub}
     render();
     toast(`Welcome to the app!${coachIn?" You're signed in as a coach.":""}${kids.length?` You're signed in for ${kids.join(" and ")}.`:""}${data.alerts?(on?" Your alerts now come here instead of the website.":" Turn alerts on in 🔔 Match alerts."):""}`)}
@@ -1533,7 +1519,7 @@ function privacyView(){const club=esc((TEAM.club&&TEAM.club.name)||TEAM.fullName
   const sec=(h,b)=>`<section class="card"><h3>${h}</h3>${b}</section>`;
   return `<div class="stack"><h2 style="margin:6px 0 -6px">🔒 Privacy</h2><p class="hint">How this site looks after your child's details. Last updated October 2026.</p>
   ${sec("Who's in charge",`<p>This site is run by <b>${club}</b> for its <b>${team}</b>. The club decides what goes on it and is responsible for your child's information (the "data controller"). Touchline Tales builds and hosts the site for the club and only uses the information to run it (the "data processor").</p>`)}
-  ${sec("What's on the site about the children",`<ul><li>First names only, and a shirt number if the team uses them. Never surnames, ages, dates of birth, schools or addresses.</li><li>Match details: who played, ${RUGBY?"tries, kicks and points":"goals, assists, saves"}, playing time, awards and milestones, and match and tournament reports the coaches write.</li><li>A birthday (day and month only, never the year) if the coaches add one, so they get a reminder. Only the team's signed-in coaches can see it.</li><li>Coaches' own scores out of 10 for each game, used to help pick end-of-season awards. Only the team's signed-in coaches can see them.</li><li>Coaches' termly development ratings (the FA's four corner model, 1 to 5, with an optional short note) and where each child can play, to help plan their development. Only the team's signed-in coaches can see them.</li><li>Kit sizes (shirt, shorts and socks) so the team can order kit. Only the coaches and the ${kid}'s own family can see them.</li><li>Availability answers for each game and training session, and training attendance. Only the coaches can see these, and each signed-in family sees its own answers.</li><li>Notices from the coaches on the Noticeboard. A notice for one family names their ${kid} by first name and only that family and the coaches can see it.</li><li>Player cards and certificates, made on the phone from the stats and awards above. Nothing extra is stored for them.</li><li>A small profile picture of a ${kid}, but only if the club has their parent's consent. Ask the coach to take one down at any time.</li><li>Coaches can keep match, training and team photos and videos in a private store that only the team's signed-in coaches can open. These are never shown on the site and have no public links. Ask the coach to delete a photo or video at any time.</li><li>Match-day photos and videos that families and coaches add on the Photos page. Only the team's signed-in coaches and families (a phone signed in with a family code) can see them: they're never public and have no public links. Any family can ask for a photo or video to come down, which hides it straight away, and coaches can delete any of them. The site takes the phone's location data out of each photo and video. The site keeps an anonymous code for the phone that added each photo, never a parent's name.</li></ul>`)}
+  ${sec("What's on the site about the children",`<ul><li>First names only, and a shirt number if the team uses them. Never surnames, ages, dates of birth, schools or addresses.</li><li>Match details: who played, ${RUGBY?"tries, kicks and points":"goals, assists, saves"}, playing time, awards and milestones, and match and tournament reports the coaches write.</li><li>A birthday (day and month only, never the year) if the coaches add one, so they get a reminder. Only the team's signed-in coaches can see it.</li><li>Coaches' own scores out of 10 for each game, used to help pick end-of-season awards. Only the team's signed-in coaches can see them.</li><li>Coaches' termly development ratings (the FA's four corner model, 1 to 5, with an optional short note) and where each child can play, to help plan their development. Only the team's signed-in coaches can see them.</li><li>Kit sizes (shirt, shorts and socks) so the team can order kit. Only the coaches and the ${kid}'s own family can see them.</li><li>Availability answers for each game and training session, and training attendance. Only the coaches can see these, and each signed-in family sees its own answers.</li><li>Notices from the coaches on the Noticeboard. A notice for one family names their ${kid} by first name and only that family and the coaches can see it.</li><li>Messages between a family and the coaches. Only the team's signed-in coaches and that ${kid}'s family (a phone signed in with the family code) can read them, and coaches can delete any message. The site keeps which coach wrote a reply, never a parent's name or number.</li><li>Player cards and certificates, made on the phone from the stats and awards above. Nothing extra is stored for them.</li><li>A small profile picture of a ${kid}, but only if the club has their parent's consent. Ask the coach to take one down at any time.</li><li>Coaches can keep match, training and team photos and videos in a private store that only the team's signed-in coaches can open. These are never shown on the site and have no public links. Ask the coach to delete a photo or video at any time.</li><li>Match-day photos and videos that families and coaches add on the Photos page. Only the team's signed-in coaches and families (a phone signed in with a family code) can see them: they're never public and have no public links. Any family can ask for a photo or video to come down, which hides it straight away, and coaches can delete any of them. The site takes the phone's location data out of each photo and video. The site keeps an anonymous code for the phone that added each photo, never a parent's name.</li></ul>`)}
   ${sec("What we keep about you and your phone",`<ul><li>Nothing that names you. Parents never give us a name or email address.</li><li>If you coach or manage the team: your name, your role and, if you agree, a photo, which the coaches add to the Squad and Players pages for everyone to see. Ask the coaches to change or remove them at any time.</li><li>If you buy a square on the club's pitch fundraiser: the name and message for your square and your email address for the receipt. Only the coaches see your email and what you paid, and messages show once a coach approves them. You pay through Stripe straight to the club; the site never sees your card.</li><li>If you sign in with your ${kid}'s family code: a random sign-in id for your phone, which ${kid} it's linked to and when, and which days the phone opens the site while signed in (so the coaches can see how many families use it, as a count, and so your phone can show you your own badges). Your availability answers and votes then count for your family. The link is deleted when you sign the phone out, when the coach makes a new code, or when your ${kid} leaves the squad. Only the coaches see family codes, and only how many phones use each one. Supabase, which runs the sign-in, keeps short technical logs that include your phone's internet address.</li><li>If you turn on match alerts, the web address your phone's alert service gives us (from Apple, Google or Mozilla) and which alerts you picked. If the phone is signed in with a family code, the alerts are linked to that sign-in, so reminders to answer availability only come while your ${kid} hasn't answered. It's deleted when you turn alerts off.</li><li>If you vote in a poll, your family (when signed in) or a random code made on your phone, so each family or phone votes once.</li><li>If you send a cheer: which cheer, the first name you typed and a random code made on your phone, used only to stop floods of cheers. Cheers and the names on them show to anyone with the link, so only type your own first name. Coaches can hide any cheer. Cheers are deleted 30 days after they're sent.</li><li>Your settings, saved on your own phone. We also count visits each day (a number only, not who visited).</li></ul><p>Coaches sign in with an email link. We keep their email address, when they signed in, which days they used the site, and any change requests they send through the site.</p>`)}
   ${sec("Why we use it",`<p>To run the team and keep families up to date. The club relies on its legitimate interest in doing that, and on consent for profile pictures.</p>`)}
   ${sec("Who can see it",`<p>Anyone with the link can see results, the squad's first names, stats, match reports and profile pictures. The site is kept out of Google and parents get the link from the club.${noScores()?" This team hides scores and scorers from visitors"+(RUGBY?" for younger age groups.":", as the FA asks for younger age groups."):""} Nobody's information is sold or used for advertising.</p>`)}
@@ -2975,7 +2961,7 @@ function mdView(){const m=matches.find(x=>x.id===mdMatch);
   const ours=Object.entries(pl).filter(([,g])=>+g>0).map(([n,g])=>{const t=ev.filter(e=>e.k==="goal"&&e.n===n&&(!RUGBY||e.t==="try")).map(e=>e.m).filter(Boolean);return `${esc(n)}${t.length?" "+t.map(esc).join(", "):+g>1?` ×${g}`:""}`});
   const theirs=ev.filter(e=>e.k==="them"&&(!RUGBY||e.t==="try")).map(e=>esc(e.m)).filter(Boolean),kk=RUGBY&&!m.hidden?kicksLine(m):"";
   const board=`<div class="board"><div class="tm"><img src="${CREST}" alt="">${esc(TEAM.name)}</div><div class="sc">${(r||isLive(m))&&!m.hidden?`${m.us??0} – ${m.them??0}`:"v"}<small>${lab}</small></div><div class="tm">${badge(m.opp)}${esc(m.opp||"Opponent to add")}</div>${ours.length||theirs.length||kk?`<div class="scorers"><div>${ours.map(x=>`<span>${SP.ball} ${x}</span>`).join("")}${kk?`<span>🎯 ${esc(kk)}</span>`:""}</div><div>${theirs.length?`<span>${SP.ball} ${theirs.join(", ")}</span>`:""}</div></div>`:""}</div>`;
-  const facts=[["📅",longDate(m.date)],["⏰",m.ko?`${m.ko} kick-off`:!result(m)&&!m.hidden&&!m.postponed?"Kick-off time TBC":""],["📣",fx&&MDX(m).notice?MDX(m).notice:""],["🕘",fx&&MDX(m).meet?`Meet at ${MDX(m).meet}`:""],["📍",[m.venue,MDX(m).pitch?`Pitch ${MDX(m).pitch}`:"",m.ha==="H"?"Home":m.ha==="A"?"Away":""].filter(Boolean).join(" · ")],["👕",fx&&MDX(m).kit?`Wear the ${kitLabel(MDX(m).kit).toLowerCase()}`:""],[fx?wxIcon(m):"",fx?(t=>t?t+" at kick-off":"")(wxText(m,true)):""],["🏆",tn?`${tn.name}${m.stage?` · ${m.stage}`:""}${(d=>d.length>1&&d.includes(m.date)?` · Day ${d.indexOf(m.date)+1} of ${d.length}`:"")(tDays(tn))}`:compName(m.comp||"")]].filter(([,v])=>v);
+  const facts=[["📅",longDate(m.date)],["⏰",m.ko?`${m.ko} kick-off`:!result(m)&&!m.hidden&&!m.postponed?"Kick-off time TBC":""],["📣",fx&&MDX(m).notice?MDX(m).notice:""],["🕘",fx&&MDX(m).meet?`Meet at ${MDX(m).meet}`:""],["📍",[m.venue,MDX(m).pitch?`Pitch ${MDX(m).pitch}`:"",m.ha==="H"?"Home":m.ha==="A"?"Away":""].filter(Boolean).join(" · ")],["👕",fx&&MDX(m).kit?`Wear the ${kitLow(MDX(m).kit)}`:""],[fx?wxIcon(m):"",fx?(t=>t?t+" at kick-off":"")(wxText(m,true)):""],["🏆",tn?`${tn.name}${m.stage?` · ${m.stage}`:""}${(d=>d.length>1&&d.includes(m.date)?` · Day ${d.indexOf(m.date)+1} of ${d.length}`:"")(tDays(tn))}`:compName(m.comp||"")]].filter(([,v])=>v);
   const info=`<section class="card mdinfo">${facts.map(([i,v])=>`<div><span>${i}</span>${esc(v)}</div>`).join("")}${fx&&mapsUrl(m)?`<div><span>🧭</span><a href="${mapsUrl(m)}" target="_blank" rel="noopener">Directions</a></div>`:""}${m.postponed?`<div><span>⚠️</span><b>Postponed.</b> New date to be confirmed.</div>`:""}${tn&&tn.trophy?`<div><span>${trophyIcon(tn.trophy)}</span>${esc(tn.trophy)}</div>`:""}</section>`;
   // the team
   const sheet=teamSheet(m),ko=ev.find(e=>e.k==="ko"),starters=ko&&ko.line||null;let names=Object.keys(pl);
@@ -5064,7 +5050,7 @@ async function suLoad(){if(!sb||!canWrite)return;
   if(view==="setup")render()}
 function suRemember(row){SETUP_ROW=row;try{localStorage.setItem(SETUP_KEY,JSON.stringify(row))}catch(e){}}
 function settingUpView(){return `<section class="card empty"><h2>${esc(TEAM.name||"This team")}'s site is being set up</h2><p class="hint">It'll be ready soon. The club will share the link when it's live.</p><p class="hint" style="margin-top:12px">Are you one of the coaches? <button class="mini" id="signIn">Coach sign in</button> to finish setting it up.</p></section>`}
-function setupBanner(){return `<section class="card" style="border-left:6px solid var(--gold);margin-bottom:12px"><h2 style="margin-top:0">Finish setting up your team</h2><p class="hint">Only coaches can see the site until you've added your team's details and your ${WELFARE} has signed it off. It takes about 20 minutes.</p><div class="btns" style="margin-top:10px"><button class="btn gold" data-view="setup">Set up your team</button></div>${guideLine("coaches","First time? The coaches' guide shows every step.")}</section>`}
+function setupBanner(){return `<section class="card" style="border-left:6px solid var(--gold);margin-bottom:12px"><h2 style="margin-top:0">Finish setting up your team</h2><p class="hint">Only coaches can see the site until you've added your team's details and your ${WELFARE} has signed it off. It takes about 20 minutes.</p><div class="btns" style="margin-top:10px"><button class="btn gold" data-view="setup">Set up your team</button></div></section>`}
 function setupView(){
   if(!canWrite)return `<section class="card empty">Sign in as a coach to set up the team.</section>`;
   if(!SU)SU=suFromTeam();if(SU_COACHES===null)suLoad();const f=SU,S=SU_SIGN||{};
@@ -5445,12 +5431,12 @@ const gfxReady=()=>window.GFX?Promise.resolve(window.GFX):new Promise(ok=>{loadG
 async function checkCoach(){
   canWrite=false;matches=pubMatches();
   if(me&&!isParent()){const {data}=await sb.from("coaches").select("email").eq("email",(me.email||"").toLowerCase()).maybeSingle();canWrite=!!data;if(!canWrite){await sb.auth.signOut();me=null;toast("That email isn't on the club's coach list.")}}
-  if(!canWrite&&["new","edit","gfx","live","msg","pick","tnew","tedit","hnew","hedit","book","help","setup","ftimport","ssimport","ratings","insights","birthdays","kit","cphotos","drills","design","formation","splan","assist","coaches"].includes(view))view="home";
+  if(!canWrite&&["new","edit","gfx","live","msg","pick","tnew","tedit","hnew","hedit","book","help","setup","ftimport","ssimport","ratings","insights","birthdays","kit","cphotos","drills","design","formation","splan","coaches"].includes(view))view="home";
   if(canWrite&&TEAM.publicScores===false){matches=RAW.map(maskScorers);if(PRACTICE)matches.push(PRACTICE)}
   if(canWrite)loadGfx();
   FAM=null;await loadParent();logActive();await loadMyDays();
   await loadTav();alSync();await loadFormations();
-  await loadAvail();await loadPhotos();await loadStaff();await loadViews();await loadHelp();await loadAttendance();await loadPolls();await loadPosts();await loadRatings();await loadCoachNotes();await loadNotices();await loadCertPrefs();await loadBirthdays();await loadCoachPhotos();await loadGallery();await loadKit();await loadDrills();
+  await loadAvail();await loadPhotos();await loadStaff();await loadViews();await loadHelp();await loadAttendance();await loadPolls();await loadPosts();await loadRatings();await loadCoachNotes();await loadNotices();await loadMsgs();await loadCertPrefs();await loadBirthdays();await loadCoachPhotos();await loadGallery();await loadKit();await loadDrills();
   authBox();render();
   setTimeout(()=>ftAuto().catch(()=>{}),4000);
 }
@@ -5706,6 +5692,63 @@ async function tuAct(a){const el=document.querySelector(".tupop");
     TU.msg=r==null?"It's on the Noticeboard, but the phone alert didn't go. Try again in a minute, or let us know if it keeps happening.":r>0?`Your update went to ${r} phone${r===1?"":"s"}.`:"It's on the Noticeboard. No phones have alerts on yet, so there was no one to send it to.";
     TU.step="done";tuShow();return}}
 
+// ---------- messages between a family and the coaches (15 Dec 2026) ----------
+// public.family_messages (supabase/52_family_messages.sql): one conversation per child. A phone signed in with that child's
+// family code writes as the family; every coach of the team reads it all and can reply. Nobody else can read it.
+// A new message pushes through notify {msg}: to the coaches' phones, or to that family's phones (one buzz per 5 minutes).
+// Coaches can switch messages off for the team (team_prefs 'msgs' {off:true}). "Seen" is kept on each phone.
+let MX=[],MX_ON=false,MX_OFF=false,mxThread=null,mxKid=null,mxBusy=false,mxDraft="";
+async function loadMsgs(){MX=[];MX_ON=false;if(!sb||!me)return;
+  try{const [a,b]=await Promise.all([sb.from("family_messages").select("id,player,from_coach,author,body,created").order("created",{ascending:true}).limit(800),sb.from("team_prefs").select("v").eq("k","msgs").maybeSingle()]);
+    if(a.error)return;MX_ON=true;MX=a.data||[];MX_OFF=!!(b&&!b.error&&b.data&&b.data.v&&b.data.v.off)}catch(e){}}
+const mxSeenAll=()=>{try{return JSON.parse(localStorage.getItem(SK+".mxSeen")||"{}")}catch(e){return {}}};
+function mxMarkSeen(p){const s=mxSeenAll(),last=MX.filter(x=>x.player===p).map(x=>x.created).sort().pop();if(!last||s[p]===last)return;s[p]=last;try{localStorage.setItem(SK+".mxSeen",JSON.stringify(s))}catch(e){}}
+// messages from the other side that this phone hasn't seen yet
+const mxUnread=p=>{const s=mxSeenAll();return MX.filter(x=>(p==null||x.player===p)&&x.from_coach!==canWrite&&(!s[x.player]||x.created>s[x.player])).length};
+const mxCanUse=()=>MX_ON&&(canWrite||(!MX_OFF&&myKids().length>0));
+const mxTime=c=>{const d=new Date(c);return isNaN(d)?"":(d.toLocaleDateString("en-CA")===todayLocal()?"":d.toLocaleDateString("en-GB",{day:"numeric",month:"short"})+", ")+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})};
+const mxWho=x=>!x.from_coach?(canWrite?`${esc(x.player)}'s family`:"You"):canWrite?(x.author===myCoachEmail()?"You":esc(String(x.author||"A coach").split("@")[0])):"Coaches";
+function mxHomeCard(){if(!mxCanUse())return "";const n=mxUnread(null);
+  if(canWrite)return n?`<section class="card tucard"><div><b>💬 ${n} new message${n>1?"s":""} from families</b><span class="hint">Only the coaches can read them.</span></div><button class="btn gold" data-view="msgs">Read</button></section>`:"";
+  return `<section class="card tucard"><div><b>💬 ${n?`${n} new message${n>1?"s":""} from the coaches`:"Message the coaches"}</b><span class="hint">${n?"Tap to read and reply.":`Can't make it, running late, a question? It goes to all the team's coaches.`}</span></div><button class="btn ${n?"gold":"ghost"}" data-view="msgs">${n?"Read":"Write"}</button></section>`}
+function mxBubbles(L){return L.length?`<div class="mxlist">${L.map(x=>`<div class="mxb${x.from_coach===canWrite?" me":""}"><div class="mxw">${mxWho(x)} · ${esc(mxTime(x.created))}</div><div class="mxt">${esc(x.body)}</div>${canWrite?`<button class="mxdel" data-mxdel="${x.id}" aria-label="Delete this message">Delete</button>`:""}</div>`).join("")}</div>`:`<div class="empty" style="padding:14px 0">No messages yet.</div>`}
+function mxBox(p){return `<label class="f" style="margin-top:10px">${canWrite?`Reply to ${esc(p)}'s family`:"Your message"}<textarea id="mxText" rows="3" maxlength="1000" placeholder="${canWrite?"e.g. Thanks for letting us know, hope she feels better soon.":`e.g. ${esc(p)} has a cold and won't make training tonight.`}">${esc(mxDraft)}</textarea></label>
+  <div class="btns"><button class="btn gold" id="mxSend" data-mxp="${esc(p)}"${mxBusy?" disabled":""}>${mxBusy?"Sending…":"Send"}</button></div>`}
+function msgsView(){const head=`<h2 style="margin:0">💬 Messages</h2>`;
+  if(!MX_ON)return `<div class="stack"><section class="card">${head}${canWrite?cnOff("Messages"):myKids().length?`<p class="hint">Messages aren't switched on for this team yet.</p>`:`<p>Sign in with your ${esc(PRN.kid)}'s family code to message the coaches.</p><div class="btns"><button class="btn gold" data-view="parents">Sign in with a family code</button></div>`}</section></div>`;
+  if(!canWrite){const kids=myKids();if(!mxKid||!kids.includes(mxKid))mxKid=kids[0];
+    if(MX_OFF)return `<div class="stack"><section class="card">${head}<p>The coaches have switched messages off for this team. Please get in touch with them the usual way.</p></section></div>`;
+    const L=MX.filter(x=>x.player===mxKid);mxMarkSeen(mxKid);
+    return `<div class="stack"><section class="card">${head}<p class="hint" style="margin:6px 0 0">Messages go to all of the team's coaches, and only they and your family can read them. Something urgent on match day? Ring the coach.</p>
+      ${kids.length>1?`<div class="chips drchips" style="margin-top:8px">${kids.map(k=>`<button data-mxkid="${esc(k)}" aria-pressed="${k===mxKid}">${esc(k)}${mxUnread(k)?" •":""}</button>`).join("")}</div>`:""}</section>
+      <section class="card">${mxBubbles(L)}${mxBox(mxKid)}</section></div>`}
+  if(mxThread){const L=MX.filter(x=>x.player===mxThread);mxMarkSeen(mxThread);
+    return `<div class="stack"><section class="card"><button class="mini" data-mxback="1">← All messages</button><h2 style="margin:8px 0 0">💬 ${esc(mxThread)}'s family</h2><p class="hint" style="margin:4px 0 0">Every coach of the team can read and reply to this. Only this family sees your replies.</p></section>
+      <section class="card">${mxBubbles(L)}${mxBox(mxThread)}</section></div>`}
+  const by={};MX.forEach(x=>{by[x.player]=x});const threads=Object.values(by).sort((a,b)=>b.created.localeCompare(a.created)),sq=players.filter(p=>p.current).map(p=>p.name).sort();
+  return `<div class="stack"><section class="card">${head}<p class="hint" style="margin:6px 0 0">Families signed in with their family code can message the coaches here. Every coach sees every message, and each family only sees their own.</p>
+      ${MX_OFF?`<p class="note" style="margin-top:8px"><b>Messages are switched off.</b> Families can't send new ones.</p>`:""}</section>
+    <section class="card">${threads.length?threads.map(x=>{const n=mxUnread(x.player);return `<button class="mxrow" data-mxopen="${esc(x.player)}"><b>${esc(x.player)}'s family${n?` <span class="pill">${n} new</span>`:""}</b><span>${x.from_coach?"Coach: ":""}${esc(clip(x.body,90))}</span><em>${esc(mxTime(x.created))}</em></button>`}).join(""):`<div class="empty">No messages yet. Families see a "Message the coaches" button once they sign in with their family code.</div>`}</section>
+    <section class="card"><label class="f">Message a family<select id="mxNew"><option value="">Pick a ${esc(PL.replace(/s$/,""))}…</option>${sq.map(n=>`<option>${esc(n)}</option>`).join("")}</select></label>
+      ${crCan("setup")?`<label class="chk" style="margin-top:8px"><input type="checkbox" id="mxOn"${MX_OFF?"":" checked"}> Let families message the coaches</label>`:""}</section></div>`}
+document.addEventListener("input",e=>{if(e.target.id==="mxText")mxDraft=e.target.value});
+document.addEventListener("change",async e=>{const t=e.target;if(view!=="msgs")return;
+  if(t.id==="mxNew"&&t.value){mxThread=t.value;mxDraft="";render();return}
+  if(t.id==="mxOn"&&canWrite){const off=!t.checked;const {error}=await sb.from("team_prefs").upsert({k:"msgs",v:{off},updated:new Date().toISOString()});if(error){toast("Couldn't change that. Try again.");t.checked=!off;return}MX_OFF=off;toast(off?"Messages switched off. Families can't send new ones.":"Messages switched on.");render()}});
+document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b||view!=="msgs")return;const d=b.dataset;
+  if(d.mxkid){mxKid=d.mxkid;mxDraft="";render();return}
+  if(d.mxopen){mxThread=d.mxopen;mxDraft="";render();window.scrollTo({top:0});return}
+  if(d.mxback){mxThread=null;mxDraft="";render();return}
+  if(d.mxdel&&canWrite){if(!confirm("Delete this message for everyone?"))return;const {error}=await sb.from("family_messages").delete().eq("id",+d.mxdel);if(error){toast("Couldn't delete it.");return}MX=MX.filter(x=>x.id!==+d.mxdel);render();return}
+  if(b.id==="mxSend"&&!mxBusy){const p=d.mxp,text=String(mxDraft||"").trim();if(text.length<2){toast("Type your message first.");return}
+    if(!canWrite&&MX_OFF){toast("The coaches have switched messages off.");return}
+    const row=canWrite?{player:p,body:text,from_coach:true,author:myCoachEmail()}:{player:p,body:text};
+    mxBusy=true;render();const {data,error}=await sb.from("family_messages").insert(row).select().single();mxBusy=false;
+    if(error){render();toast("Couldn't send it. Check your signal and try again.");return}
+    mxDraft="";MX.push(data);render();const f=$("#mxText");if(f)f.blur();alSend({msg:data.id});return}});
+// new messages while the page is open: look again when the phone comes back to it
+document.addEventListener("visibilitychange",async()=>{if(document.visibilityState!=="visible"||!mxCanUse())return;const n=MX.length;await loadMsgs();if(MX.length!==n&&(view==="msgs"||view==="home"))render()});
+
 // ---------- noticeboard: announcements from the coaches, with a push to phones (25 Nov 2026) ----------
 // public.team_notices (supabase/44_coach_extras.sql). A note for everyone shows on the home page and the Noticeboard
 // for anyone who opens the site; a note for one family only reaches the coaches and the phones signed in with that
@@ -5826,7 +5869,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest("button");i
 // ---------- session planner: plan a training session from the drills library, with an AI suggestion (25 Nov 2026) ----------
 // Saved in coach_notes kind 'plan' (k = the session date), coaches only. "Suggest a session" asks the preview function
 // (kind "session") to pick from this site's own drills; with no AI key it builds one here from the library instead.
-let sxDay=null,sxDraft=null,sxBusy=false,sxAsk="";
+let sxDay=null,sxDraft=null,sxBusy=false;
 function sxDays(){const up=trUpcoming(6).filter(x=>!x.off).map(x=>x.iso),saved=Object.keys((CN&&CN.plan)||{}).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)),all=[...new Set(up.concat(saved))].sort(),t=todayLocal();
   return all.filter(d=>d<t).slice(-3).concat(all.filter(d=>d>=t).slice(0,12))}
 function sxSum(p){const b=(p&&p.blocks)||[];return b.length?`${b.length} part${b.length===1?"":"s"}, ${b.reduce((a,x)=>a+(+x.mins||0),0)} minutes${p.focus?` · ${p.focus}`:""}`:"Not planned yet"}
@@ -5844,10 +5887,8 @@ function sxForm(){const p=sxDraft,total=p.blocks.reduce((a,x)=>a+(+x.mins||0),0)
   return `<div class="stack"><button class="btn ghost" data-sxback style="align-self:flex-start">← All plans</button><section class="card stack"><h2 style="margin:0">🗒️ ${esc(longDate(sxDay))}</h2>
     <div class="grid2"><label class="f">Focus<select id="sxF"><option value="">Mixed</option>${DR_FOCUS.filter(f=>f!=="Warm-up"&&f!=="Game").map(f=>`<option${p.focus===f?" selected":""}>${f}</option>`).join("")}</select></label>
     <label class="f">Session length (minutes)<input type="number" id="sxM" min="20" max="150" value="${+p.mins||60}"></label></div>
-    <label class="f">Anything to work on? (optional, for ✨ Suggest a session)<input type="text" id="sxAsk" maxlength="400" value="${esc(sxAsk)}" placeholder="For example: we bunch around the ball"></label>
     ${sxWorkHtml(p)}
-    <div class="btns"><button class="btn gold" id="sxAi"${sxBusy?" disabled":""}>${sxBusy?"Thinking…":"✨ Suggest a session"}</button></div>
-    <div class="btns"><button class="btn ghost" id="sxTn">🌙 Tonight mode</button></div>
+    <div class="btns"><button class="btn gold" id="sxAi"${sxBusy?" disabled":""}>${sxBusy?"Thinking…":"✨ Suggest a session"}</button><button class="btn ghost" id="sxTn">🌙 Tonight mode</button></div>
     ${sxTn?sxTnPanel():p.tonight?`<div class="sxtnbar">🌙 <b>Tonight: ${p.tonight.n} players, ${p.tonight.mins} minutes, ${esc((SX_SPACE[p.tonight.space]||"").toLowerCase())}${p.tonight.keeper?"":", no keeper"}.</b> <button class="mini" id="sxTn">Change</button> <button class="mini" id="sxTnOff">Clear</button>${ATT&&sxDay<=todayLocal()?` <button class="mini" id="sxTnReg">Save as the register</button>`:""}</div>`:""}
     <h3 style="margin:6px 0 0">The session · ${total} of ${+p.mins||60} minutes</h3>${sxRateHtml(p)}
     ${p.blocks.length?`<ol class="spl">${p.blocks.map((b,i)=>`<li><div class="row" style="gap:8px;justify-content:space-between;flex-wrap:wrap"><b>${b.id?`<button class="linkish" data-drill="${esc(b.id)}">${esc(b.title)}</button>`:esc(b.title)}</b>
@@ -5856,7 +5897,7 @@ function sxForm(){const p=sxDraft,total=p.blocks.reduce((a,x)=>a+(+x.mins||0),0)
     <div class="btns"><select id="sxAdd" style="flex:1;min-width:180px"><option value="">Add a drill…</option>${lib.map(d=>`<option value="${esc(d.id)}">${esc(d.title)} (${esc((d.focus||[]).join(", "))}${d.minutes?`, ${d.minutes} min`:""})</option>`).join("")}</select><button class="mini" id="sxAddGo">Add</button><button class="mini" id="sxAddOwn">Add my own</button></div>
     <label class="f">Notes for the coaches<textarea id="sxN" rows="3" maxlength="800" placeholder="Equipment, who's leading what, anyone to keep an eye on">${esc(p.note||"")}</textarea></label>
     <div class="btns"><button class="btn gold" id="sxSave">Save the plan</button><button class="btn ghost" id="sxShare">Share with the coaches</button>${cnGet("plan",sxDay)?`<button class="btn ghost" id="sxDelete">Delete</button>`:""}</div></section></div>`}
-function sxRead(){const p=sxDraft;if(!p)return;const v=id=>{const el=$("#"+id);return el?el.value:null};if(v("sxF")!=null)p.focus=v("sxF");if(v("sxM")!=null)p.mins=+v("sxM")||60;if(v("sxN")!=null)p.note=v("sxN").trim();if(v("sxAsk")!=null)sxAsk=v("sxAsk").trim();
+function sxRead(){const p=sxDraft;if(!p)return;const v=id=>{const el=$("#"+id);return el?el.value:null};if(v("sxF")!=null)p.focus=v("sxF");if(v("sxM")!=null)p.mins=+v("sxM")||60;if(v("sxN")!=null)p.note=v("sxN").trim();
   document.querySelectorAll("[data-sxmin]").forEach(el=>{const b=p.blocks[+el.dataset.sxmin];if(b)b.mins=Math.max(1,+el.value||1)});document.querySelectorAll("[data-sxnote]").forEach(el=>{const b=p.blocks[+el.dataset.sxnote];if(b)b.note=el.value.trim()})}
 // no AI: warm-up, two or three drills on the focus, finish with a game. Picks fit Tonight mode, prefer 👍 drills, skip 👎 ones and last week's.
 function sxLocal(p,day){day=day||sxDay||todayLocal();const used=new Set(),out=[],total=+p.mins||60,push=(d,m)=>{if(!d)return;used.add(d.id);out.push({id:d.id,title:d.title,mins:m,note:""})},pk=f=>sxPick(f,used,p,day);
@@ -5903,6 +5944,73 @@ function coachesView(){if(!canWrite)return `<div class="card empty">This page is
     <section class="card stack"><h3 style="margin:0">The coaches (${CTEAM.length})</h3>${CTEAM.length?CTEAM.map(c=>{const r=c.role||"coach";return `<div class="crrow"><div style="min-width:0"><b>${esc(coachName(c.email))}</b>${c.email===myCoachEmail()?" (you)":""}<div class="hint" style="overflow-wrap:anywhere">${esc(c.email)}</div></div>
       ${can?`<select data-crset="${esc(c.email)}" aria-label="Role">${Object.entries(CR_ROLES).map(([k,[i,l]])=>`<option value="${k}"${k===r?" selected":""}>${i} ${l}</option>`).join("")}</select>`:`<span class="pill">${CR_ROLES[r]?CR_ROLES[r][0]+" "+CR_ROLES[r][1]:r}</span>`}</div>`}).join(""):`<p class="hint">${CAV_ON?"Nobody on the list yet.":cnOff("Coach roles")}</p>`}
     <p class="hint" style="margin:0">${can?(hasSetup()?"Add or remove coaches in Team setup, or send an invite link from there.":"To add or remove a coach, ask Touchline Tales."):""} A role change works on this team's site straight away.</p></section></div>`}
+
+// ---------- clicks for the 25 Nov features ----------
+document.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+  // live moments
+  if(d.lvact!=null&&LV){LV.askAct=d.lvact;LV.ask=null;LV.askOther=false;LV.subSlot=null;render();return}
+  if(d.lvmom!=null&&LV){const who=LV.askAct;LV.askAct=null;if(!d.lvmom||!who){render();return}
+    addEv(who==="__opp"?{k:"opp",t:d.lvmom}:{k:"act",t:d.lvmom,n:who});liveSaveLocal();render();livePush();return}
+  // player cards
+  if(d.pcopen){pcOpen=d.pcopen;setView("cards");window.scrollTo({top:0});return}
+  if("pcback" in d){pcOpen=null;render();return}
+  if(d.pcshare){pcShare(d.pcshare);return}
+  // certificates
+  if(d.ct){const n=d.ctn,c=certsFor(n).find(x=>x.id===d.ctid);if(c)ctOut(n,c.title,c.line,c.date,d.ct);return}
+  if(d.ctp!=null){ctPlayer=d.ctp;if(view!=="certs")setView("certs");else render();window.scrollTo({top:0});return}
+  if("ctback" in d){ctPlayer="";render();return}
+  if(d.ctc){const n=$("#ctcN").value,ti=$("#ctcT").value.trim(),w=$("#ctcW").value.trim(),dt=$("#ctcD").value;if(!ti){toast("Type the award, e.g. Most improved player.");return}ctOut(n,ti,w,dt,d.ctc);return}
+  if(t.id==="ctEdit"){ctEditLv=true;render();return}
+  if(t.id==="ctCancel"){ctEditLv=false;render();return}
+  if(t.id==="ctReset"||t.id==="ctSave"){let v={};if(t.id==="ctSave"){document.querySelectorAll("[data-ctlv]").forEach(el=>{const k=el.dataset.ctlv;v[k]=el.type==="checkbox"?el.checked:el.value.split(/[^\d]+/).map(Number).filter(x=>x>0&&x<1000)})}
+    t.disabled=true;const {error}=await sb.from("team_prefs").upsert({k:"certs",v,updated:new Date().toISOString()});t.disabled=false;if(error){toast("Couldn't save that. Try again.");return}CTP=v;ctEditLv=false;toast("Certificate levels saved.");render();return}
+  // noticeboard
+  if(t.id==="ntNew"){ntEdit={kind:"news",title:"",body:"",player:null,expires:null};render();return}
+  if(d.ntkind){ntRead();ntEdit.kind=d.ntkind;render();return}
+  if(t.id==="ntCancel"){ntEdit=null;render();return}
+  if(d.ntedit){const x=NT.find(y=>y.id===d.ntedit);if(x){ntEdit=Object.assign({},x);render();window.scrollTo({top:0})}return}
+  if(d.ntdel){if(!confirm("Delete this notice?"))return;const {error}=await sb.from("team_notices").delete().eq("id",d.ntdel);if(error){toast("Couldn't delete it.");return}NT=NT.filter(x=>x.id!==d.ntdel);toast("Notice deleted.");render();return}
+  if(d.ntpin){const x=NT.find(y=>y.id===d.ntpin);if(!x)return;const {error}=await sb.from("team_notices").update({pinned:!x.pinned}).eq("id",x.id);if(error){toast("Couldn't change it.");return}x.pinned=!x.pinned;render();return}
+  if(t.id==="ntSave"){ntRead();const f=ntEdit;if(!f.title){toast("Add a headline.");return}if(!f.player&&!crCan("notice")){toast("Only the manager or coaches can post to every family.");return}
+    let push=$("#ntPush")&&$("#ntPush").checked;
+    // a push to every family: same daily cap and a second "are you sure" step as Send a team update
+    if(push&&!f.player){if(!f.id&&!tuLeft()){if(!confirm(`The team has had ${TU_MAX} updates today, the most we send in a day. Post it on the Noticeboard without a phone alert?`))return;push=false}
+      else if(!confirm("Send this to every family's phone now? You can't take an alert back once it's sent."))return}
+    const row={id:f.id||`${Date.now().toString(36)}-${(f.title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"note").slice(0,30)}`,kind:f.kind,title:f.title,body:f.body,player:f.player,expires:f.expires,pinned:!!f.pinned,author:myCoachEmail()};
+    ntBusy=true;render();const {error}=await sb.from("team_notices").upsert(row);ntBusy=false;if(error){toast("Couldn't save the notice. Try again.");render();return}
+    await loadNotices();ntEdit=null;let msg="Notice posted.";if(push){const r=await alSend({notice:row.id});msg=r==null?"Notice posted. (Phone alerts aren't switched on for this team, so it's on the site only.)":r>0?`Notice posted and sent to ${r} phone${r===1?"":"s"}.`:"Notice posted. No phones with alerts on to send it to yet."}
+    toast(msg);render();return}
+  // session plans
+  if(d.sxday){sxTn=null;sxDay=d.sxday;const p=cnGet("plan",sxDay);sxDraft=JSON.parse(JSON.stringify(p||{focus:"",mins:TR?Math.max(30,Math.min(120,(()=>{const [a,b]=[TR.start,TR.finish].map(x=>{const m=String(x||"").match(/(\d+):(\d+)/);return m?+m[1]*60+ +m[2]:0});return b>a?b-a:60})())):60,blocks:[],note:""}));if(view!=="splan")setView("splan");else render();window.scrollTo({top:0});return}
+  if("sxback" in d){sxRead();sxDay=null;sxDraft=null;render();return}
+  if(t.id==="sxOtherGo"){const v=$("#sxOther").value;if(v){t.dataset.sxday=v;sxDay=v;sxDraft=JSON.parse(JSON.stringify(cnGet("plan",v)||{focus:"",mins:60,blocks:[],note:""}));render()}return}
+  if(view==="splan"&&d.drill){sxRead();drOpen=d.drill;setView("drills");return}
+  if(d.sxdel!=null){sxRead();sxDraft.blocks.splice(+d.sxdel,1);render();return}
+  if(d.sxup!=null){sxRead();const i=+d.sxup;if(i>0){const b=sxDraft.blocks;[b[i-1],b[i]]=[b[i],b[i-1]]}render();return}
+  if(t.id==="sxAddGo"){sxRead();const id=$("#sxAdd").value,dr=(DRILLS||[]).find(x=>x.id===id);if(!dr)return;sxDraft.blocks.push({id:dr.id,title:dr.title,mins:+dr.minutes||10,note:""});render();return}
+  if(t.id==="sxAddOwn"){sxRead();const ti=(prompt("What's the activity called?")||"").trim();if(!ti)return;sxDraft.blocks.push({id:"",title:ti.slice(0,80),mins:10,note:""});render();return}
+  if(t.id==="sxAi"){sxRead();if(sxDraft.blocks.length&&!confirm("Replace the drills in this plan with a suggestion?"))return;sxBusy=true;render();let blocks=null,why="";
+    try{const age=sxAge(),R=sxRated(sxDay),ok=x=>(!age||((x.age_from||0)<=age&&(x.age_to||99)>=age))&&(R[x.id]||0)>=0&&sxFits(x,sxDraft.tonight),lib=(DRILLS||[]).filter(ok).slice(0,120).map(x=>({id:x.id,title:x.title,focus:x.focus||[],minutes:x.minutes||null}));
+      const {data,error}=await sb.functions.invoke("preview",{body:fnBody({kind:"session",ask:{focus:sxAutoFocus(sxDraft,sxDay),mins:sxDraft.tonight?sxDraft.tonight.mins:+sxDraft.mins||60,age:TEAM.ageGroup||"",squad:sxDraft.tonight?sxDraft.tonight.n:players.filter(inGames).length,workOn:sxWork(sxDay).slice(0,2).map(w=>w.why.join(", "))},drills:lib,team:Object.assign({name:TEAM.name,ageGroup:TEAM.ageGroup},RUGBY?{sport:SP.key}:{})})});
+      if(!error&&data&&Array.isArray(data.blocks)){blocks=data.blocks.map(b=>{const dr=(DRILLS||[]).find(x=>x.id===b.id);return dr?{id:dr.id,title:dr.title,mins:Math.max(1,Math.min(90,+b.mins||10)),note:String(b.note||"").slice(0,200)}:null}).filter(Boolean);if(data.note&&!sxDraft.note)sxDraft.note=String(data.note).slice(0,800)}else why=(data&&data.error)||""}catch(x){}
+    sxBusy=false;if(!blocks||!blocks.length){blocks=sxLocal(sxDraft);toast(why==="no_key"?"AI suggestions aren't switched on yet, so here's a session from the drills library.":"Here's a session from the drills library.")}else toast("Here's a suggestion. Change anything you like, then save.");
+    sxDraft.blocks=blocks;if(sxDraft.tonight){sxTnStart();sxTnApply();sxTn=null}render();return}
+  if(t.id==="sxSave"){sxRead();try{await cnSet("plan",sxDay,sxDraft);toast("Plan saved. The other coaches can see it.")}catch(x){toast("Couldn't save the plan. Try again.")}render();return}
+  if(t.id==="sxDelete"){if(!confirm("Delete this plan?"))return;try{await cnDel("plan",sxDay);sxDay=null;sxDraft=null;toast("Plan deleted.")}catch(x){toast("Couldn't delete it.")}render();return}
+  if(t.id==="sxShare"){sxRead();const txt=sxText();if(navigator.share){try{await navigator.share({text:txt});return}catch(x){if(x&&x.name==="AbortError")return}}try{await navigator.clipboard.writeText(txt);toast("Copied. Paste it into the coaches' chat.")}catch(x){prompt("Copy this",txt)}return}
+  // checklist
+  if(t.id==="ckEdit"){ckEdit=true;render();return}
+  if(t.id==="ckCancel"){ckEdit=false;render();return}
+  if(t.id==="ckSave"||t.id==="ckReset"){const items=t.id==="ckReset"?CK_DEF:$("#ckL").value.split("\n").map(x=>x.trim().slice(0,80)).filter(Boolean).slice(0,30);try{await cnSet("chk","_list",{items});ckEdit=false;toast("Checklist saved.")}catch(x){toast("Couldn't save that.")}render();return}
+});
+document.addEventListener("change",async e=>{const el=e.target;
+  if(el.dataset&&el.dataset.ck){const id=el.dataset.ck,it=el.dataset.cki,cur=Object.assign({done:[]},cnGet("chk",id)||{}),s=new Set(cur.done);if(el.checked)s.add(it);else s.delete(it);cur.done=[...s];
+    try{await cnSet("chk",id,cur)}catch(x){el.checked=!el.checked;toast("Couldn't save that tick.")}render();return}
+  if(el.dataset&&el.dataset.crset){const em=el.dataset.crset,r=el.value,c=CTEAM.find(x=>x.email===em),was=c&&c.role;
+    if(r==="manager"&&!crHasMgr()&&em!==myCoachEmail()&&!confirm(`Make ${coachName(em)} a manager? Only managers will then be able to change the coaches list and roles.`)){el.value=was||"coach";return}
+    const {error}=await sb.rpc("set_coach_role",{p_email:em,p_role:r});if(error){toast(/least one manager/.test(error.message)?"The team needs at least one manager. Make someone else a manager first.":/Only/.test(error.message)?"Only a manager can change roles.":"Couldn't save that. Try again.");el.value=was||"coach";return}
+    if(c)c.role=r;toast(`${coachName(em)} is now ${/^[aeiou]/i.test(CR_ROLES[r][1])?"an":"a"} ${CR_ROLES[r][1].toLowerCase()}.`);render();return}
+});
 
 // ---------- training night upgrades (27 Nov 2026): Tonight mode, the season plan, and learning from the last match ----------
 // Everything lives in coach_notes kind 'plan' (no database change), coaches only:
@@ -6060,163 +6168,221 @@ document.addEventListener("change",e=>{const el=e.target;
   if(el.dataset&&el.dataset.mwi!=null){el.closest("label").classList.toggle("on",el.checked);return}
   if(el.id==="sxTnS"||el.id==="sxTnM"||el.id==="sxTnK")sxTnRead()});
 
-// ---------- clicks for the 25 Nov features ----------
-document.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
-  // live moments
-  if(d.lvact!=null&&LV){LV.askAct=d.lvact;LV.ask=null;LV.askOther=false;LV.subSlot=null;render();return}
-  if(d.lvmom!=null&&LV){const who=LV.askAct;LV.askAct=null;if(!d.lvmom||!who){render();return}
-    addEv(who==="__opp"?{k:"opp",t:d.lvmom}:{k:"act",t:d.lvmom,n:who});liveSaveLocal();render();livePush();return}
-  // player cards
-  if(d.pcopen){pcOpen=d.pcopen;setView("cards");window.scrollTo({top:0});return}
-  if("pcback" in d){pcOpen=null;render();return}
-  if(d.pcshare){pcShare(d.pcshare);return}
-  // certificates
-  if(d.ct){const n=d.ctn,c=certsFor(n).find(x=>x.id===d.ctid);if(c)ctOut(n,c.title,c.line,c.date,d.ct);return}
-  if(d.ctp!=null){ctPlayer=d.ctp;if(view!=="certs")setView("certs");else render();window.scrollTo({top:0});return}
-  if("ctback" in d){ctPlayer="";render();return}
-  if(d.ctc){const n=$("#ctcN").value,ti=$("#ctcT").value.trim(),w=$("#ctcW").value.trim(),dt=$("#ctcD").value;if(!ti){toast("Type the award, e.g. Most improved player.");return}ctOut(n,ti,w,dt,d.ctc);return}
-  if(t.id==="ctEdit"){ctEditLv=true;render();return}
-  if(t.id==="ctCancel"){ctEditLv=false;render();return}
-  if(t.id==="ctReset"||t.id==="ctSave"){let v={};if(t.id==="ctSave"){document.querySelectorAll("[data-ctlv]").forEach(el=>{const k=el.dataset.ctlv;v[k]=el.type==="checkbox"?el.checked:el.value.split(/[^\d]+/).map(Number).filter(x=>x>0&&x<1000)})}
-    t.disabled=true;const {error}=await sb.from("team_prefs").upsert({k:"certs",v,updated:new Date().toISOString()});t.disabled=false;if(error){toast("Couldn't save that. Try again.");return}CTP=v;ctEditLv=false;toast("Certificate levels saved.");render();return}
-  // noticeboard
-  if(t.id==="ntNew"){ntEdit={kind:"news",title:"",body:"",player:null,expires:null};render();return}
-  if(d.ntkind){ntRead();ntEdit.kind=d.ntkind;render();return}
-  if(t.id==="ntCancel"){ntEdit=null;render();return}
-  if(d.ntedit){const x=NT.find(y=>y.id===d.ntedit);if(x){ntEdit=Object.assign({},x);render();window.scrollTo({top:0})}return}
-  if(d.ntdel){if(!confirm("Delete this notice?"))return;const {error}=await sb.from("team_notices").delete().eq("id",d.ntdel);if(error){toast("Couldn't delete it.");return}NT=NT.filter(x=>x.id!==d.ntdel);toast("Notice deleted.");render();return}
-  if(d.ntpin){const x=NT.find(y=>y.id===d.ntpin);if(!x)return;const {error}=await sb.from("team_notices").update({pinned:!x.pinned}).eq("id",x.id);if(error){toast("Couldn't change it.");return}x.pinned=!x.pinned;render();return}
-  if(t.id==="ntSave"){ntRead();const f=ntEdit;if(!f.title){toast("Add a headline.");return}if(!f.player&&!crCan("notice")){toast("Only the manager or coaches can post to every family.");return}
-    let push=$("#ntPush")&&$("#ntPush").checked;
-    // a push to every family: same daily cap and a second "are you sure" step as Send a team update
-    if(push&&!f.player){if(!f.id&&!tuLeft()){if(!confirm(`The team has had ${TU_MAX} updates today, the most we send in a day. Post it on the Noticeboard without a phone alert?`))return;push=false}
-      else if(!confirm("Send this to every family's phone now? You can't take an alert back once it's sent."))return}
-    const row={id:f.id||`${Date.now().toString(36)}-${(f.title.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"note").slice(0,30)}`,kind:f.kind,title:f.title,body:f.body,player:f.player,expires:f.expires,pinned:!!f.pinned,author:myCoachEmail()};
-    ntBusy=true;render();const {error}=await sb.from("team_notices").upsert(row);ntBusy=false;if(error){toast("Couldn't save the notice. Try again.");render();return}
-    await loadNotices();ntEdit=null;let msg="Notice posted.";if(push){const r=await alSend({notice:row.id});msg=r==null?"Notice posted. (Phone alerts aren't switched on for this team, so it's on the site only.)":r>0?`Notice posted and sent to ${r} phone${r===1?"":"s"}.`:"Notice posted. No phones with alerts on to send it to yet."}
-    toast(msg);render();return}
-  // session plans
-  if(d.sxday){sxTn=null;sxDay=d.sxday;const p=cnGet("plan",sxDay);sxDraft=JSON.parse(JSON.stringify(p||{focus:"",mins:TR?Math.max(30,Math.min(120,(()=>{const [a,b]=[TR.start,TR.finish].map(x=>{const m=String(x||"").match(/(\d+):(\d+)/);return m?+m[1]*60+ +m[2]:0});return b>a?b-a:60})())):60,blocks:[],note:""}));if(view!=="splan")setView("splan");else render();window.scrollTo({top:0});return}
-  if("sxback" in d){sxRead();sxDay=null;sxDraft=null;sxAsk="";render();return}
-  if(t.id==="sxOtherGo"){const v=$("#sxOther").value;if(v){t.dataset.sxday=v;sxDay=v;sxDraft=JSON.parse(JSON.stringify(cnGet("plan",v)||{focus:"",mins:60,blocks:[],note:""}));render()}return}
-  if(view==="splan"&&d.drill){sxRead();drOpen=d.drill;setView("drills");return}
-  if(d.sxdel!=null){sxRead();sxDraft.blocks.splice(+d.sxdel,1);render();return}
-  if(d.sxup!=null){sxRead();const i=+d.sxup;if(i>0){const b=sxDraft.blocks;[b[i-1],b[i]]=[b[i],b[i-1]]}render();return}
-  if(t.id==="sxAddGo"){sxRead();const id=$("#sxAdd").value,dr=(DRILLS||[]).find(x=>x.id===id);if(!dr)return;sxDraft.blocks.push({id:dr.id,title:dr.title,mins:+dr.minutes||10,note:""});render();return}
-  if(t.id==="sxAddOwn"){sxRead();const ti=(prompt("What's the activity called?")||"").trim();if(!ti)return;sxDraft.blocks.push({id:"",title:ti.slice(0,80),mins:10,note:""});render();return}
-  if(t.id==="sxAi"){sxRead();if(sxDraft.blocks.length&&!confirm("Replace the drills in this plan with a suggestion?"))return;sxBusy=true;render();let blocks=null,why="";
-    try{const age=sxAge(),R=sxRated(sxDay),ok=x=>(!age||((x.age_from||0)<=age&&(x.age_to||99)>=age))&&(R[x.id]||0)>=0&&sxFits(x,sxDraft.tonight),lib=(DRILLS||[]).filter(ok).slice(0,120).map(x=>({id:x.id,title:x.title,focus:x.focus||[],minutes:x.minutes||null}));
-      const {data,error}=await sb.functions.invoke("preview",{body:fnBody({kind:"session",ask:{focus:sxAutoFocus(sxDraft,sxDay),mins:sxDraft.tonight?sxDraft.tonight.mins:+sxDraft.mins||60,age:TEAM.ageGroup||"",squad:sxDraft.tonight?sxDraft.tonight.n:players.filter(inGames).length,workOn:sxWork(sxDay).slice(0,2).map(w=>w.why.join(", ")),text:sxAsk},drills:lib,team:Object.assign({name:TEAM.name,ageGroup:TEAM.ageGroup},RUGBY?{sport:SP.key}:{})})});
-      if(!error&&data&&Array.isArray(data.blocks)){blocks=data.blocks.map(b=>{const dr=(DRILLS||[]).find(x=>x.id===b.id);return dr?{id:dr.id,title:dr.title,mins:Math.max(1,Math.min(90,+b.mins||10)),note:String(b.note||"").slice(0,200)}:null}).filter(Boolean);if(data.note&&!sxDraft.note)sxDraft.note=String(data.note).slice(0,800)}else why=(data&&data.error)||""}catch(x){}
-    sxBusy=false;if(!blocks||!blocks.length){blocks=sxLocal(sxDraft);toast(why==="no_key"?"AI suggestions aren't switched on yet, so here's a session from the drills library.":"Here's a session from the drills library.")}else toast("Here's a suggestion. Change anything you like, then save.");
-    sxDraft.blocks=blocks;if(sxDraft.tonight){sxTnStart();sxTnApply();sxTn=null}render();return}
-  if(t.id==="sxSave"){sxRead();try{await cnSet("plan",sxDay,sxDraft);toast("Plan saved. The other coaches can see it.")}catch(x){toast("Couldn't save the plan. Try again.")}render();return}
-  if(t.id==="sxDelete"){if(!confirm("Delete this plan?"))return;try{await cnDel("plan",sxDay);sxDay=null;sxDraft=null;toast("Plan deleted.")}catch(x){toast("Couldn't delete it.")}render();return}
-  if(t.id==="sxShare"){sxRead();const txt=sxText();if(navigator.share){try{await navigator.share({text:txt});return}catch(x){if(x&&x.name==="AbortError")return}}try{await navigator.clipboard.writeText(txt);toast("Copied. Paste it into the coaches' chat.")}catch(x){prompt("Copy this",txt)}return}
-  // checklist
-  if(t.id==="ckEdit"){ckEdit=true;render();return}
-  if(t.id==="ckCancel"){ckEdit=false;render();return}
-  if(t.id==="ckSave"||t.id==="ckReset"){const items=t.id==="ckReset"?CK_DEF:$("#ckL").value.split("\n").map(x=>x.trim().slice(0,80)).filter(Boolean).slice(0,30);try{await cnSet("chk","_list",{items});ckEdit=false;toast("Checklist saved.")}catch(x){toast("Couldn't save that.")}render();return}
-});
-document.addEventListener("change",async e=>{const el=e.target;
-  if(el.dataset&&el.dataset.ck){const id=el.dataset.ck,it=el.dataset.cki,cur=Object.assign({done:[]},cnGet("chk",id)||{}),s=new Set(cur.done);if(el.checked)s.add(it);else s.delete(it);cur.done=[...s];
-    try{await cnSet("chk",id,cur)}catch(x){el.checked=!el.checked;toast("Couldn't save that tick.")}render();return}
-  if(el.dataset&&el.dataset.crset){const em=el.dataset.crset,r=el.value,c=CTEAM.find(x=>x.email===em),was=c&&c.role;
-    if(r==="manager"&&!crHasMgr()&&em!==myCoachEmail()&&!confirm(`Make ${coachName(em)} a manager? Only managers will then be able to change the coaches list and roles.`)){el.value=was||"coach";return}
-    const {error}=await sb.rpc("set_coach_role",{p_email:em,p_role:r});if(error){toast(/least one manager/.test(error.message)?"The team needs at least one manager. Make someone else a manager first.":/Only/.test(error.message)?"Only a manager can change roles.":"Couldn't save that. Try again.");el.value=was||"coach";return}
-    if(c)c.role=r;toast(`${coachName(em)} is now ${/^[aeiou]/i.test(CR_ROLES[r][1])?"an":"a"} ${CR_ROLES[r][1].toLowerCase()}.`);render();return}
-});
+// ---------- season posters: a printable end-of-season poster for the team or one player (25 Nov 2026) ----------
+// Our own design, drawn on a canvas at A4 size (2480 x 3508, 300 dpi) from what's already on the site. COACHES ONLY: the
+// poster is never shown on the site, a coach downloads, prints or shares it. Players are first names only, as everywhere.
+// Scores, results, goals, assists and clean sheets are left off when the team keeps scores back (TEAM.publicScores false)
+// or the age group is one where the FA doesn't allow them to be published (U7 to U11), even though coaches can see them:
+// the poster then shows games, tournaments, training, awards and moments instead.
+let szMode="team",szPl="",szDark=false,szCo=true,szSpOn=true,szHead="",szNote="",szT=null,szBusy=false,szAgain=false,szLast=null;
+const szScores=()=>TEAM.publicScores!==false&&!youngAge(TEAM.ageGroup,SP.key);
+const szRgb=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||"");return m?[0,2,4].map(i=>parseInt(m[1].substr(i,2),16)):[34,53,232]};
+const szMix=(a,b,k)=>"#"+szRgb(a).map((v,i)=>Math.round(v*(1-k)+szRgb(b)[i]*k).toString(16).padStart(2,"0")).join("");
+const szLum=h=>{const [r,g,b]=szRgb(h);return (r*.299+g*.587+b*.114)/255};
+const szA=(h,a)=>`rgba(${szRgb(h).join(",")},${a})`;
+function szPal(){const c=TEAM.colours||{},club=c.club||"#2235E8",deep=c.clubDeep||szMix(club,"#000000",.35),gold=c.gold||"#FFD200";
+  const acc=szLum(club)>.62?(szLum(deep)<.5?deep:"#14182E"):club;// club colour as text on paper, unless it's too pale to read
+  const k=Object.values(TEAM.kits||{})[0]||{body:club,trim:gold,ink:szLum(club)>.6?"#111111":"#FFFFFF"};
+  return szDark?{bg:szMix(deep,"#000000",.55),ink:"#FFFFFF",sub:"rgba(255,255,255,.72)",card:"rgba(255,255,255,.07)",line:"rgba(255,255,255,.16)",acc:szLum(club)<.55?szMix(club,"#FFFFFF",.4):club,club,deep,gold,kit:k,faint:"rgba(255,255,255,.12)"}
+    :{bg:"#FBFAF6",ink:"#14182E",sub:"#5B6075",card:"#FFFFFF",line:"#E4E1D8",acc,club,deep,gold,kit:k,faint:"#ECEAE3"}}
+async function szImg(src){if(!src)return null;try{return await pcImg(src)}catch(e){return null}}
+// first names only: the squad is first names already, coaches' names are cut to the first word
+const szFirst=s=>String(s||"").trim().split(/\s+/)[0]||"";
+function szGames(){return seasonMatches().filter(m=>counted(m)&&!isFixture(m)&&(result(m)||Object.keys(played(m)).length||m.potm))}
+function szSponsors(){const out=[],seen=new Set(),add=(name,logo)=>{const k=String(name||logo||"").toLowerCase();if(!k||seen.has(k))return;seen.add(k);out.push({name:name||"",logo:logo||""})};
+  if(TEAM.sponsor)add(TEAM.sponsor.name,TEAM.sponsor.logo);if(TEAM.kitSponsor)add(TEAM.kitSponsor.name,TEAM.kitSponsor.logo);if(TEAM.potm&&TEAM.potm.sponsor)add(TEAM.potm.sponsor,TEAM.potm.logo);
+  (SPON||[]).forEach(s=>add(s.name,s.logo));return out.slice(0,8)}
+function szHomeGround(list){const c={};list.filter(m=>m.ha==="H"&&m.venue).forEach(m=>{const v=String(m.venue).split(",")[0].trim();c[v]=(c[v]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1])[0]?.[0]||""}
+function szTrainDays(){return ATT?Object.keys(ATT).filter(d=>seasonOf(d)===season&&ATT[d].length):[]}
+function szMoments(list,n){const c=lmCounts(list),t={};Object.entries(c).forEach(([who,o])=>{if(n&&who!==n)return;Object.entries(o).forEach(([k,v])=>t[k]=(t[k]||0)+v)});
+  const L=RUGBY?[["tackle","tackles"],["break","line breaks"],["carry","carries"],["turnover","turnovers"],["save","try savers"]]:[["save","saves"],["tackle","tackles"],["block","blocks"],["shot","shots"],["skill","skills"],["chance","chances made"]];
+  return L.map(([k,l])=>[t[k]||0,l]).filter(x=>x[0]>0)}
 
-// ---------- coaching assistant (25 Nov 2026): suggestions and drafts for coaches, never decisions about children ----------
-// One coaches-only page that brings the AI helpers together: plan a training session (the session planner), find drills
-// for something the coach describes, a matchday plan for the next game, and after a game the parents' report plus a
-// private coaches' debrief. Every call goes to the preview edge function (kinds "session", "drills", "matchday", "debrief",
-// "report"), which checks the caller is a coach and keeps the Anthropic key on the server. No children's names are sent
-// for the matchday plan, so it can't pick a team. With no key, each tool falls back to a simple draft made here.
-// Nothing is saved until a coach saves it. Matchday plans and debriefs are kept in coach_notes kinds 'mday' and 'deb'
-// (k = match id), coaches only (supabase/45_coach_assistant.sql).
-let aiQ="",aiPicks=null,aiTip="",aiBusy="",aiMd=null,aiMdTxt="",aiMdAsk="",aiDb=null,aiDbAsk="",aiDbOut=null;
-const AI_RULE="It suggests and drafts. You decide. It never picks the team, positions or minutes, and never rates or compares children.";
-const AI_PRIV="Describe the team, not a child. Leave out surnames and anything private, like health or family matters.";
-const aiTeam=()=>Object.assign({name:TEAM.name,ageGroup:TEAM.ageGroup,publicScores:TEAM.publicScores,format:TEAM.format||"",halfLength:+TEAM.halfLength||null},RUGBY?{sport:SP.key}:{});
-async function aiCall(b){try{const {data,error}=await sb.functions.invoke("preview",{body:fnBody(Object.assign({team:aiTeam()},b))});if(!error&&data&&!data.error)return data;return {error:(data&&data.error)||"failed"}}catch(e){return {error:"failed"}}}
-const aiWhy=e=>e==="no_key"?"AI suggestions aren't switched on yet":e==="coaches_only"?"Only signed-in coaches can use the assistant":"Couldn't reach the assistant";
-const aiAgeOk=d=>{const a=sxAge();return !a||((d.age_from||0)<=a&&(d.age_to||99)>=a)};
-const aiGames=()=>matches.filter(m=>isFixture(m)&&!m.postponed&&!m.practice).sort((a,b)=>(a.date||"").localeCompare(b.date||"")).slice(0,6);
-const aiPlayed=()=>matches.filter(m=>!m.practice&&!m.postponed&&!isFixture(m)&&(m.date||"")<=todayLocal()).sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,8);
-const aiGameLabel=m=>`${longDate(m.date)}: ${m.ha==="A"?"away at":m.ha==="H"?"home to":"v"} ${m.opp}${m.ko?`, ${clock(m.ko)}`:""}`;
-const aiLastDeb=()=>{const d=(CN&&CN.deb)||{},ids=Object.keys(d).filter(id=>matches.some(m=>m.id===id)).sort((a,b)=>(matches.find(m=>m.id===b).date||"").localeCompare(matches.find(m=>m.id===a).date||""));return ids.length?d[ids[0]]:null};
-const aiList=a=>(a||[]).map(x=>"• "+x).join("\n");
-const aiUnlist=t=>String(t||"").split("\n").map(x=>x.replace(/^\s*[•\-*]\s*/,"").trim()).filter(Boolean).slice(0,6);
-function aiRead(){const v=id=>{const el=$("#"+id);return el?el.value:null};if(v("aiQ")!=null)aiQ=v("aiQ");if(v("aiMdAsk")!=null)aiMdAsk=v("aiMdAsk");if(v("aiMdTxt")!=null)aiMdTxt=v("aiMdTxt");if(v("aiDbAsk")!=null)aiDbAsk=v("aiDbAsk");
-  if(aiDbOut){if(v("aiDbWell")!=null)aiDbOut.well=aiUnlist(v("aiDbWell"));if(v("aiDbWork")!=null)aiDbOut.work=aiUnlist(v("aiDbWork"));if(v("aiDbFocus")!=null)aiDbOut.focus=v("aiDbFocus");if(v("aiDbIdea")!=null)aiDbOut.idea=v("aiDbIdea").trim()}}
-// no AI: the drills whose words best match what the coach typed
-function aiDrillsLocal(q){const w=String(q||"").toLowerCase().split(/[^a-z]+/).filter(x=>x.length>3),L=(DRILLS||[]).filter(aiAgeOk);
-  const sc=d=>{const f=(d.focus||[]).join(" ").toLowerCase(),t=`${d.title} ${d.setup||d.idea||""} ${d.points||""}`.toLowerCase();return w.reduce((a,x)=>a+(f.includes(x.slice(0,5))?3:0)+(t.includes(x.slice(0,5))?1:0),0)};
-  return L.map(d=>[d,sc(d)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([d])=>({id:d.id,why:`Matches "${(d.focus||[]).join(", ")}".`}))}
-// no AI: a plain matchday plan the coaches fill in
-function aiMdLocal(m){const ko=/^(\d{1,2}):(\d{2})/.exec(m.ko||""),a=sxAge(),before=a&&a<=9?30:a&&a<=12?40:45,at=n=>{if(!ko)return "";const t=+ko[1]*60+ +ko[2]-n;return clock(`${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`)};
-  const wu=(DRILLS||[]).filter(d=>aiAgeOk(d)&&(d.focus||[]).includes("Warm-up")),w=wu[Math.floor(Math.random()*wu.length)],deb=aiLastDeb();
-  return `⏰ Timings\n${ko?`Meet ${at(before)}\nWarm-up ${at(before-10)}\nKick-off ${clock(m.ko)}`:"Meet about "+before+" minutes before kick-off"}\n\n🔥 Warm-up\n${w?`${w.title} (${w.minutes||10} min), then a few passes and shots`:"10 to 15 minutes, a ball each"}\n\n🎯 Our focus today\n${deb&&deb.work&&deb.work.length?aiList(deb.work.slice(0,2)):"• \n• "}\n\n🗣️ Team talk\n• Have fun and work for each other\n• Talk to your team-mates\n• Try things, mistakes are fine\n\n⏸️ Half time\n• What's going well?\n• What could we try next?\n\n🔄 Fair minutes\nEveryone gets a fair share. Use the Sub planner.\n\n🙌 After the game\nPraise the effort, thank the parents and the referee.`}
-function aiCard(){if(!canWrite)return "";return `<section class="card stack"><h3 style="margin:0">🤖 Coaching assistant</h3><p class="hint" style="margin:0">Session ideas, drills, a matchday plan and match reports. ${AI_RULE}</p><div class="btns"><button class="btn gold" data-view="assist">Open the assistant</button></div></section>`}
-function assistView(){if(!canWrite)return `<div class="card empty">The coaching assistant is for coaches. Sign in to use it.</div>`;
-  const d=sxDays().find(x=>x>=todayLocal()),p=d&&CN&&cnGet("plan",d),games=aiGames(),played=aiPlayed(),busy=k=>aiBusy===k?" disabled":"";
-  if(aiMd&&!games.some(m=>m.id===aiMd))aiMd=null;if(!aiMd&&games[0]){aiMd=games[0].id;aiMdTxt=(cnGet("mday",aiMd)||{}).text||""}
-  if(aiDb&&!played.some(m=>m.id===aiDb))aiDb=null;if(!aiDb&&played[0]){aiDb=played[0].id;aiDbOut=cnGet("deb",aiDb)?Object.assign({},cnGet("deb",aiDb)):null}
-  const drill=id=>(DRILLS||[]).find(x=>x.id===id);
-  const picks=(aiPicks||[]).map(x=>[drill(x.id),x.why]).filter(x=>x[0]);
-  const dbm=aiDb&&matches.find(m=>m.id===aiDb),noSc=TEAM.publicScores===false||(!RUGBY&&(()=>{const a=sxAge();return !a||(a>=7&&a<=11)})());
-  return `<div class="stack"><section class="card"><h2 style="margin-top:0">🤖 Coaching assistant</h2><p class="hint" style="margin:0">Help planning training, finding drills, getting ready for a game and writing it up afterwards. <b>${AI_RULE}</b> Only coaches see this page.</p></section>
-  <section class="card stack"><h3 style="margin:0">🗒️ Plan a training session</h3><p class="hint" style="margin:0">${d?`Next session, ${esc(longDate(d))}: <b>${esc(sxSum(p))}</b>.`:"Pick a day and build it from the drills library."} Open it and tap ✨ Suggest a session, then change anything you like.</p>
-    <div class="btns"><button class="btn gold" data-sxday="${esc(d||todayLocal())}">${p?"Open the plan":"Plan the session"}</button><button class="btn ghost" data-view="splan">All plans</button></div></section>
-  <section class="card stack"><h3 style="margin:0">🎯 Find drills</h3><label class="f">What do you want to work on?<textarea id="aiQ" rows="2" maxlength="400" placeholder="For example: we all chase the ball, or passing when someone's closing us down">${esc(aiQ)}</textarea></label>
-    <p class="hint" style="margin:0">Suggestions come from your drills library and suit ${esc(TEAM.ageGroup||"your age group")}. ${AI_PRIV}</p>
-    <div class="btns"><button class="btn gold" id="aiDrills"${busy("drills")}>${aiBusy==="drills"?"Thinking…":"✨ Suggest drills"}</button></div>
-    ${picks.length?`<ol class="spl">${picks.map(([x,why])=>`<li><b>${esc(x.title)}</b> <small class="hint">${esc((x.focus||[]).join(", "))}${x.minutes?` · ${x.minutes} min`:""}${x.age_from?` · ages ${x.age_from}${x.age_to?`-${x.age_to}`:"+"}`:""}</small>${why?`<p style="margin:6px 0">${esc(why)}</p>`:""}<div class="btns"><button class="mini" data-aidrill="${esc(x.id)}">Open the drill</button><button class="mini" data-aiadd="${esc(x.id)}">Add to next session</button></div></li>`).join("")}</ol>${aiTip?`<p class="hint" style="margin:0">💡 ${esc(aiTip)}</p>`:""}`:aiPicks?`<p class="hint">No drills in the library matched that. Try other words, or browse the <button class="linkish" data-view="drills">Drills library</button>.</p>`:""}</section>
-  <section class="card stack"><h3 style="margin:0">📋 Matchday plan</h3>${games.length?`<label class="f">Game<select id="aiMdG">${games.map(m=>`<option value="${esc(m.id)}"${m.id===aiMd?" selected":""}>${esc(aiGameLabel(m))}</option>`).join("")}</select></label>
-    <label class="f">Anything to focus on? (optional)<input type="text" id="aiMdAsk" maxlength="300" value="${esc(aiMdAsk)}" placeholder="For example: spreading out, talking to each other"></label>
-    <p class="hint" style="margin:0">A plan for the day: timings, warm-up, what to focus on, team talk and half-time questions. No names go in, so it never picks anyone: the squad, positions and minutes stay with you.</p>
-    <div class="btns"><button class="btn gold" id="aiMdGo"${busy("md")}>${aiBusy==="md"?"Thinking…":"✨ Draft a matchday plan"}</button>${aiMd?`<button class="mini" data-pick="${esc(aiMd)}">Pick squad</button>`:""}</div>
-    ${aiMdTxt||cnGet("mday",aiMd)?`<label class="f">The plan (change anything)<textarea id="aiMdTxt" rows="16" maxlength="3000">${esc(aiMdTxt)}</textarea></label>
-    <div class="btns"><button class="btn gold" id="aiMdSave">Save the plan</button><button class="btn ghost" id="aiMdShare">Share with the coaches</button>${cnGet("mday",aiMd)?`<button class="btn ghost" id="aiMdDel">Delete</button>`:""}</div>`:""}`:`<p class="hint" style="margin:0">No games coming up. Add a fixture first.</p>`}</section>
-  <section class="card stack"><h3 style="margin:0">📝 After the game</h3>${played.length?`<label class="f">Game<select id="aiDbG">${played.map(m=>`<option value="${esc(m.id)}"${m.id===aiDb?" selected":""}>${esc(aiGameLabel(m))}</option>`).join("")}</select></label>
-    <h4 style="margin:4px 0 0">Report for the parents</h4><p class="hint" style="margin:0">Drafts the match report from the game's facts and Live mode timeline, in your usual style. First names only, positive about every child.${noSc?` For this team it leaves out the score, the result and who scored (FA youth rules).`:""} It goes on your team's own site, which search engines don't list, once you've checked it and tapped Save.</p>
-    <div class="btns"><button class="btn gold" data-airep="${esc(aiDb)}">${dbm&&dbm.report?"Open the report":"✨ Draft the report"}</button></div>
-    <h4 style="margin:10px 0 0">Coaches' debrief (private)</h4><p class="hint" style="margin:0">What went well and what to work on, for the team as a whole. Only coaches see it, and it can set the focus of the next session.</p>
-    <label class="f">Your thoughts (optional)<textarea id="aiDbAsk" rows="2" maxlength="800" placeholder="For example: great energy, but we stopped talking in the second half">${esc(aiDbAsk)}</textarea></label>
-    <p class="hint" style="margin:0">${AI_PRIV}</p>
-    <div class="btns"><button class="btn gold" id="aiDbGo"${busy("deb")}>${aiBusy==="deb"?"Thinking…":"✨ Draft a debrief"}</button></div>
-    ${aiDbOut?`<label class="f">What went well<textarea id="aiDbWell" rows="3" maxlength="900">${esc(aiList(aiDbOut.well))}</textarea></label><label class="f">To work on<textarea id="aiDbWork" rows="3" maxlength="900">${esc(aiList(aiDbOut.work))}</textarea></label>
-    <div class="grid2"><label class="f">Training focus<select id="aiDbFocus"><option value="">Mixed</option>${DR_FOCUS.filter(f=>f!=="Warm-up"&&f!=="Game").map(f=>`<option${aiDbOut.focus===f?" selected":""}>${f}</option>`).join("")}</select></label>
-    <label class="f">Idea for next session<input type="text" id="aiDbIdea" maxlength="300" value="${esc(aiDbOut.idea||"")}"></label></div>
-    <div class="btns"><button class="btn gold" id="aiDbSave">Save the debrief</button><button class="btn ghost" id="aiDbPlan">Plan the next session on this</button></div>`:""}`:`<p class="hint" style="margin:0">Once a game has been played, you can write it up here.</p>`}</section></div>`}
-async function aiSaveNote(kind,k,data,ok){try{if(!CN)throw 0;await cnSet(kind,k,data);toast(ok)}catch(x){toast(CN?"Couldn't save it. This team's database may need a quick update first, so copy it for now.":"Saving isn't switched on for this team yet, so copy it for now.")}}
-document.addEventListener("change",e=>{const el=e.target;if(view!=="assist")return;
-  if(el.id==="aiMdG"){aiRead();aiMd=el.value;aiMdTxt=(cnGet("mday",aiMd)||{}).text||"";render();return}
-  if(el.id==="aiDbG"){aiRead();aiDb=el.value;aiDbOut=cnGet("deb",aiDb)?Object.assign({},cnGet("deb",aiDb)):null;render();return}});
-document.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t||view!=="assist"||!canWrite)return;const d=t.dataset;
-  if(d.aidrill){aiRead();drOpen=d.aidrill;setView("drills");return}
-  if(d.aiadd){aiRead();const dr=(DRILLS||[]).find(x=>x.id===d.aiadd);if(!dr)return;const day=sxDays().find(x=>x>=todayLocal())||todayLocal();sxDay=day;sxDraft=JSON.parse(JSON.stringify(cnGet("plan",day)||{focus:"",mins:60,blocks:[],note:""}));
-    sxDraft.blocks.push({id:dr.id,title:dr.title,mins:+dr.minutes||10,note:""});setView("splan");toast("Added. Tap Save the plan to keep it.");return}
-  if(d.airep){aiRead();const m=matches.find(x=>x.id===d.airep);if(!m)return;openMatch(m.id);mdWrite=true;render();const ta=$("#mdReport");if(ta){ta.scrollIntoView({block:"center"});if(!ta.value.trim()){const b=$("#mdReportAi");if(b)b.click()}}return}
-  if(t.id==="aiDrills"){aiRead();if(!aiQ.trim()){toast("Say what you want to work on first.");return}if(!DRILLS)await loadDrills();aiBusy="drills";render();
-    const lib=(DRILLS||[]).filter(aiAgeOk).slice(0,160).map(x=>({id:x.id,title:x.title,focus:x.focus||[],minutes:x.minutes||null,ages:[x.age_from||0,x.age_to||0],about:String(x.setup||x.idea||"").slice(0,160)}));
-    const r=await aiCall({kind:"drills",ask:{text:aiQ.trim()},drills:lib});aiBusy="";
-    if(r.picks){aiPicks=r.picks;aiTip=r.tip||"";toast("Here are some ideas. You choose what fits.")}else{aiPicks=aiDrillsLocal(aiQ);aiTip="";toast(`${aiWhy(r.error)}, so these are drills that match your words.`)}render();return}
-  if(t.id==="aiMdGo"){aiRead();const m=matches.find(x=>x.id===aiMd);if(!m)return;if(aiMdTxt.trim()&&!confirm("Replace the plan in the box with a new draft?"))return;aiBusy="md";render();
-    const deb=aiLastDeb(),r=await aiCall({kind:"matchday",match:m.id,ask:{text:aiMdAsk.trim(),focus:deb&&deb.work?deb.work.join("; "):""}});aiBusy="";
-    if(r.text){aiMdTxt=r.text;toast("Here's a draft. Change anything, then save.")}else{aiMdTxt=aiMdLocal(m);toast(`${aiWhy(r.error)}, so here's a simple plan to fill in.`)}render();return}
-  if(t.id==="aiMdSave"){aiRead();if(!aiMdTxt.trim()){toast("The plan is empty.");return}await aiSaveNote("mday",aiMd,{text:aiMdTxt.trim().slice(0,3000)},"Matchday plan saved. The other coaches can see it.");render();return}
-  if(t.id==="aiMdDel"){if(!confirm("Delete this matchday plan?"))return;try{await cnDel("mday",aiMd);aiMdTxt="";toast("Plan deleted.")}catch(x){toast("Couldn't delete it.")}render();return}
-  if(t.id==="aiMdShare"){aiRead();const m=matches.find(x=>x.id===aiMd),txt=`📋 Matchday plan${m?`, ${aiGameLabel(m)}`:""}\n\n${aiMdTxt.trim()}`;if(navigator.share){try{await navigator.share({text:txt});return}catch(x){if(x&&x.name==="AbortError")return}}try{await navigator.clipboard.writeText(txt);toast("Copied. Paste it into the coaches' chat.")}catch(x){prompt("Copy this",txt)}return}
-  if(t.id==="aiDbGo"){aiRead();const m=matches.find(x=>x.id===aiDb);if(!m)return;if(aiDbOut&&(aiDbOut.well||[]).concat(aiDbOut.work||[]).length&&!confirm("Replace the debrief with a new draft?"))return;aiBusy="deb";render();
-    const r=await aiCall({kind:"debrief",match:m.id,ask:{text:aiDbAsk.trim()},focuses:DR_FOCUS.filter(f=>f!=="Warm-up"&&f!=="Game")});aiBusy="";
-    if(r.well||r.work){aiDbOut={well:r.well||[],work:r.work||[],focus:r.focus||"",idea:r.idea||""};toast("Here's a draft. Change anything, then save.")}else{aiDbOut={well:[],work:[],focus:"",idea:""};toast(`${aiWhy(r.error)}, so fill in the debrief yourself.`)}render();return}
-  if(t.id==="aiDbSave"){aiRead();if(!aiDbOut)return;await aiSaveNote("deb",aiDb,{well:aiDbOut.well,work:aiDbOut.work,focus:aiDbOut.focus||"",idea:aiDbOut.idea||""},"Debrief saved. Only coaches can see it.");render();return}
-  if(t.id==="aiDbPlan"){aiRead();if(!aiDbOut)return;const day=sxDays().find(x=>x>=todayLocal())||todayLocal(),cur=cnGet("plan",day);sxDay=day;sxDraft=JSON.parse(JSON.stringify(cur||{focus:"",mins:60,blocks:[],note:""}));
-    if(aiDbOut.focus)sxDraft.focus=aiDbOut.focus;const n=[aiDbOut.work&&aiDbOut.work.length?"To work on: "+aiDbOut.work.join("; "):"",aiDbOut.idea||""].filter(Boolean).join("\n");if(n&&!sxDraft.note)sxDraft.note=n.slice(0,800);sxAsk=(aiDbOut.work||[]).join("; ").slice(0,400);
-    setView("splan");toast("Focus set from the debrief. Tap ✨ Suggest a session, then save.");return}
-});
+// ---- drawing helpers (on a 1240 x 1754 page, drawn at double size) ----
+function szCtx(){const W=1240,H=1754,c=document.createElement("canvas");c.width=W*2;c.height=H*2;const x=c.getContext("2d");x.scale(2,2);return {c,x,W,H}}
+function szRR(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+const SZF={d:'"Archivo Black","Arial Black",Arial,sans-serif',b:'Archivo,Arial,sans-serif'};
+function szT2(x,s,a,b,o){o=o||{};let px=o.px||30;const f=()=>`${o.w||""} ${px}px ${o.f==="b"?SZF.b:SZF.d}`.trim();x.font=f();if(o.max)while(px>10&&x.measureText(s).width>o.max){px-=1;x.font=f()}
+  x.fillStyle=o.c||"#000";x.textAlign=o.al||"left";x.textBaseline=o.bl||"alphabetic";if(o.ls&&"letterSpacing" in x)x.letterSpacing=o.ls+"px";x.fillText(s,a,b);if("letterSpacing" in x)x.letterSpacing="0px";return px}
+function szWrap(x,items,a,b,maxW,lh,o){// lays words or chips out in lines; returns the y after the last line
+  let cx=a,cy=b;x.font=`${o.w||600} ${o.px}px ${SZF.b}`;items.forEach((s,i)=>{const t=s+(i<items.length-1?(o.sep||"   "):"");const w=x.measureText(t).width;if(cx>a&&cx+w>a+maxW){cx=a;cy+=lh}x.fillStyle=o.c;x.textAlign="left";x.fillText(t,cx,cy);cx+=w});return cy+lh}
+function szLabel(x,P,s,a,b){x.fillStyle=P.gold;x.fillRect(a,b-17,6,22);szT2(x,s.toUpperCase(),a+16,b,{px:21,c:P.sub,f:"b",w:800,ls:2})}
+function szShirt(x,cx,top,w,P,num){const k=P.kit,h=w*.92,s=w/100;x.save();x.translate(cx-w/2,top);x.scale(s,s);
+  x.beginPath();x.moveTo(30,0);x.quadraticCurveTo(50,12,70,0);x.lineTo(100,16);x.lineTo(92,40);x.lineTo(80,35);x.lineTo(80,92);x.lineTo(20,92);x.lineTo(20,35);x.lineTo(8,40);x.lineTo(0,16);x.closePath();
+  x.fillStyle=k.body||P.club;x.fill();x.lineWidth=2.4;x.strokeStyle=szLum(k.body||P.club)>.85?"#C9C6BD":szA("#000000",.18);x.stroke();
+  x.fillStyle=k.trim||P.gold;x.beginPath();x.moveTo(30,0);x.quadraticCurveTo(50,12,70,0);x.lineTo(64,0);x.quadraticCurveTo(50,8,36,0);x.closePath();x.fill();
+  x.restore();if(num!==""&&num!=null)szT2(x,String(num),cx,top+h*.72,{px:Math.round(w*.42),c:k.ink||"#FFFFFF",al:"center"})}
+function szCrestDisc(x,img,cx,cy,r,P){x.fillStyle="#FFFFFF";x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.lineWidth=6;x.strokeStyle=P.gold;x.stroke();
+  if(img){const s=Math.min(r*1.45/img.width,r*1.45/img.height);x.drawImage(img,cx-img.width*s/2,cy-img.height*s/2,img.width*s,img.height*s)}}
+function szBand(x,W,h,P){x.fillStyle=P.deep;x.fillRect(0,0,W,h);x.save();x.beginPath();x.rect(0,0,W,h);x.clip();x.strokeStyle=szA(P.club,.55);x.lineWidth=44;
+  for(let k=W*.42;k<W+h;k+=104){x.beginPath();x.moveTo(k,0);x.lineTo(k-h*.8,h);x.stroke()}x.restore();x.fillStyle=P.gold;x.fillRect(0,h-10,W,10)}
+function szPill(x,s,a,b,P,al){x.font=`800 26px ${SZF.b}`;if("letterSpacing" in x)x.letterSpacing="2px";const w=x.measureText(s).width+44;if("letterSpacing" in x)x.letterSpacing="0px";const l=al==="center"?a-w/2:a;
+  szRR(x,l,b,w,50,25);x.fillStyle=P.gold;x.fill();szT2(x,s,l+22,b+34,{px:26,c:(TEAM.colours||{}).goldInk||"#14182E",f:"b",w:800,ls:2})}
+function szTile(x,a,b,w,h,v,l,P,hi){szRR(x,a,b,w,h,22);x.fillStyle=hi?P.acc:P.card;x.fill();if(!hi&&!szDark){x.lineWidth=2;x.strokeStyle=P.line;x.stroke()}
+  szT2(x,String(v),a+w/2,b+h*.6,{px:Math.min(88,h*.52),c:hi?(szLum(P.acc)>.6?"#14182E":"#FFFFFF"):P.acc,al:"center",max:w-20});
+  szT2(x,l.toUpperCase(),a+w/2,b+h-24,{px:20,c:hi?(szLum(P.acc)>.6?"#14182E":"rgba(255,255,255,.85)"):P.sub,al:"center",f:"b",w:800,ls:1.5,max:w-16})}
+async function szFoot(x,W,H,P){const sp=szSpOn?szSponsors():[];const y0=H-118;x.fillStyle=P.line;x.fillRect(60,y0,W-120,2);
+  if(sp.length){szT2(x,"PROUDLY SUPPORTED BY",60,y0+34,{px:18,c:P.sub,f:"b",w:800,ls:2});let a=60;const top=y0+48,hh=52;
+    for(const s of sp){const im=await szImg(s.logo);if(im){const w=Math.min(170,hh*im.width/im.height);if(szDark){szRR(x,a-6,top-6,w+12,hh+12,8);x.fillStyle="#FFFFFF";x.fill()}x.drawImage(im,a,top,w,hh);a+=w+34}
+      else{const px=szT2(x,s.name,a,top+36,{px:26,c:P.ink,f:"b",w:800,max:260});x.font=`800 ${px}px ${SZF.b}`;a+=x.measureText(s.name).width+34}if(a>W-300)break}}
+  if(TEAM.poweredBy!==false)szT2(x,"Made with Touchline Tales",W-60,H-30,{px:17,c:P.sub,f:"b",w:600,al:"right"});
+  szT2(x,`${ctTeam()} · ${season}`.toUpperCase(),W-60,y0+34,{px:18,c:P.sub,f:"b",w:800,al:"right",ls:2})}
+async function szFonts(){try{await Promise.all(['80px "Archivo Black"','800 30px Archivo','600 30px Archivo'].map(f=>document.fonts&&document.fonts.load(f)))}catch(e){}}
+
+// ---- the team poster ----
+async function szTeam(){await szFonts();const {c,x,W,H}=szCtx(),P=szPal(),sc=szScores(),list=szGames(),st=teamStats(list),ps=playerStats(list),crest=await szImg(CREST);
+  x.fillStyle=P.bg;x.fillRect(0,0,W,H);
+  // header
+  szBand(x,W,330,P);const sp=szSpOn?szSponsors():[];
+  if(sp.length)szT2(x,("Sponsored by "+sp.slice(0,3).map(s=>s.name).join(" & ")).toUpperCase(),W/2,46,{px:18,c:"rgba(255,255,255,.8)",f:"b",w:800,al:"center",ls:3,max:W-120});
+  szCrestDisc(x,crest,170,190,112,P);
+  szT2(x,String(TEAM.name||"").toUpperCase(),318,178,{px:104,c:"#FFFFFF",max:W-370});
+  szT2(x,[TEAM.ageGroup,TEAM.league&&sc?TEAM.league:""].filter(Boolean).join(" · ").toUpperCase(),320,226,{px:28,c:P.gold,f:"b",w:800,ls:2,max:W-380});
+  szPill(x,(szHead||`Season ${season}`).toUpperCase(),318,250,P);
+  // headline numbers
+  const tiles=sc?[[st.P,"Played"],[st.W,"Won",1],[st.D,"Drawn"],[st.L,"Lost"],[st.P?Math.round(st.W/st.P*100)+"%":"–","Win rate"]]
+    :[[list.length,"Games"],[seasonTournaments().length,"Tournaments"],[szTrainDays().length||insRoster(list).length,szTrainDays().length?"Training":"Players",0],[Object.values(ps).reduce((a,o)=>a+(o.apps||0),0),"Appearances",1],[list.filter(m=>m.potm).length+pomSeason(season).length,"Awards"]];
+  const tw=(W-120-4*20)/5;tiles.forEach(([v,l,hi],i)=>szTile(x,60+i*(tw+20),370,tw,170,v,l,P,hi));
+  // every result in order, or games month by month
+  let y=600;
+  if(sc){szLabel(x,P,"Every result, in order",60,y);const R=list.filter(result),n=R.length,per=n<=24?Math.max(n,1):Math.ceil(n/2),sz=Math.min(n<=24?44:38,Math.floor((W-120)/per)-6);
+    R.forEach((m,i)=>{const r=result(m),row=i<per?0:1,col=row?i-per:i,a=60+col*(sz+6),b=y+22+row*(sz+8);szRR(x,a,b,sz,sz,7);
+      x.fillStyle=r==="W"?P.acc:r==="D"?P.gold:szDark?"rgba(255,255,255,.22)":"#C8C5BC";x.fill();szT2(x,r,a+sz/2,b+sz*.72,{px:sz*.55,c:r==="W"?(szLum(P.acc)>.6?"#14182E":"#FFFFFF"):r==="L"&&szDark?"#FFFFFF":"#14182E",al:"center"})});
+    if(!n)szT2(x,"No results yet this season.",60,y+52,{px:26,c:P.sub,f:"b",w:600})}
+  else{szLabel(x,P,"Games month by month",60,y);const ms=[7,8,9,10,11,0,1,2,3,4,5],cnt=ms.map(mo=>list.filter(m=>+m.date.slice(5,7)-1===mo).length),mx=Math.max(1,...cnt),bw=(W-120)/ms.length;
+    ms.forEach((mo,i)=>{const h=cnt[i]?Math.max(10,cnt[i]/mx*62):3,a=60+i*bw+8,b=y+86-h;szRR(x,a,b,bw-16,h,5);x.fillStyle=cnt[i]?P.acc:P.faint;x.fill();
+      if(cnt[i])szT2(x,String(cnt[i]),a+(bw-16)/2,b-8,{px:20,c:P.ink,al:"center"});szT2(x,MONTHS[mo].toUpperCase(),a+(bw-16)/2,y+112,{px:17,c:P.sub,f:"b",w:800,al:"center"})})}
+  // two columns
+  y=740;const L=60,R0=W/2+12,CW=W/2-72;
+  const card=(a,b,w,h)=>{szRR(x,a,b,w,h,24);x.fillStyle=P.card;x.fill();if(!szDark){x.lineWidth=2;x.strokeStyle=P.line;x.stroke()}};
+  if(sc){card(L,y,CW,250);szLabel(x,P,`${SP.Goals} scored and conceded`,L+28,y+46);
+    szT2(x,String(st.F),L+28,y+150,{px:96,c:P.acc});szT2(x,"SCORED",L+30,y+182,{px:20,c:P.sub,f:"b",w:800,ls:2});
+    szT2(x,String(st.A),L+CW-28,y+150,{px:96,c:P.ink,al:"right"});szT2(x,"CONCEDED",L+CW-30,y+182,{px:20,c:P.sub,f:"b",w:800,ls:2,al:"right"});
+    const tot=Math.max(1,st.F+st.A),bx=L+28,bw=CW-56,fw=bw*st.F/tot;szRR(x,bx,y+204,bw,18,9);x.fillStyle=szDark?"rgba(255,255,255,.25)":"#D8D5CC";x.fill();if(st.F){szRR(x,bx,y+204,Math.max(18,fw),18,9);x.fillStyle=P.acc;x.fill()}
+    szT2(x,`${st.GD>0?"+":""}${st.GD}`,L+CW/2,y+128,{px:46,c:P.gold,al:"center"});szT2(x,"DIFFERENCE",L+CW/2,y+160,{px:16,c:P.sub,f:"b",w:800,al:"center",ls:2});
+    const R=list.filter(result),win=R.filter(m=>result(m)==="W").sort((a,b)=>(b.us-b.them)-(a.us-a.them)||b.us-a.us)[0],cs=SP.keeper?R.filter(m=>+m.them===0).length:null,hi=R.slice().sort((a,b)=>b.us-a.us)[0];
+    const half=(CW-20)/2;card(L,y+272,half,190);card(L+half+20,y+272,half,190);
+    szLabel(x,P,"Biggest win",L+24,y+314);if(win){szT2(x,`${win.us}–${win.them}`,L+half/2,y+392,{px:64,c:P.acc,al:"center",max:half-30});szT2(x,`v ${win.opp}`.toUpperCase(),L+half/2,y+436,{px:18,c:P.sub,f:"b",w:800,al:"center",max:half-30})}
+    else szT2(x,"Still to come",L+half/2,y+392,{px:30,c:P.sub,al:"center"});
+    const b2=L+half+20;if(cs!=null){szLabel(x,P,"Clean sheets",b2+24,y+314);szT2(x,String(cs),b2+half/2,y+410,{px:92,c:P.acc,al:"center"})}
+    else{szLabel(x,P,"Most in a game",b2+24,y+314);szT2(x,hi?String(hi.us):"–",b2+half/2,y+392,{px:64,c:P.acc,al:"center"});if(hi)szT2(x,`v ${hi.opp}`.toUpperCase(),b2+half/2,y+436,{px:18,c:P.sub,f:"b",w:800,al:"center",max:half-30})}
+    // right: top scorer and every scorer
+    card(R0,y,CW,462);// noScorers: the same card shows the player of the match awards instead of scorers
+    const sc2=(NOSC?Object.entries(ps).filter(([,o])=>o.potm>0).map(([n,o])=>[n,{goals:o.potm}]):Object.entries(ps).filter(([,o])=>o.goals>0)).sort((a,b)=>b[1].goals-a[1].goals||a[0].localeCompare(b[0]));
+    szLabel(x,P,NOSC?`Most ${POTM}`:`Top ${RUGBY?"try scorer":"scorer"}`,R0+28,y+46);
+    if(sc2.length){const [tn,to]=sc2[0],joint=sc2.filter(([,o])=>o.goals===to.goals).map(([n])=>n);szShirt(x,R0+96,y+74,124,P,joint.length>1?"":numOf(tn));
+      szT2(x,(joint.length>1?joint.slice(0,3).join(" & "):tn).toUpperCase(),R0+184,y+130,{px:54,c:P.ink,max:CW-210});szT2(x,`${to.goals} ${NOSC?(to.goals===1?"award":"awards"):to.goals===1?SP.goal:SP.goals}`.toUpperCase(),R0+186,y+178,{px:30,c:P.acc,f:"b",w:800,ls:1})}
+    else szT2(x,NOSC?"None yet":"No scorers yet",R0+28,y+140,{px:34,c:P.sub});
+    szT2(x,NOSC?"EVERY AWARD":`ALL OUR ${SP.Goals.toUpperCase()==="GOALS"?"SCORERS":"TRY SCORERS"}`,R0+28,y+246,{px:18,c:P.sub,f:"b",w:800,ls:2});
+    let yy=szWrap(x,sc2.map(([n,o])=>`${n} ${o.goals}`),R0+28,y+282,CW-56,34,{px:25,w:600,c:P.ink,sep:"  ·  "});
+    const top=(k)=>Object.entries(ps).filter(([,o])=>(o[k]||0)>0).sort((a,b)=>b[1][k]-a[1][k])[0];
+    const ta=SP.assists&&assistsTracked(season)&&top("assists"),tp=top("potm");
+    if(ta)szT2(x,`MOST ASSISTS  ${ta[0].toUpperCase()} (${ta[1].assists})`,R0+28,Math.max(yy,y+392),{px:20,c:P.acc,f:"b",w:800,ls:1,max:CW-56});
+    if(tp&&!NOSC)szT2(x,`MOST ${POTM.toUpperCase()}  ${tp[0].toUpperCase()} (${tp[1].potm})`,R0+28,y+430,{px:20,c:P.acc,f:"b",w:800,ls:1,max:CW-56})}
+  else{// no scores: tournaments and awards
+    card(L,y,CW,462);szLabel(x,P,"Tournaments",L+28,y+46);const ts=seasonTournaments().sort((a,b)=>(a.date||"").localeCompare(b.date||""));let yy=y+96;
+    if(!ts.length)szT2(x,"None yet this season",L+28,yy,{px:26,c:P.sub,f:"b",w:600});
+    const tm=szMoments(list);ts.slice(0,tm.length?4:6).forEach(t=>{szT2(x,(t.name||"Tournament").toUpperCase(),L+28,yy,{px:26,c:P.ink,max:CW-56});szT2(x,[t.trophy,t.potm?`Player of the tournament: ${t.potm}`:""].filter(Boolean).join(" · ")||(t.date?niceD(t.date):""),L+28,yy+28,{px:20,c:P.acc,f:"b",w:700,max:CW-56});yy+=66});
+    if(tm.length){szT2(x,"ON THE PITCH",L+28,y+340,{px:18,c:P.sub,f:"b",w:800,ls:2});szWrap(x,tm.map(([v,l])=>`${v} ${l}`),L+28,y+374,CW-56,32,{px:23,w:600,c:P.ink,sep:"  ·  "})}
+    card(R0,y,CW,462);szLabel(x,P,"Player of the month",R0+28,y+46);yy=y+96;const pm=pomSeason(season).slice().sort((a,b)=>a.month.localeCompare(b.month));
+    if(!pm.length)szT2(x,"Picked each month by the coaches",R0+28,yy,{px:24,c:P.sub,f:"b",w:600});
+    pm.slice(0,5).forEach(p=>{szT2(x,pomMonthName(p.month).toUpperCase(),R0+28,yy,{px:20,c:P.sub,f:"b",w:800,ls:2});szT2(x,p.player.toUpperCase(),R0+CW-28,yy,{px:28,c:P.acc,al:"right",max:CW-260});yy+=44});
+    const aw=Object.entries(ps).filter(([,o])=>o.potm>0).sort((a,b)=>a[0].localeCompare(b[0]));
+    if(aw.length){szT2(x,POTM.toUpperCase(),R0+28,Math.max(yy+14,y+330),{px:18,c:P.sub,f:"b",w:800,ls:2,max:CW-56});szWrap(x,aw.map(([n,o])=>`${n} ${o.potm}`),R0+28,Math.max(yy+48,y+364),CW-56,32,{px:23,w:600,c:P.ink,sep:"  ·  "})}}
+  // the squad
+  y=1236;szLabel(x,P,"The squad",60,y);const sq=players.filter(inGames).sort((a,b)=>(+a.num||99)-(+b.num||99)||a.name.localeCompare(b.name)),n=sq.length;
+  const cols=Math.min(10,Math.max(6,Math.ceil(n/3))),rows=Math.ceil(n/cols),cw=(W-120)/cols,rh=Math.min(150,(1490-y-24)/Math.max(rows,1)),sw=Math.min(100,cw*.7,(rh-46)/.92);
+  sq.forEach((p,i)=>{const r=Math.floor(i/cols),cI=i%cols,inRow=Math.min(cols,n-r*cols),off=(cols-inRow)*cw/2,cx=60+off+cI*cw+cw/2,top=y+22+r*rh;
+    szShirt(x,cx,top,sw,P,p.num??"");szT2(x,p.name.toUpperCase(),cx,top+sw*.92+24,{px:17,c:P.ink,f:"b",w:800,al:"center",max:cw-8})});
+  // coaches, home ground, honours
+  y=1508;const third=(W-120-40)/3,boxes=[];
+  const co=szCo?(CTEAM||[]).filter(c=>c.email).map(c=>{const r=c.role&&CR_ROLES[c.role]?CR_ROLES[c.role][1]:"";return [szFirst(coachName(c.email)),r]}).filter(c=>c[0]).slice(0,4):[];
+  if(co.length)boxes.push(["Coaches",co.map(([n,r])=>r&&r!=="Coach"?`${n} (${r.toLowerCase()})`:n).join(", ")]);
+  const hg=szHomeGround(list);if(hg)boxes.push(["Home ground",hg]);
+  const tr=seasonTournaments().filter(t=>t.trophy&&/winner|champion|runner/i.test(t.trophy));if(tr.length)boxes.push(["Honours",tr.map(t=>`${t.trophy} · ${t.name||""}`).join(", ")]);
+  if(TEAM.league&&boxes.length<3&&sc)boxes.push(["League",TEAM.league]);
+  if(boxes.length<3&&TR)boxes.push(["Training",`${TR.day}s, ${String(TR.venue||"").split(",")[0]}`]);
+  boxes.slice(0,3).forEach(([h,t],i)=>{const a=60+i*(third+20);szLabel(x,P,h,a,y+18);szLines(x,String(t),third-10,24,2).forEach((l,k)=>szT2(x,l,a,y+54+k*30,{px:24,c:P.ink,f:"b",w:700,max:third-10}))});
+  await szFoot(x,W,H,P);return c}
+function szLines(x,t,maxW,px,max){x.font=`700 ${px}px ${SZF.b}`;const out=[];let ln="";t.split(" ").forEach(w=>{const tt=ln?ln+" "+w:w;if(x.measureText(tt).width>maxW&&ln){out.push(ln);ln=w}else ln=tt});if(ln)out.push(ln);
+  if(out.length>max){out.length=max;out[max-1]+="…"}return out}
+const niceD=d=>new Date(d+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long"});
+
+// ---- the player poster ----
+async function szPlayer(n){await szFonts();const {c,x,W,H}=szCtx(),P=szPal(),sc=szScores(),list=szGames(),o=playerStats(list)[n]||{apps:0,goals:0,assists:0,potm:0,gk:0,cs:0},crest=await szImg(CREST),photo=await szImg(PHOTOS[n]);
+  x.fillStyle=P.bg;x.fillRect(0,0,W,H);
+  szBand(x,W,250,P);szCrestDisc(x,crest,130,124,82,P);
+  szT2(x,ctTeam().toUpperCase(),240,112,{px:56,c:"#FFFFFF",max:W-300});szPill(x,(szHead||`Season ${season}`).toUpperCase(),240,140,P);
+  // hero: number, name and photo
+  const num=numOf(n),pos=pcPos(n,list);
+  const fx=W-60-400,fy=290,fw=400,fh=440;
+  if(num!==""){x.save();x.globalAlpha=szDark?.14:.08;szT2(x,String(num),fx-30,700,{px:380,c:P.acc,al:"right"});x.restore()}
+szRR(x,fx,fy,fw,fh,34);x.fillStyle=P.acc;x.fill();
+  if(photo){x.save();szRR(x,fx+12,fy+12,fw-24,fh-24,26);x.clip();const s=Math.max((fw-24)/photo.width,(fh-24)/photo.height);x.drawImage(photo,fx+fw/2-photo.width*s/2,fy+fh/2-photo.height*s/2,photo.width*s,photo.height*s);x.restore()}
+  else{x.save();szRR(x,fx,fy,fw,fh,34);x.clip();x.strokeStyle=szA("#FFFFFF",.12);x.lineWidth=30;for(let k=fx;k<fx+fw+fh;k+=80){x.beginPath();x.moveTo(k,fy);x.lineTo(k-fh*.7,fy+fh);x.stroke()}x.restore();szShirt(x,fx+fw/2,fy+100,250,P,num)}
+  if(num!==""){x.beginPath();x.arc(fx+fw-46,fy+fh-46,54,0,7);x.fillStyle=P.gold;x.fill();x.lineWidth=6;x.strokeStyle=P.bg;x.stroke();szT2(x,String(num),fx+fw-46,fy+fh-26,{px:54,c:(TEAM.colours||{}).goldInk||"#14182E",al:"center"})}
+  szT2(x,"PLAYER",60,370,{px:22,c:P.sub,f:"b",w:800,ls:4});
+  szT2(x,n.toUpperCase(),56,480,{px:140,c:P.ink,max:fx-90});
+  let hy=540;if(pos){szT2(x,`USUALLY PLAYS ${pos}`,60,hy,{px:24,c:P.acc,f:"b",w:800,ls:2,max:fx-100});hy+=44}
+  if(szNote){x.font=`italic 600 30px ${SZF.b}`;const words=(`“${szNote}”`).split(" ");let ln="",yy=hy+20,k=0;words.forEach(w=>{const t=ln?ln+" "+w:w;if(x.measureText(t).width>fx-110&&ln){if(k<4){x.fillStyle=P.ink;x.textAlign="left";x.fillText(ln,60,yy)}k++;yy+=40;ln=w}else ln=t});if(k<4){x.fillStyle=P.ink;x.fillText(ln,60,yy)}
+    szT2(x,"— THE COACHES",60,Math.min(yy,hy+20+3*40)+40,{px:18,c:P.sub,f:"b",w:800,ls:2})}
+  // stat tiles
+  const tp=seasonTournaments().filter(t=>tSquad(t).includes(n)||tGames(t).some(m=>n in played(m))).length,pom=pomOf(n).filter(p=>seasonOf(p.month+"-15")===season).length,tr=szTrainDays().filter(d=>ATT[d].includes(n)).length;
+  const shown=new Set(mdShown().filter(d=>sc||!d.sc).map(d=>d.id)),med=playerMedals(n,list).filter(m=>shown.has(m.id)).length;
+  const T=[[o.apps||0,"Games",1,1]];if(sc){if(!NOSC)T.push([o.goals||0,SP.Goals]);if(SP.assists&&assistsTracked(season))T.push([o.assists||0,"Assists"]);if(RUGBY)T.push([o.pts||0,"Points"]);if(SP.keeper&&o.gk)T.push([o.cs||0,"Clean sheets"])}
+  T.push([o.potm||0,POTM.length>22?"Player of the match":POTM],[pom,"Player of the month"],[tp,"Tournaments"],[tr,"Training sessions"],[med,"Medals"]);
+  const TT=T.filter(t=>t[3]||t[0]>0).slice(0,8),per=TT.length<=5?Math.max(TT.length,1):TT.length===6?3:4,tw=(W-120-(per-1)*20)/per,rowsN=Math.ceil(TT.length/per);
+  TT.forEach(([v,l,hi],i)=>{const r=Math.floor(i/per),cI=i%per;szTile(x,60+cI*(tw+20),770+r*146,tw,130,v,l,P,hi)});
+  // game by game
+  let y=770+rowsN*146+36;szLabel(x,P,"Game by game",60,y);const G=list,gw=Math.min(48,(W-120)/Math.max(G.length,1)-6);let gx=60,gy=y+24;
+  G.forEach(m=>{const pl=played(m),on=insIn(m,n),g=sc?+pl[n]||0:0,star=m.potm===n;if(gx+gw>W-60){gx=60;gy+=gw+30}
+    szRR(x,gx,gy,gw,gw,9);x.fillStyle=on?P.acc:P.faint;x.fill();if(star){x.fillStyle=P.gold;x.beginPath();x.arc(gx+gw/2,gy+gw/2,gw*.24,0,7);x.fill()}
+    if(g)szT2(x,String(g),gx+gw/2,gy+gw+24,{px:Math.min(20,gw*.5),c:P.acc,al:"center"});gx+=gw+6});
+  gy+=gw+(sc?58:38);x.font=`700 19px ${SZF.b}`;let lx=60;[[P.acc,"Played"],[P.faint,"Didn't play"],[P.gold,POTM.charAt(0).toUpperCase()+POTM.slice(1),1]].concat(sc?[[null,`Number under a game = ${SP.goals}`]]:[]).forEach(([col,l,dot])=>{
+    if(col){szRR(x,lx,gy-16,20,20,5);x.fillStyle=dot?P.acc:col;x.fill();if(dot){x.fillStyle=col;x.beginPath();x.arc(lx+10,gy-6,5,0,7);x.fill()}lx+=28}szT2(x,l,lx,gy,{px:19,c:P.sub,f:"b",w:700});x.font=`700 19px ${SZF.b}`;lx+=x.measureText(l).width+30});
+  // highlights and moments
+  y=gy+34;const half=(W-120-24)/2;
+  const card=(a,b,w,h)=>{szRR(x,a,b,w,h,24);x.fillStyle=P.card;x.fill();if(!szDark){x.lineWidth=2;x.strokeStyle=P.line;x.stroke()}};
+  const hgt=H-150-y;card(60,y,half,hgt);szLabel(x,P,"Season highlights",88,y+46);
+  const SCK=/^(goals|hat:|ast|cs)/;const hl=certsFor(n).filter(h=>seasonOf(h.date)===season&&(sc||!SCK.test(h.id))).reverse();let yy=y+92;
+  if(!hl.length)szT2(x,"Plenty more to come",88,yy,{px:24,c:P.sub,f:"b",w:600});
+  const fit=Math.max(1,Math.floor((hgt-80)/56));hl.slice(-fit).forEach(h=>{x.fillStyle=P.gold;x.beginPath();x.arc(96,yy-8,7,0,7);x.fill();szT2(x,h.title.toUpperCase(),114,yy,{px:22,c:P.ink,max:half-70});
+    szT2(x,(h.date?niceD(h.date)+" · ":"")+h.line.replace(/^for /,""),114,yy+26,{px:17,c:P.sub,f:"b",w:600,max:half-70});yy+=56});
+  const R0=60+half+24;card(R0,y,half,hgt);szLabel(x,P,"On the pitch",R0+28,y+46);yy=y+92;const mo=szMoments(list,n);
+  if(o.gk&&SP.keeper)mo.unshift([o.gk,o.gk===1?"game in goal":"games in goal"]);
+  if(!mo.length)szT2(x,"Saves, tackles and skills added on match days show here",R0+28,yy,{px:20,c:P.sub,f:"b",w:600,max:half-56});
+  mo.slice(0,Math.max(1,Math.floor((hgt-80)/54))).forEach(([v,l])=>{szT2(x,String(v),R0+28,yy+6,{px:44,c:P.acc});x.font=`44px ${SZF.d}`;szT2(x,l.toUpperCase(),R0+40+x.measureText(String(v)).width,yy,{px:21,c:P.ink,f:"b",w:800,ls:1,max:half-120});yy+=54});
+  await szFoot(x,W,H,P);return c}
+
+async function szCanvas(){return szMode==="player"&&szPl?szPlayer(szPl):szTeam()}
+async function szPaint(){if(view!=="poster")return;if(szBusy){szAgain=true;return}szBusy=true;try{const c=await szCanvas();szLast=c;const im=$("#szImg");if(im)im.src=c.toDataURL("image/jpeg",.82)}catch(e){console.error(e)}finally{szBusy=false}
+  if(szAgain){szAgain=false;szPaint()}}
+const szSoon=()=>{clearTimeout(szT);szT=setTimeout(szPaint,350)};
+function szName(){return `${szMode==="player"&&szPl?szPl+"-":""}${TEAM.name||"team"}-${TEAM.ageShort||""}-${season}-season-poster`.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".png"}
+async function szOut(how){try{const c=await szCanvas(),fn=szName();
+  if(how==="print"){const u=c.toDataURL("image/png"),f=document.createElement("iframe");f.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";document.body.appendChild(f);
+    const d=f.contentWindow.document;d.open();d.write(`<!doctype html><title>Season poster</title><style>@page{size:A4 portrait;margin:0}html,body{margin:0}img{width:100%;height:100vh;object-fit:contain;display:block}</style><img src="${u}">`);d.close();
+    const go=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){}setTimeout(()=>f.remove(),60000)};const im=d.querySelector("img");if(im.complete)setTimeout(go,100);else im.onload=go;return}
+  const blob=await new Promise(r=>c.toBlob(r,"image/png")),file=new File([blob],fn,{type:"image/png"});
+  if(how==="share"&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"Season poster"});return}catch(e){if(e&&e.name==="AbortError")return}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast("Poster downloaded.")}catch(e){console.error(e);toast("Couldn't make the poster on this phone.")}}
+function szView(){if(!canWrite)return `<div class="card empty">Season posters are made by the coaches.</div>`;
+  const sq=players.filter(inGames).sort((a,b)=>a.name.localeCompare(b.name));if(!szPl||!sq.some(p=>p.name===szPl))szPl=sq[0]?.name||"";
+  const seg=(k,v,l,on)=>`<button data-${k}="${v}" aria-pressed="${on}">${l}</button>`;
+  return `<div class="stack"><section class="card stack"><h2 style="margin:0">🖼️ Season posters · ${esc(season)}</h2>
+    <p class="hint" style="margin:0">A poster of the season to print or send to families, for the whole team or for one ${esc(PL.replace(/s$/,""))}. It's made from what's on the site, with your badge, colours and sponsors. Only coaches can make one, and it's never shown on the site.${szScores()?"":` Scores, results and ${SP.goals} are left off, as ${TEAM.publicScores===false?"this team keeps scores back":"the FA asks for younger age groups"}: it shows games, tournaments, awards and moments instead.`} Change the season at the top of the page.</p>
+    <div class="seg" role="group" aria-label="Team or player">${seg("szm","team","Team poster",szMode==="team")}${seg("szm","player","Player poster",szMode==="player")}</div>
+    ${szMode==="player"?`<label>${esc(PL.replace(/s$/,"").replace(/^./,c=>c.toUpperCase()))}<select id="sz-pl">${sq.map(p=>`<option${p.name===szPl?" selected":""}>${esc(p.name)}</option>`).join("")}</select></label>
+      <label>A line from the coaches (optional)<input type="text" id="sz-note" maxlength="140" value="${esc(szNote)}" placeholder="Brilliant all season, never stopped running"></label>`:""}
+    <label>Headline<input type="text" id="sz-head" maxlength="40" value="${esc(szHead)}" placeholder="Season ${esc(season)}"></label>
+    <div class="seg" role="group" aria-label="Look">${seg("szth","light","Light",!szDark)}${seg("szth","dark","Dark",szDark)}</div>
+    <label class="chk"><input type="checkbox" id="sz-sp"${szSpOn?" checked":""}> Show sponsors</label>${szMode==="team"?`<label class="chk"><input type="checkbox" id="sz-co"${szCo?" checked":""}> Show coaches' first names</label>`:""}
+    <div class="btns"><button class="btn gold" data-szout="share">Save or share</button><button class="btn ghost" data-szout="print">🖨️ Print (A4)</button><button class="btn ghost" data-szout="dl">Download</button></div></section>
+    <section class="card szwrap"><img id="szImg" class="szimg" alt="Season poster preview"></section></div>`}
+document.addEventListener("click",e=>{if(view!=="poster")return;const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.szm){szMode=d.szm;render();return}if(d.szth){szDark=d.szth==="dark";render();return}if(d.szout){szOut(d.szout);return}});
+document.addEventListener("input",e=>{if(view!=="poster")return;const id=e.target.id;if(id==="sz-head"){szHead=e.target.value.trim();szSoon()}else if(id==="sz-note"){szNote=e.target.value.trim();szSoon()}});
+document.addEventListener("change",e=>{if(view!=="poster")return;const id=e.target.id;if(id==="sz-pl"){szPl=e.target.value;szPaint()}else if(id==="sz-sp"){szSpOn=e.target.checked;szPaint()}else if(id==="sz-co"){szCo=e.target.checked;szPaint()}});
 
 (async function(){
   render();
@@ -6238,8 +6404,8 @@ document.addEventListener("click",async e=>{const t=e.target.closest("button");i
   if(window.SETUP_WAIT)suRefresh().catch(()=>{window.SETUP_WAIT=false;render()});
   const {data:{session}}=await sb.auth.getSession();me=session?.user||null;
   sb.auth.onAuthStateChange((_ev,s)=>{const u=s?.user||null;if((u&&u.id)!==(me&&me.id)){me=u;checkCoach()}});
-  db.collection("players").onSnapshot(s=>{players=s.docs.map(d=>Object.assign({id:d.id},d.data()));window.GFX&&GFX.setSquad(players.filter(inGames).sort((a,b)=>(+a.num||99)-(+b.num||99)));if(view!=="new"&&view!=="edit"&&view!=="login"&&view!=="setup"&&view!=="assist")render()},()=>toast("Couldn't load the squad. Reload the page."));
-  const formOpen=()=>["new","edit","login","tnew","tedit","hnew","hedit","setup"].includes(view)||(view==="md"&&(mdWrite||mdPrevWrite))||(view==="tr"&&trWrite)||(view==="training"&&!!trEdit)||(view==="drills"&&!!drEdit)||view==="design"||view==="assist";
+  db.collection("players").onSnapshot(s=>{players=s.docs.map(d=>Object.assign({id:d.id},d.data()));window.GFX&&GFX.setSquad(players.filter(inGames).sort((a,b)=>(+a.num||99)-(+b.num||99)));if(view!=="new"&&view!=="edit"&&view!=="login"&&view!=="setup")render()},()=>toast("Couldn't load the squad. Reload the page."));
+  const formOpen=()=>["new","edit","login","tnew","tedit","hnew","hedit","setup"].includes(view)||(view==="md"&&(mdWrite||mdPrevWrite))||(view==="tr"&&trWrite)||(view==="training"&&!!trEdit)||(view==="drills"&&!!drEdit)||view==="design";
   db.collection("matches").onSnapshot(s=>{RAW=s.docs.map(d=>Object.assign({id:d.id},d.data())).filter(m=>m.stage!=="placeholder");matches=pubMatches();if(PRACTICE)matches.push(PRACTICE);if(!formOpen())render()},()=>toast("Couldn't load the results. Reload the page."));
   db.collection("tournaments").onSnapshot(s=>{tournaments=s.docs.map(d=>Object.assign({id:d.id},d.data()));if(!formOpen())render()},()=>{});
   db.collection("honours").onSnapshot(s=>{honours=s.docs.map(d=>Object.assign({id:d.id},d.data()));if(!formOpen())render()},()=>{});
@@ -6254,7 +6420,8 @@ document.addEventListener("click",async e=>{const t=e.target.closest("button");i
   logView();
   {const qho=new URLSearchParams(location.search).get("handover");if(qho&&NATIVE)await abTake(qho)}
   if(new URLSearchParams(location.search).has("alerts")){view="alerts";render()}
-  for(const v of ["fixtures","gallery","calendar","training","help","setup","votes","matchday","privacy","parents","sponsors","pom","drills","cphotos","notices","cards","certs","assist"])if(new URLSearchParams(location.search).has(v))setView(v);
+  {const q=new URLSearchParams(location.search).get("msgs");if(q)mxThread=mxKid=q}
+  for(const v of ["msgs","fixtures","gallery","calendar","training","help","setup","votes","matchday","privacy","parents","sponsors","pom","drills","cphotos","notices","cards","certs","poster"])if(new URLSearchParams(location.search).has(v))setView(v);
   if(new URLSearchParams(location.search).has("fund")){view="fund";render();fundReturn(new URLSearchParams(location.search))}
   const qm=new URLSearchParams(location.search).get("match");if(qm){mdMatch=qm;mdFrom="results";view="md";render()}
   const qev=new URLSearchParams(location.search).get("event");if(qev){evOpen=qev;view="event";render()}
