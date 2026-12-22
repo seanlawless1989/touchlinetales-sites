@@ -16,6 +16,7 @@ Allow: /dpa/
 Allow: /about/
 Allow: /changelog/
 Allow: /blog/
+Allow: /cupday/
 Allow: /llms.txt
 Disallow: /*/badges/
 Disallow: /*.png$
