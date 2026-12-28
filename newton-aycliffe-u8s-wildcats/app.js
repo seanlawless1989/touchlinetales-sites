@@ -81,6 +81,13 @@ let tournaments=[], honours=[], T=null, H=null;
 let matches=[], players=[], view="home", season=null, editing=null, playerView=null, oppView=null;
 const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const LONGM=["January","February","March","April","May","June","July","August","September","October","November","December"];
+// Dates are shown the UK way, DD/MM/YYYY (Sean, 19 Dec 2026). ukDate("2026-12-20") = "20/12/2026",
+// ukDate(x,{weekday:"short"}) = "Sun 20/12/2026", {weekday:"long"} = "Sunday 20/12/2026", {year:false} = "20/12".
+const WDS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],WDL=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function ukDate(v,o){if(v==null||v==="")return"";o=o||{};const d=v instanceof Date?v:new Date(/^\d{4}-\d\d-\d\d$/.test(String(v))?v+"T12:00:00":v);if(isNaN(d))return"";
+  const p=n=>String(n).padStart(2,"0"),s=p(d.getDate())+"/"+p(d.getMonth()+1)+(o.year===false?"":"/"+d.getFullYear());
+  return o.weekday?(o.weekday==="long"?WDL:WDS)[d.getDay()]+" "+s:s}
+window.ukDate=ukDate;
 
 function seasonOf(iso){if(!iso)return"";const y=+iso.slice(0,4),m=+iso.slice(5,7);const s=m>=7?y:y-1;return `${s}-${String((s+1)%100).padStart(2,"0")}`}
 function todaySeason(){const d=new Date();return seasonOf(d.toISOString().slice(0,10))}
@@ -124,7 +131,7 @@ async function saveBadge(name,file){try{const img=await shrinkBadge(file);const 
 const tLogo=t=>t&&BADGES["t:"+t.id]||null;
 async function saveTLogo(id,file){const t=tournaments.find(x=>x.id===id);if(!t)return;try{const img=await shrinkBadge(file);const {error}=await sb.from("badges").upsert({key:"t:"+id,name:t.name||"Tournament",img});if(error)throw error;BADGES["t:"+id]=img;toast(`Logo saved for ${t.name||"the tournament"}.`);render()}catch(e){toast("Couldn't save that logo. Try a PNG or JPG.")}}
 function meetings(opp,before){return sortMatches(matches.filter(m=>result(m)&&sameOpp(m.opp,opp)&&(!before||m.date<before))).reverse()}
-function scChip(m){const r=result(m);return `<span class="sc-chip ${r}" title="${esc(m.date)} ${esc(m.comp||"")}">${r} ${m.us}–${m.them}</span>`}
+function scChip(m){const r=result(m);return `<span class="sc-chip ${r}" title="${esc(ukDate(m.date))} ${esc(m.comp||"")}">${r} ${m.us}–${m.them}</span>`}
 window.H2H=opp=>meetings(opp,new Date().toISOString().slice(0,10));
 function assistsOf(m){return m.assists||{}}
 const ASSISTS_FROM=TEAM.assistsFrom||"2000-01";
@@ -170,12 +177,13 @@ function render(){btPaint();
   if(PRACTICE&&view!=="live"&&view!=="tl"){matches=matches.filter(m=>!m.practice);PRACTICE=null;if(LV&&LV.id==="practice")LV=null}
   if(setupPending()&&!canWrite&&view!=="login"){main.innerHTML=settingUpView();document.body.classList.toggle("ro",true);return}
   renderTicker();
-  if(view==="home")main.innerHTML=(canWrite&&setupPending()?setupBanner():"")+parentHomeCard()+abBanner()+bdHomeCard()+myBadgeStrip()+tuHomeCard()+mxHomeCard()+fyHomeCard()+ntHomeCard()+evHomeCard()+homeView();
+  if(view==="home")main.innerHTML=(canWrite&&setupPending()?setupBanner():"")+qrHomeCard()+parentHomeCard()+abBanner()+bdHomeCard()+wrHomeCard()+myBadgeStrip()+tuHomeCard()+mxHomeCard()+fyHomeCard()+ntHomeCard()+evHomeCard()+homeView();
   else if(view==="setup")main.innerHTML=setupView();
   else if(view==="sponsors")main.innerHTML=sponsorsView();
   else if(view==="fund")main.innerHTML=fundView();
   else if(view==="ratings")main.innerHTML=ratingsView();
   else if(view==="cards")main.innerHTML=cardsView();
+  else if(view==="wrap")main.innerHTML=wrView();
   else if(view==="certs")main.innerHTML=certsView();
   else if(view==="notices")main.innerHTML=noticesView();
   else if(view==="msgs")main.innerHTML=msgsView();
@@ -197,6 +205,7 @@ function render(){btPaint();
   else if(view==="tl")main.innerHTML=tlView();
   else if(view==="md")main.innerHTML=mdView();
   else if(view==="reports")main.innerHTML=reportsView();
+  else if(view==="qrep")main.innerHTML=qrView();
   else if(view==="tr")main.innerHTML=trView();
   else if(view==="more")main.innerHTML=moreView();
   else if(view==="pick")main.innerHTML=pickView();
@@ -240,7 +249,7 @@ function tHeroHtml(t){const d=new Date(t.date+"T12:00:00");const days=Math.max(0
   const cd=days===0?"Today":days===1?"Tomorrow":`In ${days} days`;
   return `<section class="hero"><div class="kick">Next up · Tournament</div>
     <div class="vs"><div class="side"><img src="${CREST}" alt=""><span>${esc(TEAM.name)}</span></div><div class="mid"><b>🏆</b><span>Tournament</span></div><div class="side">${tLogo(t)?`<img src="${tLogo(t)}" alt="">`:`<span class="ini">${esc(ini)}</span>`}<span>${esc(t.name||"Tournament")}</span></div></div>
-    <div class="meta"><span class="pill cd">${cd}</span><span class="pill">${tDays(t).length>1?esc(tRange(t,true)):d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"long"})}</span>${t.venue?`<a class="pill" href="${tMaps(t)}" target="_blank" rel="noopener">📍 ${esc(t.venue)} · Map</a>`:""}${TMD(t).meet?`<span class="pill">🕘 Meet ${esc(TMD(t).meet)}</span>`:""}${TMD(t).kit?`<span class="pill">👕 ${esc(kitLabel(TMD(t).kit))}</span>`:""}${tWx(t)?`<span class="pill">${esc(tWx(t))}</span>`:""}</div>
+    <div class="meta"><span class="pill cd">${cd}</span><span class="pill">${tDays(t).length>1?esc(tRange(t,true)):ukDate(d,{weekday:"short"})}</span>${t.venue?`<a class="pill" href="${tMaps(t)}" target="_blank" rel="noopener">📍 ${esc(t.venue)} · Map</a>`:""}${TMD(t).meet?`<span class="pill">🕘 Meet ${esc(TMD(t).meet)}</span>`:""}${TMD(t).kit?`<span class="pill">👕 ${esc(kitLabel(TMD(t).kit))}</span>`:""}${tWx(t)?`<span class="pill">${esc(tWx(t))}</span>`:""}</div>
     ${TMD(t).notice?`<div class="hpv">📣 ${esc(TMD(t).notice)}</div>`:""}<div class="hpv">${tSquad(t).length?`Squad: ${esc(tSquad(t).join(", "))}. `:""}${esc(tTeamsLine(t))}${tGames(t).length?"Games and kick-off times are on the Fixtures page.":"We're entered. Games and kick-off times to follow."}${t.notes?` ${esc(clip(t.notes,140))}`:""}</div>
     ${canWrite||!tSquad(t).length?heroAv("t:"+t.id):""}<div class="btns"><button class="btn gold" data-tour="${esc(t.id)}">🏆 Tournament details</button><button class="btn ghost" data-view="alerts">🔔 Match alerts</button></div></section>`}
 function heroHtml(){const live=liveNow().find(m=>m.live.status!=="ft");const nm=live?null:nextFixture(),tn=live?null:nextTournament(nm&&nm.date);if(tn)return tHeroHtml(tn);const m=live||nm;if(!m)return "";
@@ -252,7 +261,7 @@ function heroHtml(){const live=liveNow().find(m=>m.live.status!=="ft");const nm=
   const cd=live?"🔴 Live now":days===0?"Today":days===1?"Tomorrow":`In ${days} days`;
   return `<section class="hero"><div class="kick">${live?"Live now":"Next match"} · ${esc(compName(m.comp||""))}</div>
     <div class="vs">${home?us:them}${mid}${home?them:us}</div>
-    <div class="meta"><span class="pill cd">${cd}</span><span class="pill">${d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"long"})}</span>${!live&&MDX(m).meet?`<span class="pill">🕘 Meet ${esc(MDX(m).meet)}</span>`:""}${!live&&MDX(m).kit&&kitLabel(MDX(m).kit)?`<span class="pill">👕 ${esc(kitLabel(MDX(m).kit))}</span>`:""}${m.venue?(live?`<span class="pill">📍 ${esc(m.venue)}</span>`:`<a class="pill" href="${mapsUrl(m)}" target="_blank" rel="noopener">📍 ${esc(m.venue)} · Map</a>`):""}${m.ha==="A"||m.ha==="H"?`<span class="pill">${m.ha==="A"?"Away":"Home"}</span>`:m.venue?"":`<span class="pill">Venue TBC</span>`}${!live&&wxText(m)?`<span class="pill">${esc(wxText(m))}</span>`:""}</div>
+    <div class="meta"><span class="pill cd">${cd}</span><span class="pill">${ukDate(d,{weekday:"short"})}</span>${!live&&MDX(m).meet?`<span class="pill">🕘 Meet ${esc(MDX(m).meet)}</span>`:""}${!live&&MDX(m).kit&&kitLabel(MDX(m).kit)?`<span class="pill">👕 ${esc(kitLabel(MDX(m).kit))}</span>`:""}${m.venue?(live?`<span class="pill">📍 ${esc(m.venue)}</span>`:`<a class="pill" href="${mapsUrl(m)}" target="_blank" rel="noopener">📍 ${esc(m.venue)} · Map</a>`):""}${m.ha==="A"||m.ha==="H"?`<span class="pill">${m.ha==="A"?"Away":"Home"}</span>`:m.venue?"":`<span class="pill">Venue TBC</span>`}${!live&&wxText(m)?`<span class="pill">${esc(wxText(m))}</span>`:""}</div>
     ${!live&&h.length?`<div class="h2hrow">Last time: ${h.slice(0,3).map(scChip).join(" ")}</div>`:""}
     ${!live&&hasPreview(m)?`<div class="hpv"><b>Match preview:</b> ${esc(clip(m.preview,170))}</div>`:""}
     ${live?"":heroAv(avKey(m))}<div class="btns">${live?`<button class="btn gold" data-tl="${esc(m.id)}">Follow live</button>`:hasPreview(m)?`<button class="btn gold" data-md="${esc(m.id)}">📰 Read preview</button>`:""}${days<=1||live?`<button class="btn gold" data-mday="${esc(m.id)}">📣 Matchday</button>`:""}<button class="btn ghost" data-view="alerts">🔔 Match alerts</button></div></section>`}
@@ -288,14 +297,14 @@ function btPaint(){let n=document.getElementById("btabs");if(!n){n=document.crea
   n.hidden=view==="live";document.body.classList.toggle("bt-hide",view==="live");
   const h=tabs.map(([v,l])=>`<button data-view="${v}"${v===cur?' aria-current="page"':""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BT_SVG[v]}</svg><span>${l}</span></button>`).join("");if(n.innerHTML!==h)n.innerHTML=h}
 
-const HOME_ITEMS=[["matchday","📣","Matchday","The next game: when, where, kit and the squad"],["notices","📌","Noticeboard","News and notes from the coaches"],["fixtures","📅","Fixtures","Next games, kick-off times and venues"],["results",SP.ball,"Results","Every score, scorer and player of the match"],["reports","📝","Match reports","Write-ups from the coaches"],["players",/girl/i.test(PL)?"👧":/boy|lad/i.test(PL)?"👦":"🧒","Players",`${RUGBY?"Tries, points":"Goals"}, games and awards for each ${PL.replace(/s$/,"")}`],["medals","🏅","Medals",`Badges the ${PL} win across the season`],["cards","🃏","Player cards","A football card for every player"],["certs","📜","Certificates","Print one when a player reaches a level"],["alerts","🔔","Match alerts",`Kick-off, ${SP.goals} and full time on your phone`],["parents","👪","Parents","Sign in with your family code"],["app","📲","Get the app","On your home screen, like any other app"],["calendar","🗓️","Add to calendar","Every game in your phone's calendar"],["training","🏃","Training","When, where and what to bring"],["gallery","📸","Photos","Match-day photos and videos"],["honours","🏆","Honours","Trophies and tournaments we've won"],["review","📊","Season review","Records and milestones"],["opps","🆚","Opponents","Our record against every team"],["squad","👕","Squad","Players, coaches and shirt numbers"]];
-const HOME_COACH=[["new","➕","Add a match","Fixture or result"],["tupd","📲","Send a team update","An alert to every family's phone"],["gfx","🎨","Graphics","Posts for Facebook and WhatsApp"],["book","📒","Sticker book","Print the season book"],["tnew","🏅","Tournament","Add a tournament day"],["evnew","🎉","Add an event","Party, presentation night, fundraiser"],["sponsors","🤝","Sponsors","Logos and links on the home page"],["fund","💷","Fundraiser","Sell squares on a virtual pitch"],["pom","🏅","Player of the month","Pick the star, make the poster"],["ratings","⭐","Player ratings","Scores out of 10, coaches only"],["assist","🤖","Coaching assistant","Session ideas, matchday plans and reports"],["splan","🗒️","Session plans","Plan training from the drills library"],["coaches","👥","Coaches","Who can do what"],["insights","📊","Data hub","Stats and charts, coaches only"],["birthdays","🎂","Birthdays","Reminders, coaches only"],["kit","📏","Kit sizes","Shirts, shorts and socks for ordering kit"],["cphotos","🔒","Coach photos","Private photos and videos, coaches only"],["msgs","💬","Messages","Families message the coaches"],["share","📣","Tell another coach","Know a team that would like this? Send them a link"],["help","🛟","Help and changes","Ask for a fix or a change"]];
-function homeMenu(more){const tile=([v,ic,t,d],c)=>{if(v==="training"&&TR)d=`Every ${TR.day} ${clock(TR.start)}, ${TR.venue.split(",")[0]}`;if(v==="parents"&&myKids().length)d="Signed in for "+myKids().join(" and ");if(noScores())d=({results:"Every game and "+POTM,players:`Games and awards for each ${PL.replace(/s$/,"")}`,alerts:"Kick-off, half time and full time on your phone",opps:"Every team we play",review:"Appearances and milestones"})[v]||d;else if(NOSC)d=({results:"Every score and "+POTM,players:`Games and awards for each ${PL.replace(/s$/,"")}`})[v]||d;return `<button class="hm-tile${c}" data-view="${v}"><span class="ic">${ic}</span><b>${t}</b><span>${esc(d)}</span></button>`};
+const HOME_ITEMS=[["matchday","📣","Matchday","The next game: when, where, kit and the squad"],["notices","📌","Noticeboard","News and notes from the coaches"],["fixtures","📅","Fixtures","Next games, kick-off times and venues"],["results",SP.ball,"Results","Every score, scorer and player of the match"],["reports","📝","Match reports","Write-ups from the coaches"],["players",/girl/i.test(PL)?"👧":/boy|lad/i.test(PL)?"👦":"🧒","Players",`${RUGBY?"Tries, points":"Goals"}, games and awards for each ${PL.replace(/s$/,"")}`],["medals","🏅","Medals",`Badges the ${PL} win across the season`],["cards","🃏","Player cards","A football card for every player"],["certs","📜","Certificates","Print one when a player reaches a level"],["alerts","🔔","Match alerts",`Kick-off, ${SP.goals} and full time on your phone`],["parents","👪","Parents","Sign in with your family code"],["app","📲","Get the app","On your home screen, like any other app"],["calendar","🗓️","Add to calendar","Every game in your phone's calendar"],["training","🏃","Training","When, where and what to bring"],["gallery","📸","Photos","Match-day photos and videos"],["honours","🏆","Honours","Trophies and tournaments we've won"],["review","📊","Season review","Records and milestones"],["wrap","🎁","Wrapped","The year as a story to tap through"],["opps","🆚","Opponents","Our record against every team"],["squad","👕","Squad","Players, coaches and shirt numbers"]];
+const HOME_COACH=[["new","➕","Add a match","Fixture or result"],["qrep","⚡","Quick match report","Score, scorers and notes in. Report and picture out"],["tupd","📲","Send a team update","An alert to every family's phone"],["gfx","🎨","Graphics","Posts for Facebook and WhatsApp"],["book","📒","Sticker book","Print the season book"],["tnew","🏅","Tournament","Add a tournament day"],["evnew","🎉","Add an event","Party, presentation night, fundraiser"],["sponsors","🤝","Sponsors","Logos and links on the home page"],["fund","💷","Fundraiser","Sell squares on a virtual pitch"],["pom","🏅","Player of the month","Pick the star, make the poster"],["ratings","⭐","Player ratings","Scores out of 10, coaches only"],["assist","🤖","Coaching assistant","Session ideas, matchday plans and reports"],["splan","🗒️","Session plans","Plan training from the drills library"],["coaches","👥","Coaches","Who can do what"],["insights","📊","Data hub","Stats and charts, coaches only"],["birthdays","🎂","Birthdays","Reminders, coaches only"],["kit","📏","Kit sizes","Shirts, shorts and socks for ordering kit"],["cphotos","🔒","Coach photos","Private photos and videos, coaches only"],["msgs","💬","Messages","Families message the coaches"],["share","📣","Tell another coach","Know a team that would like this? Send them a link"],["help","🛟","Help and changes","Ask for a fix or a change"]];
+function homeMenu(more){const tile=([v,ic,t,d],c)=>{if(v==="wrap")t=wrYear()+" Wrapped";if(v==="training"&&TR)d=`Every ${TR.day} ${clock(TR.start)}, ${TR.venue.split(",")[0]}`;if(v==="parents"&&myKids().length)d="Signed in for "+myKids().join(" and ");if(noScores())d=({results:"Every game and "+POTM,players:`Games and awards for each ${PL.replace(/s$/,"")}`,alerts:"Kick-off, half time and full time on your phone",opps:"Every team we play",review:"Appearances and milestones"})[v]||d;else if(NOSC)d=({results:"Every score and "+POTM,players:`Games and awards for each ${PL.replace(/s$/,"")}`})[v]||d;return `<button class="hm-tile${c}" data-view="${v}"><span class="ic">${ic}</span><b>${t}</b><span>${esc(d)}</span></button>`};
   const pics=GAL.filter(galOk),openPolls=POLLS.filter(pollOpen);
   if(openPolls.length||canWrite)HOME_ITEMS.some(x=>x[0]==="votes")||HOME_ITEMS.splice(4,0,["votes","🗳️","Votes",`${RUGBY?"Try":"Goal"} of the month and more`]);
   const fi=HOME_ITEMS.findIndex(x=>x[0]==="fund");if(fLive()){const t=["fund","💷","Fundraiser","Get your name on our pitch"];if(fi<0)HOME_ITEMS.splice(1,0,t)}else if(fi>=0)HOME_ITEMS.splice(fi,1);
   const vt=HOME_ITEMS.find(x=>x[0]==="votes");if(vt)vt[3]=openPolls.length?`${openPolls.length} vote${openPolls.length>1?"s":""} open now`:`${RUGBY?"Try":"Goal"} of the month and more`;
-  return `${more?"":'<div class="hm-home">'}<h2 class="sect">${more?"Everything on the site":"What's on the site"}</h2><div class="hm-tiles">${HOME_ITEMS.filter(x=>(x[0]!=="app"||!alStandalone())&&(x[0]!=="gallery"||(PHOTOS_ON&&GAL_DB))&&(x[0]!=="parents"||(PL_ON&&!canWrite))).map(x=>tile(x,"")).join("")}${fyTiles()}${canWrite?(hasSetup()?[...HOME_COACH,["setup","🛠️","Team setup","Name, colours, squad and coaches"]]:HOME_COACH).filter(x=>crCan(x[0])&&(x[0]!=="share"||!window.DEMO)).map(x=>tile(x," coach")).join(""):""}</div>${more?"":"</div>"}${guidesCard()}${galWaiting().length?`<section class="card" style="margin-top:12px"><b>⚑ ${galWaiting().length} photo${galWaiting().length>1?"s":""} to look at.</b> A family asked for ${galWaiting().length>1?"them":"it"} to come down. <button class="mini" data-view="gallery">Check now</button></section>`:""}${!more&&pics.length?`<h2 class="sect">Latest photos</h2>${albums(4)}<div class="btns" style="margin-top:10px"><button class="btn ghost" data-view="gallery">All photos (${pics.length})</button></div>`:""}`}
+  return `${more?"":'<div class="hm-home">'}<h2 class="sect">${more?"Everything on the site":"What's on the site"}</h2><div class="hm-tiles">${HOME_ITEMS.filter(x=>(x[0]!=="app"||!alStandalone())&&(x[0]!=="gallery"||(PHOTOS_ON&&GAL_DB))&&(x[0]!=="parents"||(PL_ON&&!canWrite))&&(x[0]!=="wrap"||wrOk())).map(x=>tile(x,"")).join("")}${fyTiles()}${canWrite?(hasSetup()?[...HOME_COACH,["setup","🛠️","Team setup","Name, colours, squad and coaches"]]:HOME_COACH).filter(x=>crCan(x[0])&&(x[0]!=="share"||!window.DEMO)).map(x=>tile(x," coach")).join(""):""}</div>${more?"":"</div>"}${guidesCard()}${galWaiting().length?`<section class="card" style="margin-top:12px"><b>⚑ ${galWaiting().length} photo${galWaiting().length>1?"s":""} to look at.</b> A family asked for ${galWaiting().length>1?"them":"it"} to come down. <button class="mini" data-view="gallery">Check now</button></section>`:""}${!more&&pics.length?`<h2 class="sect">Latest photos</h2>${albums(4)}<div class="btns" style="margin-top:10px"><button class="btn ghost" data-view="gallery">All photos (${pics.length})</button></div>`:""}`}
 // ---------- quick guides: a short video and a printable PDF for parents (family code, Home Screen, alerts) and coaches
 // (sign in, Team setup). One generic set for every team, made from the made-up Sample Town demo and kept on touchlinetales.club,
 // so a fix there reaches every site at once. TEAM.guides=false hides them. (25 Nov 2026)
@@ -313,6 +322,154 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-guide]");i
   box.scrollIntoView({block:"nearest",behavior:"smooth"})});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-guideclose]");if(!b)return;const box=b.closest(".gd-play");if(box){box.innerHTML="";box.hidden=true}});
 function guideLine(k,lead){if(!GUIDES)return "";return `<div class="gd-line"><p class="hint" style="margin:0">${lead}</p><div class="btns">${guideBtns(k)}</div><div class="gd-play" hidden></div></div>`}
+// ---------- Wrapped: the year in review as a tap-through story (22 Dec 2026) ----------
+// A story of full-screen cards for the calendar year, made only from what's already on the site: games, goals, assists,
+// player of the match, keepers, tournaments, training and photos. A year usually spans two seasons (Jan-Jul and Aug-Dec).
+// Who sees it: coaches (team + every player) and signed-in families (team + their own child). Never visitors.
+// Scores, results and scorers are left out when the team keeps scores back (TEAM.publicScores false) or never records
+// scorers (TEAM.noScorers), for coaches too, so the picture a coach shares never carries them.
+// Home card from 10 December to the end of January, and always under More (December shows this year, other months last year).
+let WR=null;
+const wrYear=()=>{const d=new Date();return d.getMonth()===11?d.getFullYear():d.getFullYear()-1};
+const wrOk=()=>!!(canWrite||myKids().length);
+const wrScores=()=>TEAM.publicScores!==false&&!noScores();
+const wrGoalsOn=()=>wrScores()&&!noGoals();
+const WR_MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const wrMonth=iso=>WR_MON[+String(iso).slice(5,7)-1]||"";
+function wrGames(y){y=String(y||wrYear());return sortMatches(matches.filter(m=>!m.practice&&String(m.date||"").startsWith(y)&&counted(m)&&!isFixture(m)&&(result(m)||Object.keys(played(m)).length||m.potm)))}
+function wrHomeCard(){if(!wrOk())return "";const d=new Date(),on=(d.getMonth()===11&&d.getDate()>=10)||d.getMonth()===0;if(!on)return "";
+  const y=wrYear(),g=wrGames(y);if(g.length<3)return "";const ss=[...new Set(g.map(m=>seasonOf(m.date)))];
+  return `<section class="card wrhome"><div><b>🎁 Your ${y} Wrapped</b><span>${g.length} games${ss.length>1?` across ${ss.length} seasons`:""}. Tap through the year${myKids().length?`, then ${esc(myKids().join(" and "))}'s own story`:""}.</span></div><button class="btn gold" data-wr="team">Watch</button></section>`}
+function wrView(){const y=wrYear();if(!wrOk())return `<div class="card empty stack"><p style="margin:0">${y} Wrapped is for the team's families and coaches.</p>${PL_ON?`<button class="btn gold" data-view="parents">Sign in with your family code</button>`:""}</div>`;
+  const g=wrGames(y);if(!g.length)return `<div class="card empty">No games in ${y} yet, so there's nothing to wrap up.</div>`;
+  const kids=canWrite?players.filter(inGames).map(p=>p.name).sort((a,b)=>a.localeCompare(b)):myKids();
+  return `<div class="stack"><section class="card stack wrpick"><h2 style="margin:0">🎁 ${y} Wrapped</h2>
+    <p class="hint" style="margin:0">The year told as a story: tap the right of the screen to go on, the left to go back. ${canWrite?`Coaches can watch every ${esc(PL.replace(/s$/,""))}'s story. Families see the team's and their own child's.`:"Only the team's families and coaches can see it."}</p>
+    <button class="btn gold wrbig" data-wr="team">▶ The team's ${y}</button>
+    ${kids.length?`<h2 class="sect" style="margin:6px 0 0">${canWrite?`Each ${esc(PL.replace(/s$/,""))}'s story`:"Your own story"}</h2><div class="wrkids">${kids.map(n=>`<button class="btn ghost" data-wr="p|${esc(n)}">▶ ${esc(n)}</button>`).join("")}</div>`:""}</section></div>`}
+
+// ---- the cards ----
+function wrPal(){const c=TEAM.colours||{},club=c.club||"#2235E8",deep=c.clubDeep||szMixW(club,"#000000",.35),gold=c.gold||"#FFD200",acc=c.accentDeep||c.accent||"#E5559F",soft=c.accent||szMixW(club,"#FFFFFF",.55),night=szMixW(deep,"#000000",.55);
+  return {club,deep,gold,acc,soft,night,grad:`linear-gradient(160deg,${club},${deep})`,grad2:`linear-gradient(160deg,${deep},${night})`}}
+function szMixW(a,b,k){const rgb=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||"");return m?[0,2,4].map(i=>parseInt(m[1].substr(i,2),16)):[34,53,232]};return "#"+rgb(a).map((v,i)=>Math.round(v*(1-k)+rgb(b)[i]*k).toString(16).padStart(2,"0")).join("")}
+function wrInk(bg){const m=/#([0-9a-f]{6})/i.exec(bg||"");if(!m)return "#FFFFFF";const [r,g,b]=[0,2,4].map(i=>parseInt(m[1].substr(i,2),16));return (r*.299+g*.587+b*.114)/255>.6?"#14182E":"#FFFFFF"}
+const wrBar=(n,v,max,col,sh)=>`<div class="wrrow">${sh?wrShirt(wrNum(n),26):""}<span class="nm">${esc(n)}</span><span class="bar"><b style="width:${max?Math.max(3,v/max*100):0}%;background:${col}"></b></span><span class="v">${v}</span></div>`;
+const wrTop=(o,k,f)=>Object.entries(o).map(([n,s])=>[n,f(s)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,k);
+const wrPct=(a,b)=>b?Math.round(a/b*100):0;
+const wrPlural=(n,w,ws)=>`${n} ${n===1?w:(ws||w+"s")}`;
+// ---- pictures: the kids' own cartoon footballers, the team's kit, opponents' pins, team photos, simple drawings ----
+const wrAv=(n,o)=>{try{if(typeof fyLoad==="function")fyLoad();let lk=fyLook(n);if(o&&o.gloves)lk=Object.assign({},lk,{hands:"g-keeper"});return fyAvatar(lk,o||{})}catch(e){return ""}};
+function wrShirt(num,w){let K;try{K=fyKitCols()}catch(e){K={shirt:"#2235E8",trim:"#FFD200",ink:"#fff"}}
+  return `<svg class="wrshirt" viewBox="-4 -4 108 100" width="${w||28}" aria-hidden="true"><path d="M30 0Q50 12 70 0L100 16 92 40 80 35 80 92 20 92 20 35 8 40 0 16Z" fill="${K.shirt}" stroke="rgba(0,0,0,.3)" stroke-width="4"/><path d="M30 0Q50 12 70 0L64 0Q50 8 36 0Z" fill="${K.trim}"/><text x="50" y="72" text-anchor="middle" font-family="Archivo Black,Arial Black,sans-serif" font-size="40" fill="${K.ink}">${esc(String(num==null?"":num))}</text></svg>`}
+const wrNum=n=>{try{return numOf(n)}catch(e){return ""}};
+function wrDots(list,n,P,sc){return `<div class="wrdots" aria-hidden="true">${list.map(m=>{const r=sc?result(m):null,on=n?(n in played(m)||m.potm===n):true;
+  const bg=!on?"transparent":r==="W"?P.gold:r==="D"?"#ffffff":r==="L"?"rgba(255,255,255,.35)":seasonOf(m.date)===seasonOf(list[list.length-1].date)?P.gold:"#ffffff";
+  return `<i style="background:${bg};${on?"":"box-shadow:inset 0 0 0 2px rgba(127,127,127,.55)"}">${n&&on&&+played(m)[n]>0&&wrGoalsOn()?"⚽":""}</i>`}).join("")}</div>`}
+const WR_PITCH=`<svg class="wrpitch" viewBox="0 0 200 300" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="10" y="10" width="180" height="280"/><line x1="10" y1="150" x2="190" y2="150"/><circle cx="100" cy="150" r="30"/><rect x="55" y="10" width="90" height="45"/><rect x="55" y="245" width="90" height="45"/></g></svg>`;
+const wrTrophy=c=>`<svg class="wrtrophy" viewBox="0 0 120 140" aria-hidden="true"><path d="M30 18H12a18 18 0 0 0 20 28M90 18h18a18 18 0 0 1-20 28" stroke="${c}" stroke-width="8" fill="none"/><path d="M28 6h64v36a32 32 0 0 1-64 0z" fill="${c}"/><path d="M40 14v26a20 20 0 0 0 10 17" stroke="rgba(255,255,255,.55)" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="52" y="72" width="16" height="24" fill="${c}"/><rect x="34" y="94" width="52" height="12" rx="3" fill="${c}"/><rect x="24" y="106" width="72" height="22" rx="4" fill="rgba(0,0,0,.35)"/></svg>`;
+const wrGoalFrame=(inner)=>`<div class="wrgoal"><svg viewBox="0 0 240 120" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="wrnet" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 0L12 12M12 0L0 12" stroke="rgba(255,255,255,.35)" stroke-width="1.2"/></pattern></defs><rect x="8" y="8" width="224" height="112" fill="url(#wrnet)"/><path d="M8 120V8H232V120" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round"/></svg><div class="wrgk">${inner}</div></div>`;
+function wrPhotos(y,k){if(typeof GAL==="undefined")return [];return (GAL||[]).filter(p=>galOk(p)&&String(p.created||"").startsWith(String(y))&&(p.thumb||!isVid(p))).slice(-k).reverse()}
+const wrCollage=(ph,cls)=>`<div class="wrcollage ${cls||""}" aria-hidden="true">${ph.map((p,i)=>`<img data-galimg="${esc(p.thumb||p.path)}" alt="" style="--r:${[-7,5,-3,8,-5,3][i%6]}deg">`).join("")}</div>`;
+const wrConfetti=P=>`<div class="wrconf" aria-hidden="true">${Array.from({length:26},(_,i)=>`<i style="left:${(i*37)%100}%;background:${[P.gold,"#fff",P.soft,P.club][i%4]};animation-delay:${(i%9)*.35}s;animation-duration:${3+(i%5)*.6}s"></i>`).join("")}</div>`;
+async function wrPaintPics(){if(!WR)return;const im=[...WR.el.querySelectorAll("img[data-galimg]")];if(!im.length)return;try{await galSign(im.map(i=>i.dataset.galimg))}catch(e){}im.forEach(i=>{const u=galSrc(i.dataset.galimg);if(u)i.src=u;else i.remove()})}
+
+function wrTeamDeck(y){const P=wrPal(),list=wrGames(y),N=list.length,sc=wrScores(),gl=wrGoalsOn(),ps=playerStats(list),ss=[...new Set(list.map(m=>seasonOf(m.date)))].sort();
+  const bySeason=ss.map(s=>{const l=list.filter(m=>seasonOf(m.date)===s);return {s,l,st:teamStats(l)}}),st=teamStats(list),C=[];
+  const team=`${esc(TEAM.name||"")} ${esc(TEAM.ageShort||TEAM.ageGroup||"")}`.trim(),kids=PL.replace(/s$/,"");
+  const ph=wrPhotos(y,5),sqd=players.filter(inGames).slice(0,12).map(p=>p.name);
+  C.push({bg:P.grad,h:`<small>${team}</small>${ph.length>=3?wrCollage(ph,"top"):`<div class="wrcrest"><img src="${esc(CREST)}" alt=""></div><div class="wrheads">${sqd.map(n=>`<span>${wrAv(n,{head:true,w:58})}</span>`).join("")}</div>`}<div class="big" style="margin-top:auto">${y}</div><h2 style="color:${P.gold}">Wrapped</h2><p>${ss.length>1?`${ss.length===2?"Two":ss.length} seasons. One year.`:"One year."} Let's look back at it all.</p><p style="margin-top:auto"><small>Tap to start</small></p>`});
+  C.push({bg:P.gold,h:`${WR_PITCH}<small>This year you played</small><div class="big">${N}</div><h2>games</h2>${wrDots(list,null,{gold:P.club,soft:P.soft,club:P.club},false)}<div style="margin-top:auto">${bySeason.length>1?bySeason.map((x,i)=>wrBar(x.s,x.l.length,N,i?P.club:P.deep)).join(""):""}</div><p>${bySeason.length>1?`${bySeason[0].s} finished in ${wrMonth(bySeason[0].l[bySeason[0].l.length-1].date)}. ${bySeason[1].s} kicked off in ${wrMonth(bySeason[1].l[0].date)}.`:`Every one of them counted.`}</p>`});
+  if(gl&&st.F>0){const mo=WR_MON.map((m,i)=>list.filter(x=>+x.date.slice(5,7)===i+1).reduce((a,x)=>a+(+x.us||0),0)),best=Math.max(...mo),bi=mo.indexOf(best);
+    C.push({bg:P.club,h:`<div class="wrball" aria-hidden="true">${SP.ball}</div><small>And you scored</small><div class="big">${st.F}</div><h2>${SP.goals}</h2><p>${WR_MON[bi]} was the best month: <b>${best}</b> ${best===1?SP.goal:SP.goals}.</p><div class="wrmonths">${mo.map((v,i)=>`<div class="${i===bi?"hot":""}"><span>${v||""}</span><b style="height:${best?v/best*100:0}%;background:${i===bi?"#fff":P.gold}"></b>${WR_MON[i][0]}</div>`).join("")}</div>`})}
+  if(sc&&bySeason.length>1&&bySeason.every(x=>x.st.P>=3)){const [a,b]=bySeason.slice(-2),wa=wrPct(a.st.W,a.st.P),wb=wrPct(b.st.W,b.st.P),up=wb>wa||(wb===wa&&b.st.GD>a.st.GD),gd=v=>v>0?"+"+v:v<0?"−"+(-v):"0";
+    C.push({bg:P.night,h:`${up?`<svg class="wrarrow" viewBox="0 0 150 110" aria-hidden="true"><path d="M8 100 L48 66 L76 80 L132 22" fill="none" stroke="${P.gold}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M104 16 L140 12 L136 48" fill="none" stroke="${P.gold}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>`:""}<small>Season on season</small><h2 style="margin-top:8px">${up?`The ${esc(PL)} levelled up`:"Two seasons side by side"}</h2><div class="wrvs"><div><small>${a.s}</small><div class="big">${wa}%</div><small>games won</small></div><div class="now"><small>${b.s}</small><div class="big">${wb}%</div><small>games won</small></div><div><small>${SP.goal==="try"?"Points":"Goal"} difference</small><div class="big">${gd(a.st.GD)}</div></div><div class="now"><small>${SP.goal==="try"?"Points":"Goal"} difference</small><div class="big">${gd(b.st.GD)}</div></div></div><p style="margin-top:auto">${b.st.W} win${b.st.W===1?"":"s"} in ${b.s} so far, ${b.st.W>a.st.W?`more than all of ${a.s} (${a.st.W})`:`after ${a.st.W} in ${a.s}`}.</p>`})}
+  const sco=wrTop(ps,3,s=>s.goals);
+  if(gl&&sco.length){const order=sco.length===3?[sco[1],sco[0],sco[2]]:sco.length===2?[sco[1],sco[0]]:[sco[0]],hi=[150,110,80],cols=[P.gold,"#FFFFFF",szMixW(P.soft,"#FFFFFF",.4)];
+    C.push({bg:P.acc,h:`<small>${SP.goal==="try"?"Top try scorers":"Golden boot race"}</small><h2 style="margin-top:8px">Your top scorers</h2><p>${sco.length>1&&sco[0][1]-sco[1][1]<=3?`${esc(sco[0][0])} and ${esc(sco[1][0])} were neck and neck all year.`:`${esc(sco[0][0])} led the way with ${sco[0][1]}.`}</p><div class="wrpod">${order.map(x=>{const i=sco.indexOf(x);return `<div class="wrstep"><span class="wrav">${wrAv(x[0],{pose:i?"stand":"up",w:i?84:104})}</span><div style="background:${cols[i]};height:${hi[i]}px;color:${wrInk(cols[i])}"><div class="g">${x[1]}</div><div class="n">${esc(x[0])}</div></div></div>`}).join("")}</div>`})}
+  const ast=wrTop(ps,4,s=>s.assists),astT=Object.values(ps).reduce((a,s)=>a+s.assists,0);
+  if(gl&&SP.assists&&astT>0)C.push({bg:P.night,h:`<span class="wrcorner">${wrAv(ast[0][0],{w:120})}</span><small>Goals made for a teammate</small><div class="big" style="color:${P.gold}">${astT}</div><h2>assists</h2><div style="margin-top:auto">${ast.map(([n,v])=>wrBar(n,v,ast[0][1],P.gold,1)).join("")}</div><p><b>${esc(ast[0][0])}</b> set up ${wrPlural(ast[0][1],SP.goal,SP.goals)}${ps[ast[0][0]].goals?` and scored ${ps[ast[0][0]].goals}`:""}.</p>`});
+  const ap=wrTop(ps,5,s=>s.apps);
+  if(ap.length)C.push({bg:P.gold,h:`<span class="wrcorner low">${wrAv(ap[0][0],{w:96})}</span><small>Never missed a beat</small><h2 style="margin-top:8px">Always there</h2><div style="margin-top:auto">${ap.map(([n,v])=>wrBar(n,v,N,P.club,1)).join("")}</div><p><b>${esc(ap[0][0])}</b> played ${ap[0][1]} of ${N} games.${ap[1]?` <b>${esc(ap[1][0])}</b> ${ap[1][1]}.`:""}</p>`});
+  const gk=wrTop(ps,3,s=>s.gk),cs=sc?list.filter(m=>result(m)&&+m.them===0).length:0;
+  if(SP.keeper&&gk.length)C.push({bg:P.deep,h:`<small>Behind the gloves</small>${cs?`<div class="big">${cs}</div><h2>clean sheet${cs===1?"":"s"}</h2>`:`<h2 style="margin-top:8px">Brave in goal</h2>`}${wrGoalFrame(gk.map(([n])=>wrAv(n,{gloves:1,pose:"stand",w:gk.length>2?70:86})).join(""))}<div class="wrgrid three">${gk.map(([n,v])=>`<div><div class="big">${v}</div><small>games in goal<br><b>${esc(n)}</b></small></div>`).join("")}</div><p>${Object.values(ps).filter(s=>s.gk).length} ${esc(PL)} took a turn in goal.</p>`});
+  const tr=(tournaments||[]).filter(t=>String(t.date||"").startsWith(String(y))&&String(t.date)<=todayLocal()).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  if(tr.length){const won=tr.filter(t=>String(t.trophy||"").trim()),pot={};tr.forEach(t=>{if(t.potm)pot[t.potm]=(pot[t.potm]||0)+1});const pt=Object.entries(pot).sort((a,b)=>b[1]-a[1])[0],busy={};list.forEach(m=>busy[m.date]=(busy[m.date]||0)+1);const bd=Object.entries(busy).sort((a,b)=>b[1]-a[1])[0];
+    C.push({bg:P.club,h:`<span class="wrcorner">${wrTrophy(P.gold)}</span><small>Tournament days</small><div class="big">${tr.length}</div><h2>tournament${tr.length===1?"":"s"}</h2><div class="wrlist">${(won.length?won:tr).slice(0,4).map(t=>`<div><b>${/winner|champion|cup|shield|plate|trophy/i.test(t.trophy||"")&&!/runner/i.test(t.trophy||"")?"🏆":t.trophy?"🥈":"⚽"} ${esc(t.name)}</b><small>${t.trophy?esc(t.trophy)+" · ":""}${wrMonth(t.date)}</small></div>`).join("")}</div><p style="margin-top:auto">${pt?`<b>${esc(pt[0])}</b> was player of the tournament${pt[1]>1?` ${pt[1]} times`:""}. `:""}${bd&&bd[1]>2?`Busiest day: ${esc(bd[0].slice(8,10)+"/"+bd[0].slice(5,7))}, ${bd[1]} games.`:""}</p>`})}
+  const pm={};list.forEach(m=>{if(m.potm)pm[m.potm]=(pm[m.potm]||0)+1});const sq=players.filter(inGames).map(p=>p.name),all=sq.length>2&&sq.every(n=>pm[n]);
+  if(Object.keys(pm).length)C.push({bg:P.soft,h:`<small>${POTM_IC} ${esc(POTM.charAt(0).toUpperCase()+POTM.slice(1))}</small><h2 style="margin-top:8px">${all?`Every ${esc(kids)} won it`:`${Object.keys(pm).length} different winners`}</h2><p>${all?`All ${sq.length} ${esc(PL)} in the squad were picked at least once this year.`:"Picked by the coaches for effort, attitude and big moments."}</p><div class="wrfaces">${Object.entries(pm).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([n,v])=>`<span>${wrAv(n,{head:true,w:62})}<b>${POTM_IC}${v}</b><small>${esc(n)}</small></span>`).join("")}</div>`});
+  if(sc){const w=list.filter(m=>result(m)==="W").sort((a,b)=>(b.us-b.them)-(a.us-a.them)||b.us-a.us).slice(0,4);
+    if(w.length>=2)C.push({bg:P.night,h:`<small>The ones we'll talk about</small><h2 style="margin-top:8px">Biggest wins</h2><div class="wrlist">${w.map(m=>`<div class="wrpinrow">${typeof fyPin==="function"?fyPin(m.opp||"?",46):""}<span><b style="color:${P.gold}">${m.us}–${m.them}</b><small>v ${esc(m.opp||"")} · ${wrMonth(m.date)}</small></span></div>`).join("")}</div>`})}
+  const pics=(GAL||[]).filter(p=>galOk(p)&&String(p.created||"").startsWith(String(y))).length;
+  if(pics>=5)C.push({bg:P.deep,h:`<small>The touchline joined in</small><div class="big">${pics}</div><h2>photos and videos</h2><p>Added by families and coaches, so every ${esc(kids)} has the year to look back on.</p>${wrCollage(wrPhotos(y,6),"grid")}`});
+  const outro=[[N,"games"]];if(gl&&st.F)outro.push([st.F,SP.goals]);if(tr.length)outro.push([tr.length,tr.length===1?"tournament":"tournaments"]);if(Object.keys(pm).length)outro.push([Object.keys(pm).length,"winners "+POTM_IC]);
+  C.push({bg:`linear-gradient(160deg,${P.club},${P.night})`,share:{title:"What a year",file:`${TEAM.name||""} ${TEAM.ageShort||""}`,stats:outro,team:sqd},h:`${wrConfetti(P)}<small>That's a wrap</small><div class="wrsquad">${sqd.map(n=>`<span>${wrAv(n,{pose:"up",w:62})}</span>`).join("")}</div><div class="big" style="color:${P.gold}">${outro[1]?outro[1][0]:N}</div><h2>${outro.slice(0,2).map(([v,l])=>`${v} ${esc(l)}`).reverse().join(". ")}. 1 team.</h2><p>Thanks to every parent, carer and coach on the touchline. Here's to ${y+1}.${TEAM.cheer?" "+esc(TEAM.cheer):""}</p><button class="wrshare" data-wrshare>Save for WhatsApp</button>`});
+  return C}
+
+function wrPlayerDeck(y,n){const P=wrPal(),list=wrGames(y),N=list.length,sc=wrScores(),gl=wrGoalsOn(),ss=[...new Set(list.map(m=>seasonOf(m.date)))].sort(),all=playerStats(list),me=all[n]||{apps:0,goals:0,assists:0,potm:0,gk:0,cs:0},C=[];
+  const per=ss.map(s=>{const l=list.filter(m=>seasonOf(m.date)===s);return {s,n:l.length,st:playerStats(l)[n]||{apps:0,goals:0}}});
+  const pt=(tournaments||[]).filter(t=>String(t.date||"").startsWith(String(y))&&t.potm===n).length;
+  const tdays=(canWrite&&ATT)?Object.keys(ATT).filter(d=>d.startsWith(String(y))&&ATT[d].length):[],tme=tdays.filter(d=>ATT[d].includes(n)).length;
+  const rank=(k)=>Object.values(all).filter(s=>s[k]>me[k]).length+1;
+  C.push({bg:`linear-gradient(160deg,${P.acc},${P.deep})`,h:`<small>${esc(TEAM.name||"")} ${esc(TEAM.ageShort||"")}</small><div class="wrhero">${wrAv(n,{w:190})}</div><div class="wrnumname">${wrShirt(wrNum(n),44)}</div><div class="big wrname">${esc(n)}'s</div><h2 style="color:${P.gold}">${y} Wrapped</h2><p>Your year in ${SP.key==="football"?"football":"rugby"}, card by card.</p><p style="margin-top:auto"><small>Tap to start</small></p>`});
+  C.push({bg:P.gold,h:`${WR_PITCH}<small>You pulled on the shirt</small><div class="big">${me.apps}</div><h2>time${me.apps===1?"":"s"}</h2>${wrDots(list,n,{gold:P.club,soft:P.soft,club:P.club},false)}<small>Every dot is a game this year: filled ones are yours${gl&&me.goals?", ⚽ where you scored":""}.</small><div style="margin-top:auto">${per.length>1?per.map((x,i)=>wrBar(x.s,x.st.apps,x.n,i?P.club:P.deep)).join(""):""}</div><p>That's ${wrPct(me.apps,N)}% of every game the team played this year.</p>`});
+  if(gl&&me.goals){const [a,b]=per.length>1?per.slice(-2):[null,per[0]];
+    C.push({bg:P.club,h:`<span class="wrcorner big2">${wrAv(n,{pose:"up",w:130})}</span><small>You scored</small><div class="big">${me.goals}</div><h2>${me.goals===1?SP.goal:SP.goals}</h2>${a?`<div class="wrvs" style="margin-top:auto"><div><small>${a.s}</small><div class="big">${a.st.goals}</div></div><div class="now"><small>${b.s}</small><div class="big">${b.st.goals}</div></div></div>`:""}<p>${rank("goals")===1?`More than anyone else in the team. 🥇`:a&&b.st.goals>a.st.goals?`Already more than last season, and there's lots still to play.`:`Number ${rank("goals")} in the team this year.`}</p>`})}
+  if(gl&&SP.assists&&me.assists)C.push({bg:P.night,h:`<span class="wrcorner">${wrShirt(wrNum(n),110)}</span><small>Goals you made for a teammate</small><div class="big" style="color:${P.gold}">${me.assists}</div><h2>assist${me.assists===1?"":"s"}</h2><p>${rank("assists")===1?"The team's top playmaker.":"Great teams share the ball."}</p>`});
+  if(SP.keeper&&me.gk)C.push({bg:P.deep,h:`<small>Brave enough to go in goal</small><div class="big">${me.gk}</div><h2>game${me.gk===1?"":"s"} with the gloves</h2>${wrGoalFrame(wrAv(n,{gloves:1,w:96}))}${sc&&me.cs?`<p>Including <b>${wrPlural(me.cs,"clean sheet")}</b>.</p>`:`<p>Every team needs someone willing to stand between the posts.</p>`}`});
+  if(me.potm)C.push({bg:P.soft,h:`<span class="wrcorner">${wrTrophy(P.deep)}</span><small>${POTM_IC} ${esc(POTM.charAt(0).toUpperCase()+POTM.slice(1))}</small><div class="big">${me.potm}</div><h2>time${me.potm===1?"":"s"}</h2><p>${pt?`And player of the tournament ${pt>1?pt+" times":"once"} too.`:"Picked by the coaches for your effort and attitude."}</p>`});
+  else if(pt)C.push({bg:P.soft,h:`<small>Tournament day</small><div class="big">${pt}</div><h2>player of the tournament</h2><p>The coaches' pick on the big day.</p>`});
+  if(tdays.length>=3&&tme)C.push({bg:P.night,h:`<small>Training this year</small><div class="big">${tme}/${tdays.length}</div><h2>sessions</h2><p>${tme===tdays.length?"Never missed one. That's how you get better.":"Turning up is half the battle."}</p>`});
+  const top=k=>Object.values(all).every(s=>s[k]<=me[k]);
+  const pw=SP.keeper&&me.gk>=Math.max(3,me.apps*.3)?["The wall","More games in goal than almost anyone"]:gl&&me.goals>=3&&top("goals")?["Goal machine","Defenders saw you coming and still couldn't stop you"]:gl&&me.assists>=3&&rank("assists")<=2?["The playmaker","You made goals happen for everyone else"]:me.apps>=N*.85?["Ever-present","The team could always count on you"]:gl&&me.goals>=5?["Finisher","When the chance came, you took it"]:me.potm>=2?["Big-game player","When it mattered, you turned up"]:["Team player","Every game, every run, every week"];
+  const stats=[[me.apps,"games"]];if(gl&&me.goals)stats.push([me.goals,me.goals===1?SP.goal:SP.goals]);if(gl&&me.assists)stats.push([me.assists,me.assists===1?"assist":"assists"]);if(me.potm)stats.push([me.potm,POTM_IC]);if(me.gk&&stats.length<4)stats.push([me.gk,"in goal"]);
+  C.push({bg:`linear-gradient(160deg,${P.club},${P.night})`,share:{title:n,sub:pw[0],stats,av:n},h:`${wrConfetti(P)}<small>Your ${y} superpower</small><div class="wrhero sm">${wrAv(n,{pose:"up",w:150})}</div><h2 class="wrpow" style="color:${P.gold}">${pw[0]}</h2><p>${pw[1]}.</p><div class="wrchips">${stats.map(([v,l])=>`<span>${v} ${esc(l)}</span>`).join("")}</div><button class="wrshare" data-wrshare>Save for WhatsApp</button>`});
+  return C}
+
+// ---- the story player ----
+function wrOpen(who){const y=wrYear();if(!wrOk())return;let deck;
+  if(who==="team")deck=wrTeamDeck(y);else{const n=who.slice(2);if(!canWrite&&!myKids().includes(n))return;deck=wrPlayerDeck(y,n)}
+  if(!deck||deck.length<2){toast("Not enough games this year for a story yet.");return}
+  wrClose();const el=document.createElement("div");el.id="wr";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label",`${y} Wrapped`);
+  el.innerHTML=`<div class="wrbox"><div class="wrbars"></div><div class="wrtop"><img src="${esc(CREST)}" alt=""><span>${esc(who==="team"?`${TEAM.name||""} ${TEAM.ageShort||""}`.trim():who.slice(2))} · ${y} Wrapped</span><button class="wrx" data-wrpause aria-label="Pause">❚❚</button><button class="wrx" data-wrclose aria-label="Close">✕</button></div><div class="wrstage" aria-live="polite"></div><button class="wrtap l" data-wrgo="-1" aria-label="Previous card"></button><button class="wrtap r" data-wrgo="1" aria-label="Next card"></button></div>`;
+  document.body.appendChild(el);document.body.classList.add("wr-on");
+  WR={el,deck,i:0,t0:0,paused:matchMedia("(prefers-reduced-motion: reduce)").matches,who,y,raf:0};wrDraw();WR.raf=requestAnimationFrame(wrTick);el.querySelector("[data-wrclose]").focus()}
+function wrClose(){if(!WR)return;cancelAnimationFrame(WR.raf);WR.el.remove();WR=null;document.body.classList.remove("wr-on")}
+const WR_DUR=6000;
+function wrDraw(){const c=WR.deck[WR.i],bg=c.bg,ink=/gradient/.test(bg)?"#FFFFFF":wrInk(bg);
+  WR.el.querySelector(".wrstage").innerHTML=`<div class="wrslide${matchMedia("(prefers-reduced-motion: reduce)").matches?"":" anim"}" style="background:${bg};color:${ink}">${c.h}</div>`;
+  WR.el.querySelector(".wrbars").innerHTML=WR.deck.map((_,k)=>`<i><b style="width:${k<WR.i?100:0}%"></b></i>`).join("");
+  WR.el.querySelector(".wrtop").style.color=ink;WR.el.querySelector("[data-wrpause]").textContent=WR.paused?"▶":"❚❚";WR.t0=performance.now();WR.prog=0;wrPaintPics()}
+function wrGo(k){if(!WR)return;const n=WR.i+k;if(n<0){WR.i=0;wrDraw();return}if(n>=WR.deck.length){WR.paused=true;WR.prog=1;wrBarSet();WR.el.querySelector("[data-wrpause]").textContent="▶";return}WR.i=n;wrDraw()}
+function wrBarSet(){const b=WR.el.querySelector(".wrbars").children[WR.i];if(b)b.firstChild.style.width=WR.prog*100+"%"}
+function wrTick(now){if(!WR)return;if(WR.paused)WR.t0=now-WR.prog*WR_DUR;else{WR.prog=Math.min(1,(now-WR.t0)/WR_DUR);wrBarSet();if(WR.prog>=1&&WR.i<WR.deck.length-1)wrGo(1);else if(WR.prog>=1)WR.paused=true}
+  WR.raf=requestAnimationFrame(wrTick)}
+// the last card as a picture to share (1080 x 1350, fits WhatsApp and Instagram)
+async function wrShare(){if(!WR)return;const c=WR.deck[WR.deck.length-1].share;if(!c)return;const P=wrPal(),W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+  try{await Promise.all(['80px "Archivo Black"','800 30px Archivo'].map(f=>document.fonts&&document.fonts.load(f)))}catch(e){}
+  const F=(px,w)=>`${w||""} ${px}px ${w?'Archivo,Arial,sans-serif':'"Archivo Black","Arial Black",Arial,sans-serif'}`.trim();
+  const g=x.createLinearGradient(0,0,W*.6,H);g.addColorStop(0,P.club);g.addColorStop(1,P.night);x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.strokeStyle="rgba(255,255,255,.06)";x.lineWidth=40;for(let k=-H;k<W+H;k+=120){x.beginPath();x.moveTo(k,0);x.lineTo(k+H*.5,H);x.stroke()}
+  try{const im=await pcImg(CREST),s=Math.min(150/im.width,150/im.height);x.fillStyle="#fff";x.beginPath();x.arc(150,160,100,0,7);x.fill();x.drawImage(im,150-im.width*s/2,160-im.height*s/2,im.width*s,im.height*s)}catch(e){}
+  const fit=(s,px,max,w)=>{x.font=F(px,w);while(px>20&&x.measureText(s).width>max){px-=2;x.font=F(px,w)}return px};
+  x.fillStyle="rgba(255,255,255,.8)";x.font=F(34,800);x.fillText(`${TEAM.name||""} ${TEAM.ageShort||""}`.trim().toUpperCase(),290,150);x.fillStyle=P.gold;x.font=F(44);x.fillText(`${WR.y} WRAPPED`,290,205);
+  x.fillStyle="#fff";fit(c.title.toUpperCase(),130,c.av?W-440:W-160);x.fillText(c.title.toUpperCase(),80,420);
+  if(c.sub){x.fillStyle=P.gold;fit(c.sub.toUpperCase(),72,c.av?W-440:W-160);x.fillText(c.sub.toUpperCase(),80,510)}
+  const svgIm=async s=>{try{const d=document.createElement("div");d.innerHTML=s;const e=d.querySelector("svg");if(!e)return null;e.setAttribute("width","400");e.setAttribute("height","524");return await pcImg("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(e)))}catch(e){return null}};
+  if(c.av){const im=await svgIm(wrAv(c.av,{pose:"up"}));if(im)x.drawImage(im,W-330,60,250,328)}
+  const st=c.stats.slice(0,4),cw=(W-160-30)/2;st.forEach(([v,l],i)=>{const a=80+(i%2)*(cw+30),b=580+Math.floor(i/2)*300;x.fillStyle="rgba(255,255,255,.12)";x.beginPath();x.roundRect?x.roundRect(a,b,cw,260,30):x.rect(a,b,cw,260);x.fill();
+    x.fillStyle="#fff";fit(String(v),150,cw-40);x.fillText(String(v),a+36,b+170);x.fillStyle="rgba(255,255,255,.85)";fit(String(l).toUpperCase(),34,cw-60,800);x.fillText(String(l).toUpperCase(),a+36,b+225)});
+  x.fillStyle="rgba(255,255,255,.7)";x.font=F(28,600);x.fillText(`Here's to ${WR.y+1}`,80,H-60);if(TEAM.poweredBy!==false){x.textAlign="right";x.fillText("Made with Touchline Tales",W-80,H-60);x.textAlign="left"}
+  const blob=await new Promise(r=>cv.toBlob(r,"image/png")),name=`${c.file||c.title}-${WR.y}-wrapped`.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".png",f=new File([blob],name,{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:`${WR.y} Wrapped`});return}catch(e){if(e&&e.name==="AbortError")return}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast("Picture saved.")}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-wr],[data-wrgo],[data-wrclose],[data-wrpause],[data-wrshare]");if(!t)return;
+  if(t.dataset.wr){e.preventDefault();wrOpen(t.dataset.wr);return}if(!WR)return;e.preventDefault();
+  if(t.dataset.wrshare!=null){e.stopPropagation();wrShare().catch(()=>toast("Couldn't make the picture on this phone."));return}
+  if(t.dataset.wrclose!=null){wrClose();return}
+  if(t.dataset.wrpause!=null){WR.paused=!WR.paused;if(!WR.paused&&WR.prog>=1&&WR.i===WR.deck.length-1){WR.i=0;wrDraw();return}t.textContent=WR.paused?"▶":"❚❚";return}
+  wrGo(+t.dataset.wrgo)});
+document.addEventListener("keydown",e=>{if(!WR)return;if(e.key==="Escape")wrClose();else if(e.key==="ArrowRight")wrGo(1);else if(e.key==="ArrowLeft")wrGo(-1)});
+
 function homeView(){if(noScores())return homeNoScores();
   const list=seasonMatches(),t=teamStats(list),ps=playerStats(list);
   const done=list.filter(result);const last=done.slice(-6);
@@ -382,7 +539,7 @@ function matchRow(m){
       <div class="meta">${cc?`<span class="ctag">${esc(compName(m.comp))}</span>`:""}${[cc?"":m.comp,m.venue,m.ko?m.ko+" KO":!r&&!m.hidden&&!m.postponed?"KO TBC":""].filter(Boolean).map(esc).join(" · ")}</div>
       ${sc?`<div class="meta">${SP.ball} ${esc(sc)}</div>`:""}${RUGBY&&kicksLine(m)?`<div class="meta">🎯 ${esc(kicksLine(m))}</div>`:""}${as?`<div class="meta">🅰️ Assists: ${esc(as)}</div>`:""}${(k=>k.length?`<div class="meta">🧤 ${k.map(([n,c])=>esc(n)+(+c?" (clean sheet)":"")).join(", ")}</div>`:"")(Object.entries(keepersOf(m)))}${m.potm?`<div class="potm">${POTM_IC} ${esc(m.potm)}</div>`:""}${m.report&&m.report.trim()?`<div class="meta">📝 Match report</div>`:!r&&hasPreview(m)?`<div class="meta">📰 Match preview</div>`:""}
       ${!r&&!m.hidden&&!m.postponed&&mdBits(m).length?`<div class="meta">🎒 ${mdBits(m).map(esc).join(" · ")}</div>`:""}${!r&&!m.hidden&&!m.postponed&&wxText(m)?`<div class="meta">${esc(wxText(m))} at kick-off</div>`:""}${!r&&!m.hidden&&!m.postponed&&m.venue?`<div class="meta">${mapLink(mapsUrl(m),"🧭 Directions")}</div>`:""}
-      ${m.postponed?`<div class="meta"><b>Postponed.</b> New date to be confirmed.</div>`:""}
+      ${m.postponed?`<div class="meta"><b>Postponed.</b> New date to be confirmed.</div>`:""}${!r&&!m.hidden&&!m.postponed&&!isLive(m)?wpLine(m):""}
       ${!r&&!m.hidden&&m.comp!=="Tournament"?(h=>h.length?`<div class="h2h">Previously: ${h.slice(0,4).map(scChip).join("")}</div>`:`<div class="h2h">First time we've played them</div>`)(meetings(m.opp,m.date)):""}${!r&&!m.postponed&&!m.hidden&&m.comp!=="Tournament"&&!(m.live&&m.live.status&&m.live.status!=="pre")?fixAv(m.id):""}</div>
     <div class="sc">${r?`${m.us}–${m.them}<span class="chip ${r}">${r}</span>`:m.hidden&&!m.postponed?`<span class="chip N" title="Played">✓</span>`:m.postponed?`<span class="chip P" title="Postponed">P</span>`:`<span class="chip N">${m.comp==="Tournament"?"T":"–"}</span>`}</div>
     <div class="mg edit-only"><button class="mini" data-gfx="squad" data-mid="${esc(m.id)}">Squad post</button><button class="mini" data-gfx="ft" data-mid="${esc(m.id)}"${r?"":" disabled"}>Result post</button><button class="mini" data-gfx="potm" data-mid="${esc(m.id)}"${m.potm?"":" disabled"}>PotM post</button>${(!r||isLive(m))&&!m.postponed?`<button class="mini" data-pick="${esc(m.id)}">${m.squad&&m.squad.length?`Squad picked (${m.squad.length})`:"Pick squad"}</button><button class="mini" data-live="${esc(m.id)}">▶ Live match</button><button class="mini" data-tbmatch="${esc(m.id)}">📋 Tactics</button><button class="mini" data-msg="${esc(m.id)}">Parents' message</button>`:""}</div>
@@ -404,10 +561,9 @@ const tEnd=t=>t.end_date&&t.end_date>(t.date||"")?t.end_date:t.date||"";
 const nextDay=iso=>{const d=new Date(iso+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10)};
 function tDays(t){const out=[];for(let d=t.date;d&&d<=tEnd(t)&&out.length<14;d=nextDay(d))out.push(d);return out}
 // "14 Jun", "14–15 Jun" or "30 May – 1 Jun"; long adds full month names and the year
-function tRange(t,long){if(!t.date)return"";const M=long?LONGM:MONTHS,a=new Date(t.date+"T12:00:00"),b=new Date(tEnd(t)+"T12:00:00"),y=long?" "+b.getFullYear():"";
-  if(t.date===tEnd(t))return `${a.getDate()} ${M[a.getMonth()]}${y}`;
-  return a.getMonth()===b.getMonth()?`${a.getDate()}–${b.getDate()} ${M[b.getMonth()]}${y}`:`${a.getDate()} ${M[a.getMonth()]} – ${b.getDate()} ${M[b.getMonth()]}${y}`}
-const dayLabel=iso=>(d=>`${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`)(new Date(iso+"T12:00:00"));
+function tRange(t,long){if(!t.date)return"";const a=t.date,b=tEnd(t);
+  if(a===b)return ukDate(a);return ukDate(a,{year:a.slice(0,4)===b.slice(0,4)?false:true})+" – "+ukDate(b)}
+const dayLabel=iso=>ukDate(iso,{weekday:"short"});
 // Teams entered in a tournament: [{name,group}]. group "" means the groups haven't been drawn yet.
 const GROUPS=["A","B","C","D","E","F","G","H"];
 const tTeams=t=>(Array.isArray(t&&t.teams)?t.teams:[]).filter(x=>x&&x.name);
@@ -432,10 +588,12 @@ function tGameRow(m){const r=result(m);return `<div class="tgame" role="button" 
 // what to bring, address and postcode for directions, parking, cost, finish time and a last-minute notice
 const TMD=t=>t&&t.matchday||{};
 const tHasInfo=t=>Object.keys(TMD(t)).some(k=>TMD(t)[k]);
-const kitWear=k=>!k?"":TKITS()[k]||k==="Training kit"?`Wear the ${kitLabel(k).toLowerCase()}`:`Kit: ${k}`;
+const kitWear=k=>!k?"":TKITS()[k]||k==="Training kit"?`Wear the ${kitLow(k)}`:`Kit: ${k}`;
 const tMaps=t=>{const d=TMD(t);return gmaps(mapClean(t.venue)||t.venue,d.address,d.postcode)};
 function tFacts(t,full){const d=TMD(t);return [["📣",d.notice||""],["🕘",d.meet?`Meet at ${d.meet}${d.where?` · ${d.where}`:""}`:d.where?`Meet: ${d.where}`:""],["👕",kitWear(d.kit)],
   ["🎒",d.bring?`Bring: ${d.bring}`:""],["📍",full?[t.venue,d.address,d.postcode].filter(Boolean).join(", "):""],["🅿️",full&&d.parking?`Parking: ${d.parking}`:""],["💷",full&&d.cost?d.cost:""],["🏁",full&&d.finish?`Finishes around ${d.finish}`:""]].filter(([,v])=>v)}
+// a coach who is also a parent answers for their own child on the tournament card, just like on a game in Fixtures
+function tKidAv(id){const mk=coachKid();return mk&&gameName(mk)?`<div class="trav fxav edit-only">${avRow(mk,(AV[id]||{})[mk],"av",(AVBY[id]||{})[mk],` data-mid="${esc(id)}"`)}</div>`:""}
 function tCard(t){
   const g=tGames(t),st=teamStats(g.filter(result));const d=t.date?new Date(t.date+"T12:00:00"):null;
   const days=tDays(t),multi=days.length>1,e=multi?new Date(tEnd(t)+"T12:00:00"):null;
@@ -448,7 +606,7 @@ function tCard(t){
     <div></div></div>${tEnd(t)>=todayLocal()&&tHasInfo(t)?`<div class="tinfo">${tFacts(t).map(([i,v])=>`<div${i==="📣"?' class="tnotice"':""}><span>${i}</span>${esc(v)}</div>`).join("")}<button class="mini" data-tour="${esc(t.id)}">📋 Full details and directions</button></div>`:""}${hasTReport(t)?`<div class="trep" role="button" tabindex="0" data-tour="${esc(t.id)}"><b>📝 Tournament report</b><span>${esc(clip(t.report,150))}</span><em>Read the report →</em></div>`:""}${tTeamsHtml(t)}${tSquad(t).length&&tSquadOpen(t)?`<div class="tteams"><div class="tday">👕 Squad (${tSquad(t).length})</div><div class="tchips">${tSquad(t).map(n=>`<span class="tteam">${esc(n)}</span>`).join("")}</div></div>`:""}
     ${g.length?`<div class="tgames">${games}</div>`:`<p class="hint" style="margin-top:8px">${tEnd(t)>=new Date().toISOString().slice(0,10)?tTeams(t).length&&!tDrawn(t)?"Fixtures to follow once the groups are drawn.":"Tournament entered. Fixtures to follow.":"No games added yet."}</p>`}
     <div class="mg edit-only" style="margin-top:10px"><button class="mini" data-tedit="${esc(t.id)}">Edit tournament</button><button class="mini" data-tgame="${esc(t.id)}">+ Add a game</button>${tAvOpen(t)?`<button class="mini" data-msg="t:${esc(t.id)}">Parents' message</button>`:""}${tSquadOpen(t)?`<button class="mini" data-pick="t:${esc(t.id)}">${tSquad(t).length?`Squad picked (${tSquad(t).length})`:"Pick squad"}</button>`:""}<label class="mini bup">${tLogo(t)?"Change logo":"+ Logo"}<input type="file" accept="image/*" data-tlogo="${esc(t.id)}"></label>${g.some(m=>result(m)||isLive(m))?`<button class="mini" data-trep="${esc(t.id)}">${hasTReport(t)?"Edit tournament report":"📝 Write tournament report"}</button>`:""}<button class="mini" data-tpost="${esc(t.id)}"${t.potm?"":" disabled"}>Player of the tournament post</button>${(window.TEAM_CONFIG||window.NAYFC_CONFIG||{}).vapidPublicKey&&tEnd(t)>=todayLocal()?`<button class="mini" data-ttell="${esc(t.id)}">📣 Tell parents: groups and games confirmed</button>`:""}</div>
-    ${tAvOpen(t)?canWrite?`<div class="avsum edit-only">${avSummary("t:"+t.id)}</div>`:(view==="fixtures"&&myKids().length?fixAv("t:"+t.id):`<div class="mg" style="margin-top:10px"><button class="mini" data-avset="t:${esc(t.id)}">Can your ${esc(PRN.kid)} make it?</button></div>`):""}
+    ${tAvOpen(t)?canWrite?`<div class="avsum edit-only">${avSummary("t:"+t.id)}</div>${tKidAv("t:"+t.id)}`:(view==="fixtures"&&myKids().length?fixAv("t:"+t.id):`<div class="mg" style="margin-top:10px"><button class="mini" data-avset="t:${esc(t.id)}">Can your ${esc(PRN.kid)} make it?</button></div>`):""}
   </div>`;
 }
 // one list of cards: plain matches plus one card per tournament
@@ -613,7 +771,7 @@ function fCoach(){const st=FSTRIPE||{},f=fEdit||(FUND?{title:FUND.title,about:FU
     ${sold?`<p class="hint">Prices and pitch size are fixed once squares are sold.</p>`:""}
     <div class="btns"><button class="btn gold" id="fSave"${fBusy?" disabled":""}>${FUND?"Save":"Save as a draft"}</button>${FUND&&FUND.status==="draft"?`<button class="btn" id="fLiveOn">Go live</button>`:""}${FUND&&FUND.status==="live"?`<button class="btn ghost" id="fClose">End the fundraiser</button>`:""}${FUND&&FUND.status==="closed"?`<button class="btn ghost" id="fNew">Start a new one</button>`:""}</div></section>
   ${paid.length?`<section class="card"><h3 style="margin-top:0">Supporters (${paid.filter(s=>s.state==="paid").length})</h3><p class="hint">Emails are for the coaches only, to say thank you. A refund gives the supporter all their money back, our fee included.</p>
-    ${(fAllRows?paid:paid.slice(0,10)).map(s=>`<div class="fd-row"><div style="flex:1 1 180px;min-width:0"><b>${esc(s.name)}</b>${s.anon?" <span class=\"hint\">(shows as Anonymous)</span>":""}${s.hidden?" <span class=\"hint\">(hidden)</span>":""}<div class="hint">${s.idx==null?"No square: refund this one":"Square "+(Math.floor(s.idx/FUND.cols)+1)+"-"+(s.idx%FUND.cols+1)}${s.gold?" ⭐":""} · ${fMoney(s.amount||0)} · ${new Date(s.paid_at||s.created).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}${s.email?" · "+esc(s.email):""}</div></div>
+    ${(fAllRows?paid:paid.slice(0,10)).map(s=>`<div class="fd-row"><div style="flex:1 1 180px;min-width:0"><b>${esc(s.name)}</b>${s.anon?" <span class=\"hint\">(shows as Anonymous)</span>":""}${s.hidden?" <span class=\"hint\">(hidden)</span>":""}<div class="hint">${s.idx==null?"No square: refund this one":"Square "+(Math.floor(s.idx/FUND.cols)+1)+"-"+(s.idx%FUND.cols+1)}${s.gold?" ⭐":""} · ${fMoney(s.amount||0)} · ${ukDate(s.paid_at||s.created)}${s.email?" · "+esc(s.email):""}</div></div>
       ${s.state==="refunded"?`<span class="fd-pill">Refunded</span>`:`${s.hidden?`<button class="mini" data-fshow="${s.id}">Show</button>`:`<button class="mini" data-fhide="${s.id}">Hide</button>`}<button class="mini" data-frefund="${s.id}">Refund</button>`}</div>`).join("")}
     <div class="btns" style="margin-top:10px">${paid.length>10&&!fAllRows?`<button class="btn ghost" id="fAll">Show all ${paid.length}</button>`:""}<button class="btn ghost" id="fCopy">Copy the list</button></div></section>`:""}`}
 function fRead(){const v=id=>{const el=document.getElementById(id);return el?el.value:null};
@@ -921,7 +1079,7 @@ function avTarget(id){const m=matches.find(x=>x.id===id);if(m)return m;const t=S
   if(t)return {id:"t:"+t.id,date:t.date,opp:"",tourn:t,venue:t.venue||"",squad:tSquad(t)};
   const ev=String(id||"").startsWith("e:")?evFind(id.slice(2)):null;   // a team event (supabase/46_team_events.sql)
   return ev?{id:"e:"+ev.id,date:ev.date,opp:"",ev,venue:ev.venue||"",ko:"",squad:[]}:null}
-const avWhen=m=>m.tourn&&tDays(m.tourn).length>1?tRange(m.tourn,true):new Date(m.date+"T12:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+const avWhen=m=>m.tourn&&tDays(m.tourn).length>1?tRange(m.tourn,true):ukDate(m.date+"T12:00:00",{weekday:"long"});
 const avWhat=m=>m.ev?`${evIc(m.ev)} ${m.ev.title}${evTime(m.ev)?`, ${evTime(m.ev)}`:""}`:m.tourn?`🏆 ${m.tourn.name||"Tournament"}`:`${m.ha==="A"?"at ":"v "}${m.opp}`;
 const tAvOpen=t=>!!t&&tEnd(t)>=todayLocal();
 // a tournament game's own answers if a coach set any, otherwise the tournament's
@@ -1033,7 +1191,7 @@ async function pickRefresh(){await loadAvail();if(view!=="pick")return;if(PICK&&
 function pickTView(t){const a=AV[pickMatch]||{};const roster=players.filter(inGames).sort((x,y)=>(+x.num||99)-(+y.num||99));
   if(!PICK||PICK.id!==pickMatch)PICK={id:pickMatch,saved:tSquad(t).length>0,set:new Set(tSquad(t).length?tSquad(t):roster.filter(p=>a[p.name]!=="no").map(p=>p.name))};
   const d=new Date(t.date+"T12:00:00");
-  return `<section class="card stack"><h2>Pick the tournament squad</h2><p><b>🏆 ${esc(t.name||"Tournament")}</b>, ${tDays(t).length>1?esc(tRange(t,true)):d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}${t.venue?` · ${esc(t.venue)}`:""}</p>
+  return `<section class="card stack"><h2>Pick the tournament squad</h2><p><b>🏆 ${esc(t.name||"Tournament")}</b>, ${tDays(t).length>1?esc(tRange(t,true)):ukDate(d,{weekday:"long"})}${t.venue?` · ${esc(t.venue)}`:""}</p>
   <p class="hint">Tick who's going. Parents see the squad on the tournament card, every game you add to the tournament starts with these players, and Live match uses them on the day. Parents' answers for the tournament are shown where they've replied.</p>
 ${pickList(roster,a)}
   ${tSquadOpen(t)?`<label class="row" style="cursor:pointer"><span><input type="checkbox" id="pickAlert" checked style="width:20px;height:20px;vertical-align:-4px;margin-right:8px">📣 Send a squad alert to parents' phones</span></label><p class="hint">Only sent when the squad is new or has changed since the last alert.</p>`:""}
@@ -1051,7 +1209,7 @@ function pickView(){const pt=pickTourn();if(pt)return pickTView(pt);if(String(pi
   const ts=m.tournament_id?tSquad(tournaments.find(t=>t.id===m.tournament_id)):[];
   if(!PICK||PICK.id!==m.id)PICK={id:m.id,saved:!!(m.squad&&m.squad.length||ts.length),set:new Set(m.squad&&m.squad.length?m.squad:ts.length?ts:roster.filter(p=>a[p.name]!=="no").map(p=>p.name))};
   const d=new Date(m.date+"T12:00:00");
-  return `<section class="card stack"><h2>Pick the squad</h2><p><b>${m.ha==="A"?"at ":"v "}${esc(m.opp)}</b>, ${d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}${m.ko?` · ${esc(m.ko)} KO`:""}</p>
+  return `<section class="card stack"><h2>Pick the squad</h2><p><b>${m.ha==="A"?"at ":"v "}${esc(m.opp)}</b>, ${ukDate(d,{weekday:"long"})}${m.ko?` · ${esc(m.ko)} KO`:""}</p>
   <p class="hint">Tick who's in the squad. Live match will use exactly these players on the day, and the squad post will use them too. Parents' answers are shown where they've replied${m.tournament_id?" (their answer for the whole tournament)":""}.</p>
 ${pickList(roster,a,avk)}
   ${pickAlertable(m)?`<label class="row" style="cursor:pointer"><span><input type="checkbox" id="pickAlert" checked style="width:20px;height:20px;vertical-align:-4px;margin-right:8px">📣 Send a squad alert to parents' phones</span></label><p class="hint">Only sent when the squad is new or has changed since the last alert.</p>`:""}
@@ -1069,6 +1227,8 @@ const MD=m=>m&&m.matchday||{};
 // a tournament game shows the tournament's meet time, kit and postcode unless the game has its own (display only, never in forms)
 const MDX=m=>{const t=m&&m.tournament_id&&tournaments.find(x=>x.id===m.tournament_id);if(!t||!t.matchday)return MD(m);const d=TMD(t);return Object.assign({},d.meet?{meet:d.meet}:{},d.kit?{kit:d.kit}:{},d.postcode?{postcode:d.postcode}:{},d.notice?{notice:d.notice}:{},MD(m))};
 const TKITS=()=>TEAM.kits||{home:{label:"Home"}},kitLabel=k=>!k?"":(TKITS()[k]&&TKITS()[k].label?TKITS()[k].label+" kit":k);
+// Kit name inside a sentence: "Wear the yellow kit", but a name like "Octopus Energy kit" keeps its capitals
+function kitLow(k){const l=kitLabel(k);return /^[A-Z]?[a-z]* kit$/.test(l)?l.toLowerCase():l}
 function mdBits(m){const d=MDX(m);return [d.meet?`Meet ${d.meet}`:"",d.pitch?`Pitch ${d.pitch}`:"",kitLabel(d.kit)].filter(Boolean)}
 // map links (26 Nov 2026): a Google Maps search for the venue without pitch numbers and formats ("RUSSELL FOSTER FOOTBALL CENTRE 7 v 7
 // Pitch 7" -> "RUSSELL FOSTER FOOTBALL CENTRE"), plus the postcode when one was added, so the map finds the ground and not "Pitch 7"
@@ -1123,14 +1283,14 @@ function mdayPick(){const t=todayLocal(),live=liveNow().find(m=>m.live.status!==
   return nx&&(new Date(nx.date)-new Date(t))<=864e5?nx:recent[recent.length-1]||nx}
 function matchdayView(){const m=matches.find(x=>x.id===mdayMatch)||mdayPick();if(!m)return `<div class="card empty">No game coming up yet.</div>`;mdayMatch=m.id;
   const r=result(m),live=isLive(m),done=!!r||(m.live&&m.live.status==="ft")||m.hidden&&!isFixture(m),d=MDX(m),id=esc(m.id);
-  const when=new Date(m.date+"T12:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+  const when=ukDate(m.date+"T12:00:00",{weekday:"long"});
   const head=`<section class="card"><div class="kick hint" style="font-weight:800;text-transform:uppercase;letter-spacing:.08em">${live?"🔴 Live now":done?"Full time":"Matchday"} · ${esc(when)}</div><h2 style="margin:4px 0 0">${m.ha==="A"?"at":"v"} ${esc(m.opp||"TBC")}</h2>
     ${done&&!m.hidden&&r?`<p style="font:800 28px var(--body);margin:6px 0 0">${m.us}–${m.them} <span class="chip ${r}">${r}</span></p>`:""}${m.postponed?`<div class="note" style="margin-top:8px"><b>⚠️ Postponed.</b> New date to be confirmed.</div>`:""}${d.notice?`<div class="note" style="margin-top:8px"><b>📣 Latest:</b> ${esc(d.notice)}</div>`:""}</section>`;
-  const facts=[["🕘",d.meet?`Arrive by ${d.meet}`:""],["⏰",m.ko?`${m.ko} kick-off`:"Kick-off TBC"],["📍",[m.venue,d.pitch?`Pitch ${d.pitch}`:""].filter(Boolean).join(" · ")],["👕",d.kit?`Wear the ${kitLabel(d.kit).toLowerCase()}`:""],[wxIcon(m),(t=>t?t+" at kick-off":"")(wxText(m,true))]].filter(([,v])=>v);
+  const facts=[["🕘",d.meet?`Arrive by ${d.meet}`:""],["⏰",m.ko?`${m.ko} kick-off`:"Kick-off TBC"],["📍",[m.venue,d.pitch?`Pitch ${d.pitch}`:""].filter(Boolean).join(" · ")],["👕",d.kit?`Wear the ${kitLow(d.kit)}`:""],[wxIcon(m),(t=>t?t+" at kick-off":"")(wxText(m,true))]].filter(([,v])=>v);
   const parents=done?"":`<section class="card stack"><h3>For parents</h3><div class="mdinfo" style="display:flex;flex-direction:column;gap:6px;font-weight:600">${facts.map(([i,v])=>`<div><span style="display:inline-block;width:26px">${i}</span>${esc(v)}</div>`).join("")}</div>
-    ${m.squad&&m.squad.length?`<p style="margin:0"><b>Squad:</b> ${m.squad.map(esc).join(", ")}</p>`:""}
+    ${m.squad&&m.squad.length?`<div><b>👕 Who's playing (${m.squad.length})</b>${wpChips(m.squad)}</div>`:""}
     <div class="btns">${live?`<button class="btn gold" data-tl="${id}">Follow live</button>`:`<button class="btn gold" data-mdayav="${esc(avKey(m))}">Can your ${PRN.kid} make it?</button><button class="btn ghost" data-view="availall">All games</button>`}${mapsUrl(m)?`<a class="btn ghost" href="${mapsUrl(m)}" target="_blank" rel="noopener">🧭 Directions</a>`:""}<button class="btn ghost" data-view="alerts">🔔 Alerts</button></div></section>`;
-  const coach=!canWrite?"":done?`<section class="card stack edit-only"><h3>After the game</h3><div class="btns"><button class="btn gold" data-edit="${id}">Result and ${esc(POTM)}</button>${(tn=>tn?`<button class="btn ghost" data-trep="${esc(tn.id)}">${hasTReport(tn)?"Edit the tournament report":"📝 Write the tournament report"}</button>`:`<button class="btn ghost" data-mdayrep="${id}">${m.report&&m.report.trim()?"Edit the report":"✨ Write the report"}</button>`)(tournamentOf(m))}<button class="btn ghost" data-gfx="ft" data-mid="${id}"${r?"":" disabled"}>Result post</button><button class="btn ghost" data-gfx="potm" data-mid="${id}"${m.potm?"":" disabled"}>PotM post</button></div><div class="btns">${galAdd(m.id)}</div></section>`
+  const coach=!canWrite?"":done?`<section class="card stack edit-only"><h3>After the game</h3><div class="btns">${qrOk(m)&&!(m.report&&m.report.trim())?`<button class="btn gold" data-qrep="${esc(m.id)}">⚡ Quick match report</button>`:""}<button class="btn gold" data-edit="${id}">Result and ${esc(POTM)}</button>${(tn=>tn?`<button class="btn ghost" data-trep="${esc(tn.id)}">${hasTReport(tn)?"Edit the tournament report":"📝 Write the tournament report"}</button>`:`<button class="btn ghost" data-mdayrep="${id}">${m.report&&m.report.trim()?"Edit the report":"✨ Write the report"}</button>`)(tournamentOf(m))}<button class="btn ghost" data-gfx="ft" data-mid="${id}"${r?"":" disabled"}>Result post</button><button class="btn ghost" data-gfx="potm" data-mid="${id}"${m.potm?"":" disabled"}>PotM post</button></div><div class="btns">${galAdd(m.id)}</div></section>`
     :`<section class="card stack edit-only"><h3>For coaches</h3>${m.comp!=="Tournament"||m.tournament_id?`<div class="avsum" style="margin:0">${avSummary(avKey(m))}</div>`:""}
       <div class="btns"><button class="btn ghost" data-pick="${id}">${m.squad&&m.squad.length?`Squad picked (${m.squad.length})`:"Pick squad"}</button><button class="btn gold" data-live="${id}">▶ Line-up and live match</button><button class="btn ghost" data-tbmatch="${id}">📋 Tactics board</button><button class="btn ghost" data-msg="${id}">Parents' message</button><button class="btn ghost" data-medit="${id}">Matchday details</button></div>
       <p class="hint" style="margin:0">Live match has the line-up, the match timer, substitutions and ${SP.goals}; parents follow along and get alerts.</p></section>`;
@@ -1142,7 +1302,7 @@ function matchdayView(){const m=matches.find(x=>x.id===mdayMatch)||mdayPick();if
 function nextFixture(){const today=new Date().toISOString().slice(0,10);return sortMatches(matches.filter(m=>!result(m)&&!m.postponed&&!(m.hidden&&m.live&&m.live.status==="ft")&&(m.date||"")>=today))[0]}
 function msgText(m){const d=new Date(m.date+"T12:00:00");
   if(m.tourn){const t=m.tourn;return `🏆 ${TEAM.ageGroup?TEAM.ageGroup+": ":""}${t.name||"Tournament"}\n📅 ${avWhen(m)}${t.venue?`\n📍 ${t.venue}`:""}${tFacts(t).filter(([i])=>i!=="📣").map(([i,v])=>`\n${i} ${v}`).join("")}${tMaps(t)?`\n🧭 ${tMaps(t)}`:""}${TMD(t).notice?`\n\n📣 ${TMD(t).notice}`:""}${tTeams(t).length?`\n${tTeams(t).length} teams entered`:""}\n\nFull details:\n${siteUrl()}?tour=${encodeURIComponent(t.id)}\n\nPlease let us know if your ${PRN.kid} can make it, so we can pick the squad${PREQ?" (first time? type in your family code)":""}:\n${siteUrl()}?avail=${encodeURIComponent(m.id)}\n\nGet squad and ${SP.goal} alerts on your phone:\n${siteUrl()}?alerts\n\nThank you! ${TEAM.cheer||SP.ball}`}
-  return `${SP.ball} ${TEAM.ageGroup||"Match"}: ${d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}\n\n${m.ha==="A"?"Away at":m.ha==="H"?"Home to":"v"} ${m.opp}${m.comp?` (${compName(m.comp)})`:""}\n${m.ko?`🕙 Kick-off ${m.ko}`:"🕙 Kick-off to be confirmed"}\n${MDX(m).meet?`\n🕘 Meet at ${MDX(m).meet}`:""}\n${m.venue?`📍 ${m.venue}${MDX(m).pitch?`, pitch ${MDX(m).pitch}`:""}`:"📍 Venue to be confirmed"}${MDX(m).kit?`\n👕 ${kitLabel(MDX(m).kit)}`:""}${mapsUrl(m)?`\n🧭 ${mapsUrl(m)}`:""}\n\nFollow the game live on the day:\n${siteUrl()}?live=${encodeURIComponent(m.id)}\n\nPlease let us know if your ${PRN.kid} can make it${PREQ?" (first time? type in your family code)":""}:\n${siteUrl()}?avail=${encodeURIComponent(avKey(m))}\n\nGet kick-off and ${SP.goal} alerts on your phone:\n${siteUrl()}?alerts\n\nThank you! ${TEAM.cheer||SP.ball}`}
+  return `${SP.ball} ${TEAM.ageGroup||"Match"}: ${ukDate(d,{weekday:"long"})}\n\n${m.ha==="A"?"Away at":m.ha==="H"?"Home to":"v"} ${m.opp}${m.comp?` (${compName(m.comp)})`:""}\n${m.ko?`🕙 Kick-off ${m.ko}`:"🕙 Kick-off to be confirmed"}\n${MDX(m).meet?`\n🕘 Meet at ${MDX(m).meet}`:""}\n${m.venue?`📍 ${m.venue}${MDX(m).pitch?`, pitch ${MDX(m).pitch}`:""}`:"📍 Venue to be confirmed"}${MDX(m).kit?`\n👕 ${kitLabel(MDX(m).kit)}`:""}${mapsUrl(m)?`\n🧭 ${mapsUrl(m)}`:""}\n\nFollow the game live on the day:\n${siteUrl()}?live=${encodeURIComponent(m.id)}\n\nPlease let us know if your ${PRN.kid} can make it${PREQ?" (first time? type in your family code)":""}:\n${siteUrl()}?avail=${encodeURIComponent(avKey(m))}\n\nGet kick-off and ${SP.goal} alerts on your phone:\n${siteUrl()}?alerts\n\nThank you! ${TEAM.cheer||SP.ball}`}
 function msgView(){const m=avTarget(msgMatch)||nextFixture();if(!m)return `<div class="card empty">No upcoming fixtures.</div>`;
   return `<section class="card stack"><h2>Parents' message</h2>${whenBar(m.date,m.ev?m.ev.title:m.tourn?m.tourn.name||"Tournament":`${m.ha==="A"?"Away at":m.ha==="H"?"Home to":"v"} ${m.opp||""}`)}<p class="hint">Copy this into the parents' WhatsApp group. The link lets each parent say whether their ${PRN.kid} can make it, and you'll see the answers on the Fixtures page.</p>
   <textarea id="msgText" rows="12" style="width:100%;font:15px var(--body)">${esc(msgText(m))}</textarea>
@@ -1501,13 +1661,13 @@ function albums(n){const shown=GAL.filter(galOk),ids=[...new Set(shown.slice().r
 function galLabel(m){return `${shortDay(m.date)} · v ${esc(m.opp||"")}${result(m)?` · ${m.us}–${m.them}`:""}`}
 // how long ago (or until) a game is, shown big on the coaches' post and message screens so nobody posts an old game's words by mistake
 function dateWhen(iso){const d=new Date((iso||"")+"T12:00:00");if(isNaN(d))return null;const t=new Date();t.setHours(12,0,0,0);const n=Math.round((d-t)/864e5);
-  const full=d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})+(d.getFullYear()!==t.getFullYear()?" "+d.getFullYear():"");
+  const full=ukDate(d,{weekday:"long"});
   const a=-n,rel=n===0?"Today":n===-1?"Yesterday":n===1?"Tomorrow":n<0?(a<14?`${a} days ago`:a<60?`${Math.round(a/7)} weeks ago`:`${Math.round(a/30.4)} months ago`):n<14?`In ${n} days`:`In ${Math.round(n/7)} weeks`;
   return {n,full,rel,old:n<-2,cls:n===0?"today":n<-2?"old":n<0?"past":"future"}}
 window.dateWhen=dateWhen;window.setView=setView;// gfx.js uses both
 function whenBar(iso,what){const w=dateWhen(iso);if(!w)return"";
   return `<div class="whenbar w-${w.cls}"><span class="wb-ic">${w.old?"⚠️":"📅"}</span><span><b>${esc(w.full)}</b> <span class="wb-rel">${esc(w.rel)}</span>${what||w.old?`<small>${what?esc(what):""}${what&&w.old?" · ":""}${w.old?"This game has already been played. Check it's the right one before you send.":""}</small>`:""}</span></div>`}
-function shortDay(iso){const d=new Date((iso||"")+"T12:00:00");return isNaN(d)?"":d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}
+function shortDay(iso){const d=new Date((iso||"")+"T12:00:00");return isNaN(d)?"":ukDate(d,{weekday:"short"})}
 if(!PHOTOS_ON)document.querySelectorAll('nav.tabs [data-view="gallery"]').forEach(b=>b.remove());
 // games and tournaments already played, newest first, for "Which game?"
 function galChoices(){const today=todayLocal();
@@ -1714,7 +1874,7 @@ async function loadPolls(){if(!sb)return;try{const {data,error}=await sb.from("p
 function monthGoals(ym){return sortMatches(matches.filter(m=>(m.date||"").startsWith(ym))).flatMap(m=>((m.live&&m.live.events)||[]).filter(e=>e.k==="goal"&&e.n&&(!e.t||e.t==="try")).map(e=>`${e.n} v ${m.opp}${e.m?` (${e.m})`:""}`))}
 function pollCard(p){const mine=myVotes()[p.id],fam=myKids().length>0,locked=PREQ&&!canWrite&&!fam,open=pollOpen(p),tot=PTOT[p.id],sum=tot?Object.values(tot).reduce((a,b)=>a+b,0):0,top=tot?Math.max(0,...Object.values(tot)):0;
   return `<section class="card stack"><h3>${p.kind==="gotm"?SP.ball:p.kind==="potss"?"🏅":"🗳️"} ${esc(p.title)}</h3>
-    <p class="hint" style="margin:0">${open?`${p.closes?`Voting closes ${esc(new Date(p.closes).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}))}. `:""}${fam?"One vote per family":"One vote per phone"}. You can change it until it closes.`:"Voting has closed."}</p>
+    <p class="hint" style="margin:0">${open?`${p.closes?`Voting closes ${esc(ukDate(p.closes,{weekday:"long"}))}. `:""}${fam?"One vote per family":"One vote per phone"}. You can change it until it closes.`:"Voting has closed."}</p>
     <div class="av">${(p.options||[]).map((o,i)=>{const n=tot?tot[i]||0:null;return `<div class="row"><span>${esc(o)}${n!=null?` <b>${n}</b>${n&&n===top&&!open?" 🏆":""}`:""}</span>${open&&!locked?`<button class="mini" data-vote="${esc(p.id)}|${i}" aria-pressed="${mine===i}">${mine===i?"✓ Your vote":"Vote"}</button>`:""}</div>${n!=null&&sum?`<div class="ptbar" style="margin:-4px 0 6px"><i style="width:${n/sum*100}%"></i></div>`:""}`}).join("")}</div>
     ${open&&locked?`<div class="btns"><span class="hint">Parents vote once they've signed in with their family code.</span><button class="mini" data-view="parents" data-pnext="votes">Sign in to vote</button></div>`:""}
     ${canWrite?`<div class="btns edit-only"><span class="hint">${sum} vote${sum===1?"":"s"} so far. Only coaches see totals before it closes.</span>${open?`<button class="mini" data-pollclose="${esc(p.id)}">Close the vote</button>`:""}<button class="mini" data-polldel="${esc(p.id)}">Delete</button></div>`:""}</section>`}
@@ -2051,7 +2211,7 @@ async function loadHelp(){HELP=[];if(!sb||!canWrite)return;try{const {data}=awai
 function shrinkShot(file){return new Promise((ok,bad)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.7))};im.onerror=bad;im.src=r.result};r.onerror=bad;r.readAsDataURL(file)})}
 function helpView(){
   if(!canWrite)return `<div class="card empty">Sign in as a coach to send help requests.</div>`;
-  const when=t=>new Date(t).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+  const when=t=>ukDate(new Date(t))+", "+new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
   const row=h=>{const [ic,st]=HELP_STATUS[h.status]||HELP_STATUS.new;return `<div class="helpreq"><div class="hr-top"><span class="pill hst-${esc(h.status)}">${ic} ${st}</span><span class="hint">${esc(HELP_KINDS[h.kind]||"")} · ${esc(when(h.created))} · ${esc((h.email||"").split("@")[0])}</span></div>
     <p>${esc(h.body)}</p>${h.reply?`<div class="hr-reply"><b>Reply</b><p>${esc(h.reply)}</p>${/^https:\/\//.test(h.link||"")?`<a href="${esc(h.link)}" target="_blank" rel="noopener">Have a look</a>`:""}</div>`:""}</div>`};
   return `<div class="stack"><section class="card stack"><h2>🛟 Help and changes</h2>
@@ -2079,7 +2239,7 @@ function milestones(){const tot={},out=[];sortMatches(matches.filter(counted)).f
     Object.entries(played(m)).forEach(([n,g])=>bump(n,"goals",+g||0));Object.entries(assistsOf(m)).forEach(([n,a])=>bump(n,"assists",+a||0));Object.entries(keepersOf(m)).forEach(([n,c])=>bump(n,"cs",+c?1:0));if(m.potm)bump(m.potm,"potm",1);
     if(RUGBY)[...new Set([...Object.keys(played(m)),...Object.keys(kicksOf(m))])].forEach(n=>bump(n,"pts",ptsIn(m,n)))});
   return out.reverse()}
-function msRow(x){return `<div class="ms"><span>🎉 <b>${esc(x.n)}</b>: ${esc(x.label)} <span class="hint">v ${esc(x.opp||"")}, ${esc(x.date||"")}</span></span><button class="mini edit-only" data-msgfx="${esc(x.n)}|${esc(x.label)}">Make graphic</button></div>`}
+function msRow(x){return `<div class="ms"><span>🎉 <b>${esc(x.n)}</b>: ${esc(x.label)} <span class="hint">v ${esc(x.opp||"")}, ${esc(ukDate(x.date))}</span></span><button class="mini edit-only" data-msgfx="${esc(x.n)}|${esc(x.label)}">Make graphic</button></div>`}
 
 // ---------- playing time ----------
 function halvesOf(m){return m.halves||{}}
@@ -2141,7 +2301,7 @@ function reviewView(){if(noScores())return reviewNoScores();
     <div class="kv" style="margin-top:10px">
       <div><span>Biggest win</span><b>${big&&big.us>big.them?nice(big):"–"}</b></div>
       <div><span>Most ${RUGBY?"points":"goals"} in a game</span><b>${most?nice(most):"–"}</b></div>
-      <div><span>Longest unbeaten run</span><b>${unb.n} game${unb.n===1?"":"s"}</b>${unb.n?`<small>${esc(unb.from.date)} to ${esc(unb.to.date)}</small>`:""}</div>
+      <div><span>Longest unbeaten run</span><b>${unb.n} game${unb.n===1?"":"s"}</b>${unb.n?`<small>${esc(ukDate(unb.from.date))} to ${esc(ukDate(unb.to.date))}</small>`:""}</div>
       <div><span>Longest winning run</span><b>${win.n}</b></div>
       ${SP.keeper?`<div><span>Clean sheets</span><b>${cs}</b></div>`:""}
       <div><span>${RUGBY?"Points":"Goals"} per game</span><b>${t.P?(t.F/t.P).toFixed(1):"–"}</b></div>
@@ -2159,7 +2319,7 @@ function reviewView(){if(noScores())return reviewNoScores();
       ${NOSC?"":`<div><span>Most ${SP.goals} in a game</span><b>${bestGame&&bestGame.g?`${esc(bestGame.n)} (${bestGame.g})`:"–"}</b>${bestGame&&bestGame.g?`<small>v ${esc(bestGame.m.opp)}, ${esc(bestGame.m.date)}</small>`:""}</div>
       <div><span>Most ${SP.goals} in a season</span><b>${bestSeason&&bestSeason[1]?`${esc(bestSeason[0].split("|")[1])} (${bestSeason[1]})`:"–"}</b>${bestSeason?`<small>${esc(bestSeason[0].split("|")[0])}</small>`:""}</div>`}
       <div><span>Biggest win</span><b>${allBig&&allBig.us>allBig.them?nice(allBig):"–"}</b></div>
-      <div><span>Longest unbeaten run</span><b>${allUnb.n} games</b>${allUnb.n?`<small>${esc(allUnb.from.date)} to ${esc(allUnb.to.date)}</small>`:""}</div>
+      <div><span>Longest unbeaten run</span><b>${allUnb.n} games</b>${allUnb.n?`<small>${esc(ukDate(allUnb.from.date))} to ${esc(ukDate(allUnb.to.date))}</small>`:""}</div>
       <div><span>Most appearances</span><b>${mostApps&&mostApps[1].apps?`${esc(mostApps[0])} (${mostApps[1].apps})`:"–"}</b><small>Counts only games where appearances were recorded</small></div>
     </div>
     ${NOSC?"":`<h3 style="margin-top:14px">All-time top ${RUGBY?"try ":""}scorers</h3><table class="lb"><tbody>${Object.entries(career).filter(([,o])=>o.goals).sort((a,b)=>b[1].goals-a[1].goals).slice(0,10).map(([n,o],i)=>`<tr class="click" data-player="${esc(n)}"><td>${i+1}. ${esc(n)}</td><td><b>${o.goals}</b></td></tr>`).join("")}</tbody></table>`}</section>
@@ -2558,7 +2718,7 @@ function tacticsView(){if(!canWrite){if(tbFs)tbFsOff();return `<div class="card 
   if(tbFs)return tbFsView(b,selBar);
   return `<div class="stack tb">
   <section class="card stack"><div class="tbhead"><h2>📋 Tactics board</h2><button class="btn gold" id="tbFsBtn">⛶ Full screen</button></div>
-    <div class="btns"><label class="f" style="flex:1;min-width:200px">Board for<select id="tbFor"><option value="general"${s.cur==="general"?" selected":""}>Training and general</option>${fx.map(m=>`<option value="${esc(m.id)}"${s.cur===m.id?" selected":""}>v ${esc(m.opp)}, ${esc(new Date(m.date+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}))}</option>`).join("")}${s.cur!=="general"&&!fx.some(m=>m.id===s.cur)?`<option value="${esc(s.cur)}" selected>${esc(b.title||"This match")}</option>`:""}</select></label>
+    <div class="btns"><label class="f" style="flex:1;min-width:200px">Board for<select id="tbFor"><option value="general"${s.cur==="general"?" selected":""}>Training and general</option>${fx.map(m=>`<option value="${esc(m.id)}"${s.cur===m.id?" selected":""}>v ${esc(m.opp)}, ${esc(ukDate(m.date+"T12:00:00",{weekday:"short"}))}</option>`).join("")}${s.cur!=="general"&&!fx.some(m=>m.id===s.cur)?`<option value="${esc(s.cur)}" selected>${esc(b.title||"This match")}</option>`:""}</select></label>
       ${(h=>h?`<div><span class="hint">Formation</span>${h}</div>`:"")(fmSeg("tbform",b.form,false,true))}</div>
     <div class="seg tbmodes" role="group" aria-label="What a finger does">${[["move","✋ Move"],["run","➜ Run"],["pass","⇢ Pass"],RUGBY?["kick","⤴ Kick"]:["drib","〰 Dribble"]].map(([k,l])=>`<button data-tbmode="${k}" aria-pressed="${tbMode===k}">${l}</button>`).join("")}</div>
     <div class="tbwrap">${tbSvg(b,true)}</div>
@@ -2730,7 +2890,7 @@ function draftReport(m){const hide=faHide(m),r=result(m),ev=(m.live&&m.live.even
 function shareText(m,kind){const t=kind==="report"?m.report:m.preview,link=`${SITE}/?match=${encodeURIComponent(m.id)}`;
   return `${String(t||"").trim()}\n\n${link}`}
 // a plain draft from the stats, used when the AI suggestion isn't available
-function draftPreview(m){const d=new Date(m.date+"T12:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+function draftPreview(m){const d=ukDate(m.date+"T12:00:00",{weekday:"long"});
   const where=m.ha==="A"?`away at ${m.opp}`:m.ha==="H"?`at home to ${m.opp}`:`against ${m.opp}`;
   const p1=`On ${d} we're ${where}${m.ko?`, kicking off at ${m.ko}`:""}${m.venue?` at ${m.venue}`:""}.`;
   let p2="";if(!faHide(m)){const h=meetings(m.opp,m.date),t=teamStats(h);
@@ -2776,7 +2936,7 @@ function mdReports(m,tn){if(!tn)return reportCard(m);const own=m.report&&m.repor
   return (canWrite&&(result(m)||isLive(m))?`<section class="card report edit-only"><h3>Tournament report</h3><p class="hint">This game is part of ${esc(tn.name||"a tournament")}, so it gets one report for the whole tournament.</p><button class="btn gold" data-trep="${esc(tn.id)}">Write tournament report</button></section>`:"")+own}
 // a plain starting point from the games, the awards and the player of the tournament
 function draftTReport(t){const g=tGames(t).filter(m=>m.stage!=="placeholder"&&(result(m)||Object.keys(played(m)).length)),hide=faHide({})||g.some(faHide);
-  const when=new Date((t.date||"")+"T12:00:00"),day=isNaN(when)?"":when.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+  const when=new Date((t.date||"")+"T12:00:00"),day=isNaN(when)?"":ukDate(when,{weekday:"long"});
   const out=[`🏆 Tournament report: ${t.name||"the tournament"}${day?`, ${day}`:""}`];
   out.push(`What a day${t.venue?` at ${t.venue}`:""}! ${g.length?`${g.length} game${g.length>1?"s":""} and`:"A full day of football and"} we couldn't be prouder of the ${PL}. 💪${t.trophy?` ${trophyIcon(t.trophy)} ${t.trophy}!`:""}`);
   g.forEach((m,i)=>{const r=result(m),line=[`**${m.stage&&m.stage!=="Group stage"?m.stage:`Game ${i+1}`} v ${m.opp||"opponent to add"}${!hide&&r?` (${m.us}-${m.them})`:""}**`];
@@ -2801,8 +2961,18 @@ function trView(){const t=tournaments.find(x=>x.id===trTour);
   const ph=g.flatMap(m=>galOf(m.id));
   const photos=ph.length?`<section class="card"><h3>Photos (${ph.length})</h3>${galGrid(ph)}</section>`:"";
   const coach=canWrite?`<section class="card edit-only"><h3>Coaches</h3><div class="mg"><button class="mini" data-tedit="${esc(t.id)}">Edit tournament</button><button class="mini" data-tpost="${esc(t.id)}"${t.potm?"":" disabled"}>Player of the tournament post</button></div></section>`:"";
-  return `<div class="live md">${back}${head}${rep}${games}${photos}${coach}</div>`}
-function longDate(iso){const d=new Date((iso||"")+"T12:00:00");return isNaN(d)?"Date to add":`${["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][d.getDay()]} ${d.getDate()} ${LONGM[d.getMonth()]} ${d.getFullYear()}`}
+  return `<div class="live md">${back}${head}${tSquadOpen(t)?wpCard(tSquad(t),"t:"+t.id):""}${rep}${games}${photos}${coach}</div>`}
+function longDate(iso){const d=new Date((iso||"")+"T12:00:00");return isNaN(d)?"Date to add":ukDate(d,{weekday:"long"})}
+// "Who's playing" (19 Dec 2026, Sean: "so parents can see who is playing, click a fixture and see the squad"):
+// the picked squad near the top of a game's or tournament's page, in shirt-number order, with the family's own child marked.
+function wpChips(sq){const kids=canWrite?[]:myKids(),mine=kids.filter(n=>sq.includes(n)),ns=sq.slice().sort((a,b)=>(+numOf(a)||99)-(+numOf(b)||99)||a.localeCompare(b));
+  return `${mine.length?`<p class="wpme">✅ ${esc(mine.join(" and "))} ${mine.length>1?"are":"is"} in the squad</p>`:""}<div class="tchips">${ns.map(n=>`<button class="tteam wpp${mine.includes(n)?" us":""}" data-player="${esc(n)}">${numOf(n)!==""?`<b>${esc(numOf(n))}</b> `:""}${esc(n)}</button>`).join("")}</div>`}
+function wpCard(sq,pick){sq=(sq||[]).filter(Boolean);
+  if(!sq.length)return `<section class="card wp"><h3>👕 Who's playing</h3><p class="hint" style="margin:0">The coaches haven't picked the squad yet. It will show here as soon as they do${canWrite?"":", and phones with match alerts on get a message"}.</p><div class="btns" style="margin-top:8px">${canWrite?`<button class="btn gold edit-only" data-pick="${esc(pick)}">Pick squad</button>`:`<button class="btn ghost" data-view="alerts">🔔 Squad alerts</button>`}</div></section>`;
+  return `<section class="card wp"><h3>👕 Who's playing (${sq.length})</h3>${wpChips(sq)}</section>`}
+// the fixture list line: how many are picked, and whether this family's child is one of them
+function wpLine(m){const sq=(m.squad||[]).filter(Boolean);if(!sq.length)return "";const mine=(canWrite?[]:myKids()).filter(n=>sq.includes(n));
+  return `<div class="meta wpl">👕 Squad picked (${sq.length})${mine.length?`: ${esc(mine.join(" and "))} ${mine.length>1?"are":"is"} in it`:""}. Tap to see who's playing</div>`}
 function openMatch(id){mdWrite=false;mdPrevWrite=false;mdFrom=view==="md"?mdFrom:view;mdMatch=id;setView("md");try{history.replaceState(null,"",location.pathname+"?match="+encodeURIComponent(id))}catch(e){}}
 // a full team sheet exists when someone is down as playing without scoring, or halves/live data were kept
 function teamSheet(m){return m.apps!==false&&(Object.values(played(m)).some(g=>!+g)||Object.keys(halvesOf(m)).length>0||!!(m.live&&m.live.squad&&m.live.squad.length))}
@@ -2815,7 +2985,7 @@ function mdView(){const m=matches.find(x=>x.id===mdMatch);
   const ours=Object.entries(pl).filter(([,g])=>+g>0).map(([n,g])=>{const t=ev.filter(e=>e.k==="goal"&&e.n===n&&(!RUGBY||e.t==="try")).map(e=>e.m).filter(Boolean);return `${esc(n)}${t.length?" "+t.map(esc).join(", "):+g>1?` ×${g}`:""}`});
   const theirs=ev.filter(e=>e.k==="them"&&(!RUGBY||e.t==="try")).map(e=>esc(e.m)).filter(Boolean),kk=RUGBY&&!m.hidden?kicksLine(m):"";
   const board=`<div class="board"><div class="tm"><img src="${CREST}" alt="">${esc(TEAM.name)}</div><div class="sc">${(r||isLive(m))&&!m.hidden?`${m.us??0} – ${m.them??0}`:"v"}<small>${lab}</small></div><div class="tm">${badge(m.opp)}${esc(m.opp||"Opponent to add")}</div>${ours.length||theirs.length||kk?`<div class="scorers"><div>${ours.map(x=>`<span>${SP.ball} ${x}</span>`).join("")}${kk?`<span>🎯 ${esc(kk)}</span>`:""}</div><div>${theirs.length?`<span>${SP.ball} ${theirs.join(", ")}</span>`:""}</div></div>`:""}</div>`;
-  const facts=[["📅",longDate(m.date)],["⏰",m.ko?`${m.ko} kick-off`:!result(m)&&!m.hidden&&!m.postponed?"Kick-off time TBC":""],["📣",fx&&MDX(m).notice?MDX(m).notice:""],["🕘",fx&&MDX(m).meet?`Meet at ${MDX(m).meet}`:""],["📍",[m.venue,MDX(m).pitch?`Pitch ${MDX(m).pitch}`:"",m.ha==="H"?"Home":m.ha==="A"?"Away":""].filter(Boolean).join(" · ")],["👕",fx&&MDX(m).kit?`Wear the ${kitLabel(MDX(m).kit).toLowerCase()}`:""],[fx?wxIcon(m):"",fx?(t=>t?t+" at kick-off":"")(wxText(m,true)):""],["🏆",tn?`${tn.name}${m.stage?` · ${m.stage}`:""}${(d=>d.length>1&&d.includes(m.date)?` · Day ${d.indexOf(m.date)+1} of ${d.length}`:"")(tDays(tn))}`:compName(m.comp||"")]].filter(([,v])=>v);
+  const facts=[["📅",longDate(m.date)],["⏰",m.ko?`${m.ko} kick-off`:!result(m)&&!m.hidden&&!m.postponed?"Kick-off time TBC":""],["📣",fx&&MDX(m).notice?MDX(m).notice:""],["🕘",fx&&MDX(m).meet?`Meet at ${MDX(m).meet}`:""],["📍",[m.venue,MDX(m).pitch?`Pitch ${MDX(m).pitch}`:"",m.ha==="H"?"Home":m.ha==="A"?"Away":""].filter(Boolean).join(" · ")],["👕",fx&&MDX(m).kit?`Wear the ${kitLow(MDX(m).kit)}`:""],[fx?wxIcon(m):"",fx?(t=>t?t+" at kick-off":"")(wxText(m,true)):""],["🏆",tn?`${tn.name}${m.stage?` · ${m.stage}`:""}${(d=>d.length>1&&d.includes(m.date)?` · Day ${d.indexOf(m.date)+1} of ${d.length}`:"")(tDays(tn))}`:compName(m.comp||"")]].filter(([,v])=>v);
   const info=`<section class="card mdinfo">${facts.map(([i,v])=>`<div><span>${i}</span>${esc(v)}</div>`).join("")}${fx&&mapsUrl(m)?`<div><span>🧭</span><a href="${mapsUrl(m)}" target="_blank" rel="noopener">Directions</a></div>`:""}${m.postponed?`<div><span>⚠️</span><b>Postponed.</b> New date to be confirmed.</div>`:""}${tn&&tn.trophy?`<div><span>${trophyIcon(tn.trophy)}</span>${esc(tn.trophy)}</div>`:""}</section>`;
   // the team
   const sheet=teamSheet(m),ko=ev.find(e=>e.k==="ko"),starters=ko&&ko.line||null;let names=Object.keys(pl);
@@ -2829,7 +2999,7 @@ function mdView(){const m=matches.find(x=>x.id===mdMatch);
   // before kick-off, the line-up the coaches locked in; the picked squad before that
   const lu=ko||[...ev].reverse().find(e=>e.k==="lu");
   const lineup=lu&&lu.line?`<section class="card"><h3>${ko?"Starting line-up":"Line-up confirmed"}${lu.form?` (${esc(lu.form)})`:""}</h3>${pitchHtml({form:lu.form,slots:lu.line,fd:lu.form===L.form?L.fd:null},false)}${(b=>b.length?`<p class="hint">Subs: ${b.map(esc).join(", ")}</p>`:"")((ko?(L.squad||[]):(lu.bench||[])).filter(n=>!lu.line.includes(n)))}</section>`
-    :fx&&!m.postponed&&m.squad&&m.squad.length?`<section class="card"><h3>Squad</h3><p>${m.squad.map(esc).join(", ")}</p></section>`:"";
+    :"";
   const story=ev.length?`<section class="card"><h3>How the game went</h3>${rpCan(m)?`<button class="btn gold rp-go" data-rp="${esc(m.id)}">▶ Replay the game</button><p class="hint" style="margin:6px 0 10px">Watch the match alerts come in again, one after another, with the score ticking over.</p>`:""}${timelineHtml(L,m,!isLive(m))}</section>`:!fx&&r?`<section class="card"><h3>How the game went</h3><p class="hint">There's no minute-by-minute story for this game. Games run with Live match mode will show one here.</p></section>`:"";
   const ms=milestones().filter(x=>x.id===m.id);
   const msHtml=ms.length?`<section class="card"><h3>Milestones in this game</h3>${ms.map(x=>`<div class="ms"><span>🎉 <b>${esc(x.n)}</b>: ${esc(x.label)}</span></div>`).join("")}</section>`:"";
@@ -2837,8 +3007,8 @@ function mdView(){const m=matches.find(x=>x.id===mdMatch);
   const h2h=m.opp?`<section class="card"><h3>Against ${esc(m.opp)}</h3>${h.length?`<div class="h2h">${h.slice(0,8).map(x=>`<button class="sc-btn" data-md="${esc(x.id)}">${scChip(x)}</button>`).join("")}</div>`:`<p class="hint">${fx?"First time we've played them.":"No other games against them yet."}</p>`}<button class="mini" data-opp="${esc(m.opp)}">All about ${esc(m.opp)}</button></section>`:"";
   const sm=sortMatches(matches.filter(x=>seasonOf(x.date)===seasonOf(m.date)&&!x.practice&&x.stage!=="placeholder"&&!x.postponed&&(result(x)||isLive(x))));const i=sm.findIndex(x=>x.id===m.id);
   const nav=i>=0&&(sm[i-1]||sm[i+1])?`<div class="btns mdnav">${sm[i-1]?`<button class="btn ghost" data-md="${esc(sm[i-1].id)}">← ${esc(sm[i-1].opp||"Previous")}</button>`:"<span></span>"}${sm[i+1]?`<button class="btn ghost" data-md="${esc(sm[i+1].id)}">${esc(sm[i+1].opp||"Next")} →</button>`:""}</div>`:"";
-  const coach=canWrite?`<section class="card edit-only"><h3>Coaches</h3>${m.notes?`<p class="hint">Notes: ${esc(m.notes)}</p>`:""}<div class="mg"><button class="mini" data-medit="${esc(m.id)}">Edit match</button>${rtMatchBtn(m)}<button class="mini" data-gfx="squad" data-mid="${esc(m.id)}">Squad post</button><button class="mini" data-gfx="ft" data-mid="${esc(m.id)}"${r?"":" disabled"}>Result post</button><button class="mini" data-gfx="potm" data-mid="${esc(m.id)}"${m.potm?"":" disabled"}>PotM post</button>${fx&&!m.postponed?`<button class="mini" data-pick="${esc(m.id)}">Pick squad</button><button class="mini" data-live="${esc(m.id)}">▶ Live match</button><button class="mini" data-tbmatch="${esc(m.id)}">📋 Tactics</button><button class="mini" data-msg="${esc(m.id)}">Parents' message</button>`:""}</div>${fx&&!m.postponed&&(m.comp!=="Tournament"||m.tournament_id)?`<div class="avsum">${avSummary(avKey(m))}</div>`:""}${!fx&&r&&!window.DEMO?`<p class="hint" style="margin:10px 0 0">Know a coach at another team who would like this? <button class="mini" data-ttshare="match">📣 Tell them</button></p>`:""}</section>`:"";
-  return `<div class="live md">${back}${board}${info}${ckCard(m)}${mwCard(m)}${cheerCard(m)}${fx?previewCard(m)+mdReports(m,tn):mdReports(m,tn)+previewCard(m)}${fx&&!m.postponed?`<div class="btns"><button class="btn ghost" data-ics="${esc(m.id)}">🗓️ Add to calendar</button><button class="btn ghost" data-view="calendar">Get every game</button></div><p class="hint">"Add to calendar" saves this game once and won't change if the kick-off time or venue does. "Get every game" keeps your calendar up to date.</p>`:""}${isLive(m)?`<button class="btn gold" data-tl="${esc(m.id)}">🔴 Follow live</button>`:""}${photosCard(m)}${team}${awards}${lineup}${story}${msHtml}${h2h}${canWrite&&fx&&m.opp&&!m.postponed?oppPrep(m):""}${nav}${coach}</div>`;
+  const coach=canWrite?`<section class="card edit-only"><h3>Coaches</h3>${m.notes?`<p class="hint">Notes: ${esc(m.notes)}</p>`:""}<div class="mg"><button class="mini" data-medit="${esc(m.id)}">Edit match</button>${qrBtn(m)}${rtMatchBtn(m)}<button class="mini" data-gfx="squad" data-mid="${esc(m.id)}">Squad post</button><button class="mini" data-gfx="ft" data-mid="${esc(m.id)}"${r?"":" disabled"}>Result post</button><button class="mini" data-gfx="potm" data-mid="${esc(m.id)}"${m.potm?"":" disabled"}>PotM post</button>${fx&&!m.postponed?`<button class="mini" data-pick="${esc(m.id)}">Pick squad</button><button class="mini" data-live="${esc(m.id)}">▶ Live match</button><button class="mini" data-tbmatch="${esc(m.id)}">📋 Tactics</button><button class="mini" data-msg="${esc(m.id)}">Parents' message</button>`:""}</div>${fx&&!m.postponed&&(m.comp!=="Tournament"||m.tournament_id)?`<div class="avsum">${avSummary(avKey(m))}</div>`:""}${!fx&&r&&!window.DEMO?`<p class="hint" style="margin:10px 0 0">Know a coach at another team who would like this? <button class="mini" data-ttshare="match">📣 Tell them</button></p>`:""}</section>`:"";
+  return `<div class="live md">${back}${board}${info}${fx&&!m.postponed&&!(lu&&lu.line)?wpCard(m.squad,m.id):""}${ckCard(m)}${mwCard(m)}${cheerCard(m)}${fx?previewCard(m)+mdReports(m,tn):mdReports(m,tn)+previewCard(m)}${fx&&!m.postponed?`<div class="btns"><button class="btn ghost" data-ics="${esc(m.id)}">🗓️ Add to calendar</button><button class="btn ghost" data-view="calendar">Get every game</button></div><p class="hint">"Add to calendar" saves this game once and won't change if the kick-off time or venue does. "Get every game" keeps your calendar up to date.</p>`:""}${isLive(m)?`<button class="btn gold" data-tl="${esc(m.id)}">🔴 Follow live</button>`:""}${photosCard(m)}${team}${awards}${lineup}${story}${msHtml}${h2h}${canWrite&&fx&&m.opp&&!m.postponed?oppPrep(m):""}${nav}${coach}</div>`;
 }
 function liveNow(){const t=todayLocal();return matches.filter(m=>m.live&&(m.live.status==="live"||m.live.status==="ht"||(m.live.status==="ft"&&m.date===t)))}
 function renderTicker(){const el=document.getElementById("ticker");if(!el)return;const L=liveNow();
@@ -3113,7 +3283,7 @@ function ftView(){if(!canWrite||!FT)return `<div class="card empty">Coaches only
     ${FT.url?`<div class="btns"><a class="btn ghost" href="${esc(FT.url)}" target="_blank" rel="noopener">Open our Full-Time fixtures ↗</a></div>`:""}
     <label class="f">Your team's name on Full-Time<input type="text" id="ft-name" value="${esc(FT.name)}"></label>
     <textarea id="ft-paste" rows="6" style="width:100%" placeholder="Paste the fixtures table here"></textarea><div class="btns" style="margin-top:6px"><button class="btn gold" id="ftPaste">Check for changes</button></div>
-    ${FT.checked?`<p class="hint" style="margin:0">Last checked on this phone ${esc(new Date(FT.checked).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}))}.</p>`:""}
+    ${FT.checked?`<p class="hint" style="margin:0">Last checked on this phone ${esc(ukDate(FT.checked,{weekday:"long"}))}.</p>`:""}
     <details><summary>Our Full-Time fixtures page address</summary><label class="f">Saved so the button above opens it<input type="url" id="ft-url" value="${esc(FT.url)}" placeholder="https://fulltime.thefa.com/fixtures.html?..."></label></details>
     ${FT.msg?`<div class="note">${esc(FT.msg)}</div>`:""}</section>
   ${FT.rows?`<section class="card stack"><h3>${list.length?`${list.length} fixture${list.length>1?"s":""} for ${esc(FT.name)}`:"Nothing found"}</h3>${list.length?`
@@ -3458,7 +3628,7 @@ function medalInfo(el){const me=!!el.dataset.mdme,id=el.dataset.mdid,d=me?myMeda
 document.addEventListener("click",e=>{const el=e.target.closest&&e.target.closest(".mdl[data-mdid]");if(!el||el.closest(".bp,.mdpop"))return;e.stopPropagation();medalInfo(el)},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){const p=document.querySelector(".mdinfo-pop");if(p)p.remove();return}
   if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches(".mdl[data-mdid]")&&!e.target.closest(".bp,.mdpop")){e.preventDefault();medalInfo(e.target)}});
-const mdNice=d=>d?(x=>`${x.getDate()} ${MONTHS[x.getMonth()]}`)(new Date(d+"T12:00:00")):"";
+const mdNice=d=>ukDate(d);
 // progress towards the next counting medals a player hasn't won yet, closest first
 function nextMedals(n,k){const c=medalsFor(seasonMatches()),o=c.stat[n]||{},w=c.won[n]||{};const shown=new Set(mdShown().map(d=>d.id));
   const best={};mdShown().filter(d=>d.stat&&!w[d.id]&&shown.has(d.id)).forEach(d=>{if(!best[d.stat]||d.at<best[d.stat].at)best[d.stat]=d});
@@ -3583,7 +3753,7 @@ function bookView(){
   const at=SP.assists&&assistsTracked(season),tracked=appsTracked(list);
   const troph=[...ts.filter(x=>x.trophy).map(x=>({title:x.name,ach:x.trophy,date:x.date,when:tRange(x)})),...honours.filter(h=>seasonOf(h.date)===season).map(h=>({title:h.title,ach:h.achievement,date:h.date}))];
   let pg=0;const page=(cls,body)=>{pg++;return `<section class="bp ${cls}"><div class="band t"></div><div class="inner">${body}</div><div class="band b"></div><div class="pno">${pg}</div></section>`};
-  const nice=d=>d?(x=>`${x.getDate()} ${MONTHS[x.getMonth()]}`)(new Date(d+"T12:00:00")):"";
+  const nice=d=>ukDate(d);
   // cover
   let out=`<section class="bp cover"><h2>${esc(TEAM.fullName||TEAM.name)}</h2><img class="crest" src="${CREST}" alt="">
     <h1>${esc(TEAM.ageGroup||"")}<br>Sticker Album</h1><h2>Season ${esc(season)}</h2><div class="burst">★ Collect them all! ★</div>
@@ -3759,7 +3929,7 @@ function honoursView(){
   return `<div class="stack"><section class="card"><h2>Honours board</h2><p class="hint">Every trophy the ${esc(TEAM.ageGroup||"team")} have won. Tournament trophies appear here automatically; add league and cup trophies with the button below.</p>
     <div class="btns edit-only" style="margin-top:10px"><button class="btn gold" data-view="hnew">+ Add an honour</button></div></section>
   ${items.length?Object.entries(bySeason).map(([s,list])=>`<section class="card"><h3>${esc(s)}</h3><div class="list">${list.map(i=>`<div class="hon"><div class="ic">${trophyIcon(i.ach)}</div>
-    <div style="min-width:0"><div class="t">${esc(i.title)}</div><div class="meta"><b>${esc(i.ach||"")}</b>${i.when?` · ${esc(i.when)}`:i.date?` · ${(d=>`${d.getDate()} ${LONGM[d.getMonth()]} ${d.getFullYear()}`)(new Date(i.date+"T12:00:00"))}`:""}</div>${i.sub?`<div class="potm">⭐ ${esc(i.sub)}</div>`:""}${i.notes?`<div class="meta">${esc(i.notes)}</div>`:""}</div>
+    <div style="min-width:0"><div class="t">${esc(i.title)}</div><div class="meta"><b>${esc(i.ach||"")}</b>${i.when?` · ${esc(i.when)}`:i.date?` · ${ukDate(i.date)}`:""}</div>${i.sub?`<div class="potm">⭐ ${esc(i.sub)}</div>`:""}${i.notes?`<div class="meta">${esc(i.notes)}</div>`:""}</div>
     <div class="edit-only">${i.h?`<button class="mini" data-hedit="${esc(i.h)}">Edit</button>`:`<button class="mini" data-tedit="${esc(i.t)}">Edit</button>`}</div></div>`).join("")}</div></section>`).join(""):`<div class="card empty">No trophies yet. They'll appear here as soon as one is won. 🏆</div>`}
   ${awards.length?`<section class="card"><h3>Players of the tournament</h3><table class="lb"><tbody>${awards.map(t=>`<tr class="click" data-player="${esc(t.potm)}"><td>⭐ ${esc(t.potm)}</td><td>${esc(t.name)}</td><td>${esc(tRange(t,true))}</td></tr>`).join("")}</tbody></table></section>`:""}
   ${POMS.length?`<section class="card"><h3>Players of the month</h3><table class="lb"><tbody>${POMS.map(x=>`<tr class="click" data-player="${esc(x.player)}"><td>${POM_IC} ${esc(x.player)}</td><td>${esc(pomLabel(x.month))}</td></tr>`).join("")}</tbody></table></section>`:""}
@@ -3896,8 +4066,8 @@ function oppsView(){if(noScores())return oppsNoScores();
   return `<section class="card"><h2>Head to head</h2><p class="hint" style="margin-bottom:10px">Every team we've played or are due to play, with the next game first. Last 5 reads oldest to newest. Tap a team to see every result against them.</p>
    <div class="scroll"><table class="lb"><thead><tr><th>Opponent</th><th>P</th><th>W</th><th>D</th><th>L</th><th>F</th><th>A</th><th>Last 5</th><th>Next</th></tr></thead><tbody>
    ${rows.map(({name,t,done,next,pp})=>`<tr class="click" data-opp="${esc(name)}"><td>${badge(name,"sm")}${esc(name)}${canWrite&&!badgeOf(name)?` <label class="bup" onclick="event.stopPropagation()">+ badge<input type="file" accept="image/*" data-badge="${esc(name)}"></label>`:""}</td><td>${t.P}</td><td>${t.W}</td><td>${t.D}</td><td>${t.L}</td><td>${t.F}</td><td>${t.A}</td>
-     <td><div class="form" style="justify-content:flex-end">${done.slice(-5).map(m=>`<span class="chip ${result(m)}" title="${esc(m.date)} ${m.us}-${m.them}">${result(m)}</span>`).join("")||"–"}</div></td>
-     <td>${next?(d=>`${d.getDate()} ${MONTHS[d.getMonth()]}`)(new Date(next.date+"T12:00:00")):pp?"Postponed":"–"}</td></tr>`).join("")}
+     <td><div class="form" style="justify-content:flex-end">${done.slice(-5).map(m=>`<span class="chip ${result(m)}" title="${esc(ukDate(m.date))} ${m.us}-${m.them}">${result(m)}</span>`).join("")||"–"}</div></td>
+     <td>${next?ukDate(next.date):pp?"Postponed":"–"}</td></tr>`).join("")}
    </tbody></table></div></section>`;
 }
 function oppsNoScores(){const today=new Date().toISOString().slice(0,10);const groups={};
@@ -3906,7 +4076,7 @@ function oppsNoScores(){const today=new Date().toISOString().slice(0,10);const g
     .sort((a,b)=>(a.next?a.next.date:"9").localeCompare(b.next?b.next.date:"9")||b.p-a.p||a.name.localeCompare(b.name));
   return `<section class="card"><h2>Teams we play</h2><p class="hint" style="margin-bottom:10px">Every team we've played or are due to play, with the next game first.</p>
    <div class="scroll"><table class="lb"><thead><tr><th>Opponent</th><th>Played</th><th>Next</th></tr></thead><tbody>
-   ${rows.map(({name,p,next})=>`<tr class="click" data-opp="${esc(name)}"><td>${badge(name,"sm")}${esc(name)}</td><td>${p}</td><td>${next?(d=>`${d.getDate()} ${MONTHS[d.getMonth()]}`)(new Date(next.date+"T12:00:00")):"–"}</td></tr>`).join("")}
+   ${rows.map(({name,p,next})=>`<tr class="click" data-opp="${esc(name)}"><td>${badge(name,"sm")}${esc(name)}</td><td>${p}</td><td>${next?ukDate(next.date):"–"}</td></tr>`).join("")}
    </tbody></table></div></section>`;
 }
 function oppDetail(name){
@@ -3983,10 +4153,11 @@ const fyItem=id=>FY_ITEMS.find(x=>x.id===id);
 // a family's own children; for a coach who is also a parent, the child they picked as their own (Fixtures or Training)
 const fyMine=()=>canWrite?(coachKid()?[coachKid()]:[]):myKids();
 const fyCan=n=>!!n&&(canWrite||myKids().includes(n)||(!!window.DEMO&&players.some(p=>p.name===n)));
-function fyDefault(n){const h=[...String(n)].reduce((a,c)=>a+c.charCodeAt(0),0);
-  return {skin:h%FY_SKIN.length,hc:(h>>1)%FY_HAIR.length,style:FY_STYLES[h%FY_STYLES.length][0],kit:Object.keys(TEAM.kits||{home:1})[0]||"home",num:String(numOf(n)||""),
+function fyDefault(n){const h=[...String(n)].reduce((a,c)=>a+c.charCodeAt(0),0),sk=(TEAM.fySkin||[]).filter(i=>FY_SKIN[i]);
+  return {skin:sk.length?sk[h%sk.length]:h%FY_SKIN.length,hc:(h>>1)%FY_HAIR.length,style:FY_STYLES[h%FY_STYLES.length][0],kit:Object.keys(TEAM.kits||{home:1})[0]||"home",num:String(numOf(n)||""),
     boots:"b-black",head:"",hands:"",arm:"",celeb:"c-stand",ch:[],made:false}}
-const fyLook=n=>Object.assign(fyDefault(n),FY.looks[n]||{});
+// a skin tone only counts once the family has made the footballer themselves; until then it follows the team default
+const fyLook=n=>{const d=fyDefault(n),s=FY.looks[n]||{},o=Object.assign({},d,s);if(!s.made)o.skin=d.skin;return o};
 // ---- loading: looks from the database (or this phone), and training counts ----
 function fyLoad(){const kids=canWrite?[]:myKids(),key=`${me?me.id:""}|${canWrite}|${kids.join(",")}`;if(FY.key===key||FY.busy)return;FY.key=key;FY.busy=true;
   players.forEach(p=>{try{const v=localStorage.getItem(SK+".fy."+p.name);if(v&&!FY.looks[p.name])FY.looks[p.name]=JSON.parse(v)}catch(e){}});
@@ -4130,7 +4301,7 @@ function fyLocker(n){const look=fyLook(n),s=fyStats(n),got=new Set(fyEarned(n,s)
       <p class="hint" style="margin-top:10px">Every ${esc(PRN.kid)} can earn every item, by turning up and trying. Goals never count, and nobody is compared with anyone else.${canWrite?"":` Training counts once the coaches tick the training register.`}</p></section>`}
 function fyPinsView(n){const P=fyPinsOf(n);
   return `<section class="card"><p style="margin:0 0 10px"><b>${P.list.length} club${P.list.length===1?"":"s"} played</b>${P.todo.length?` · ${P.todo.length} still to play this season`:""}</p>
-    <div class="fyboard">${P.list.map(o=>`<div class="fypinw">${fyPin(o.name)}<b>${esc(o.name)}</b><span>${o.times>1?`Played ${o.times} times`:`First game ${new Date((o.first||"")+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}`}</span></div>`).join("")}
+    <div class="fyboard">${P.list.map(o=>`<div class="fypinw">${fyPin(o.name)}<b>${esc(o.name)}</b><span>${o.times>1?`Played ${o.times} times`:`First game ${ukDate((o.first||"")+"T12:00:00")}`}</span></div>`).join("")}
       ${P.todo.map(name=>`<div class="fypinw off"><svg viewBox="0 0 100 104" width="76"><circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="2.5" stroke-dasharray="6 5"/><text x="50" y="58" text-anchor="middle" font-family="Archivo Black,Arial Black,sans-serif" font-size="22" fill="rgba(255,255,255,.4)">?</text></svg><b>${esc(name)}</b><span>Not played yet</span></div>`).join("")}
       ${!P.list.length&&!P.todo.length?`<p class="fyempty">Pins appear here after ${esc(n)}'s games.</p>`:""}</div>
     <p class="hint" style="margin-top:10px">A pin for every club ${esc(n)} plays. Pins use each club's initials and colours we've picked, not their real badge.</p></section>`}
@@ -4191,7 +4362,7 @@ function rtNames(m){const pl=Object.keys(played(m));const known=m.apps!==false&&
   const names=known?pl:players.filter(inGames).map(p=>p.name);Object.keys(rtOf(m.id)).forEach(n=>{if(!names.includes(n))names.push(n)});
   return {known,names:names.sort((a,b)=>(+numOf(a)||99)-(+numOf(b)||99)||a.localeCompare(b))}}
 const rtWho=m=>`${m.ha==="A"?"at":"v"} ${esc(m.opp||"Opponent")}`;
-const rtDate=m=>{const d=new Date(m.date+"T12:00:00");return d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})};
+const rtDate=m=>{const d=new Date(m.date+"T12:00:00");return ukDate(d,{weekday:"short"})};
 const RT_LOCK=`<p class="hint rt-lock">🔒 Only coaches signed in to this site can see ratings. Parents, families and visitors never see them.</p>`;
 function ratingsView(){
   if(!canWrite)return `<div class="stack"><section class="card empty">Ratings are for coaches only. Sign in as a coach to see them.</section></div>`;
@@ -4284,7 +4455,7 @@ const kitDatalists=()=>KIT_F.map(([f])=>`<datalist id="kit-${f}">${KIT_SIZES[f].
 let insTab="players",insPl=null,insCa=null,insCb=null;
 const INS_TABS=[["players","Players"],["time","Game time"],["avail","Availability"],["training","Training"],["team","Team"],["squad","Squad plan"],["corners","Four corners"]];
 function insGames(){return seasonMatches().filter(m=>counted(m)&&(result(m)||Object.keys(played(m)).length||m.potm))}
-function insDate(m){return `${+m.date.slice(8,10)} ${MONTHS[+m.date.slice(5,7)-1]}`}
+function insDate(m){return ukDate(String(m.date||"").slice(0,10))}
 function insRoster(games){const s=new Set(players.filter(inGames).map(p=>p.name));games.forEach(m=>Object.keys(played(m)).forEach(n=>s.add(n)));
   return [...s].sort((a,b)=>(+numOf(a)||99)-(+numOf(b)||99)||a.localeCompare(b))}
 // did n play in m? a team sheet (apps) lists everyone; without one, scorers and the player of the match certainly played
@@ -4701,7 +4872,7 @@ function insPairs(list){const sheets=list.filter(m=>result(m)&&m.apps!==false&&O
 // ---- opposition prep: on an upcoming game's page, coaches only ----
 function oppPrep(m){const h=meetings(m.opp,m.date).slice(0,3),key=oppKey(m.opp),note=cnGet("opp",key);
   const last=h.map(x=>{const sc=Object.entries(played(x)).filter(([,g])=>+g>0).map(([n,g])=>`${n}${+g>1?` ×${g}`:""}`);
-    return `<div class="op-m"><button class="sc-btn" data-md="${esc(x.id)}">${scChip(x)}</button> <span>${esc(insDate(x))} ${esc(x.date.slice(0,4))}${x.ha==="H"?", home":x.ha==="A"?", away":""}</span>${sc.length?`<div class="hint">${SP.ball} ${esc(sc.join(", "))}</div>`:""}${x.notes?`<div class="hint">Your notes then: ${esc(x.notes)}</div>`:""}</div>`}).join("");
+    return `<div class="op-m"><button class="sc-btn" data-md="${esc(x.id)}">${scChip(x)}</button> <span>${esc(insDate(x))}${x.ha==="H"?", home":x.ha==="A"?", away":""}</span>${sc.length?`<div class="hint">${SP.ball} ${esc(sc.join(", "))}</div>`:""}${x.notes?`<div class="hint">Your notes then: ${esc(x.notes)}</div>`:""}</div>`}).join("");
   const names=insRoster(insGames()),{out}=posStarts(insGames());
   return `<section class="card edit-only op-prep"><h3>🔎 Opposition prep</h3><p class="hint">Only coaches see this.</p>
     <h4>Last time${h.length>1?"s":""} we played them</h4>${h.length?last:`<p class="hint">First time we've played ${esc(m.opp)}.</p>`}
@@ -4774,7 +4945,7 @@ let BD=null,bdDraft=null,bdBusy=false;
 const BD_MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
 const BD_DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 async function loadBirthdays(){BD=null;bdDraft=null;if(!sb||!canWrite)return;try{const {data,error}=await sb.from("player_birthdays").select("player,bday");if(!error){BD={};(data||[]).forEach(r=>BD[r.player]=r.bday)}}catch(e){}}
-const bdText=md=>{const [m,d]=md.split("-").map(Number);return `${d} ${BD_MONTHS[m-1]}`};
+const bdText=md=>{const [m,d]=md.split("-").map(Number);return `${String(d).padStart(2,"0")}/${String(m).padStart(2,"0")}`};
 // the next time this birthday comes round (29 February counts as 28 February outside leap years)
 function bdNext(md){const [m,d]=md.split("-").map(Number),t=new Date(todayLocal()+"T12:00:00");
   const on=y=>new Date(y,m-1,m===2&&d===29&&!((y%4===0&&y%100!==0)||y%400===0)?28:d,12);
@@ -5110,6 +5281,145 @@ document.addEventListener("click",e=>{const th=e.target.closest("table.lb thead 
   const i=[...tr.children].indexOf(th);const rows=[...tb.rows];const cv=(r)=>i===0&&r.dataset.player?r.dataset.player.toLowerCase():i===0&&r.dataset.opp?r.dataset.opp.toLowerCase():cellVal(r.cells[i]);const num=rows.some(r=>typeof cv(r)==="number");
   const dir=th.dataset.sort==="desc"?"asc":th.dataset.sort==="asc"?"desc":(num?"desc":"asc");tr.querySelectorAll("th").forEach(x=>delete x.dataset.sort);th.dataset.sort=dir;
   rows.sort((a,b)=>{const x=cv(a),y=cv(b);if(x===y)return 0;if(x===null)return 1;if(y===null)return -1;const c=typeof x==="number"&&typeof y==="number"?x-y:String(x).localeCompare(String(y));return dir==="asc"?c:-c}).forEach(r=>tb.appendChild(r))});
+// ---------- Quick match report, the "match report machine" (27 Dec 2026) ----------
+// A coach puts in the score, who scored and a few notes. The site saves the result (so Results, the stats, medals and the
+// team page update straight away), writes a child-safe report (AI through the preview function, or a plain draft),
+// checks it, then makes the result picture to share. Nothing is public until the coach saves each step.
+// Child-safe: first names only, nobody picked out for a mistake, no personal details, and for under-7s to under-11s
+// (FA youth rules, faHide) no score, result or scorers in the report or on the picture. The score is still saved.
+let QR=null,QR_BUSY=false;
+const QR_NOTES=["Great teamwork","Never gave up","Lovely passing","Brave in goal","Strong in defence","Played in the cold and rain","Lots of smiles","Someone's first game"];
+const qrOk=m=>!!m&&!m.practice&&!m.tournament_id&&m.comp!=="Tournament"&&m.stage!=="placeholder"&&!!m.date&&m.date<=todayLocal();
+// games from the last three weeks still waiting for a result or a report, newest first
+function qrGames(){const from=new Date(Date.now()-21*864e5).toLocaleDateString("en-CA");
+  return sortMatches(matches.filter(m=>qrOk(m)&&!m.hidden&&!m.postponed&&m.date>=from&&!(result(m)&&m.report&&m.report.trim()))).reverse()}
+function qrStart(id){const m=matches.find(x=>x.id===id);if(!qrOk(m))return false;
+  const roster=players.filter(inGames).map(p=>p.name),had=Object.keys(played(m));
+  const who=had.length?had:(m.squad||[]).filter(n=>players.some(p=>p.name===n)).length?(m.squad||[]).filter(n=>players.some(p=>p.name===n)):roster;
+  QR={id,step:1,us:m.us??"",them:m.them??"",usAuto:m.us==null,played:Object.fromEntries(who.map(n=>[n,+played(m)[n]||0])),assists:Object.assign({},assistsOf(m)),
+    potm:m.potm||"",notes:"",text:"",safe:faHide(m),showWho:!had.length&&!(m.squad||[]).length,firstPotm:m.potm||null};
+  return true}
+const qrSum=()=>Object.values(QR.played).reduce((a,b)=>a+(+b||0),0);
+const qrM=()=>QR&&matches.find(x=>x.id===QR.id);
+function qrHead(m){return `${m.ha==="A"?"Away at":m.ha==="H"?"Home to":"v"} ${esc(m.opp||"Opponent")} · ${esc(longDate(m.date))}`}
+function qrView(){
+  if(!canWrite)return `<div class="card empty">This page is for coaches. <button class="mini" data-view="login">Coach sign in</button></div>`;
+  const back=`<div class="btns"><button class="mini" data-view="home">← Home</button></div>`;
+  if(QR&&!qrM())QR=null;
+  if(!QR){const g=qrGames();
+    return `<div class="stack">${back}<section class="card stack"><h2 style="margin:0">⚡ Quick match report</h2><p class="hint" style="margin:0">Put in the score, who scored and a few notes. The site saves the result, writes a report the parents can read and makes a picture to share. About a minute.</p></section>
+    ${g.length?`<section class="card stack"><h3 style="margin:0">Which game?</h3>${g.map(m=>`<button class="qr-game" data-qrep="${esc(m.id)}"><b>${qrHead(m)}</b><span>${isLive(m)?"Being played now":result(m)?"Result in, no report yet":"Waiting for the result"}${m.comp?` · ${esc(compName(m.comp))}`:""}</span></button>`).join("")}</section>`
+      :`<div class="card empty">No games from the last three weeks are waiting for a result or a report.${crCan("new")?` <button class="mini" data-view="new">➕ Add a match</button>`:""}</div>`}
+    <p class="hint">Tournament games get one report for the whole day: open the tournament and tap <b>Write tournament report</b>.</p></div>`}
+  const m=qrM(),steps=["The result","The report","Share"].map((s,i)=>`<span class="${QR.step===i+1?"on":QR.step>i+1?"done":""}">${QR.step>i+1?"✓":i+1} ${s}</span>`).join("");
+  const top=`${back}<section class="card stack"><h2 style="margin:0">⚡ Quick match report</h2><p class="hint" style="margin:0">${qrHead(m)}</p><div class="qr-steps">${steps}</div></section>`;
+  if(QR.step===1)return `<div class="stack">${top}${qrStep1(m)}</div>`;
+  if(QR.step===2)return `<div class="stack">${top}${qrStep2(m)}</div>`;
+  return `<div class="stack">${top}${qrStep3(m)}</div>`}
+function qrStep1(m){const names=Object.keys(QR.played),all=[...new Set([...players.filter(inGames).map(p=>p.name),...names])];
+  const step=(k,v)=>`<div class="qr-num"><button type="button" data-qrsc="${k}|-1" aria-label="One less"${v===""||+v<=0?" disabled":""}>−</button><output>${v===""?"–":v}</output><button type="button" data-qrsc="${k}|1" aria-label="One more">+</button></div>`;
+  const sum=qrSum(),mism=!NOSC&&QR.us!==""&&+QR.us!==sum&&sum>0;
+  return `<section class="card stack"><h3 style="margin:0">Final score</h3>
+    <div class="qr-score"><div><span>${esc(TEAM.name)}</span>${step("us",QR.us)}</div><b>–</b><div><span>${esc(m.opp||"Them")}</span>${step("them",QR.them)}</div></div>
+    ${QR.safe?`<p class="hint" style="margin:0">🛡️ Under-11s and younger: the score is saved for the coaches, but the report and the picture leave out the score, the result and who scored (FA youth rules).</p>`:""}</section>
+  <section class="card stack"><div class="row" style="justify-content:space-between;gap:8px"><h3 style="margin:0">Who played (${names.length})</h3><button class="mini" id="qrWho">${QR.showWho?"Done":"Change"}</button></div>
+    ${QR.showWho?`<div class="qr-chips">${all.map(n=>`<button type="button" class="qr-chip" data-qrpl="${esc(n)}" aria-pressed="${n in QR.played}">${n in QR.played?"✓ ":""}${esc(n)}</button>`).join("")}</div>`
+      :`<p class="hint" style="margin:0">${names.length?esc(names.join(", ")):"Nobody ticked yet. Tap Change."}</p>`}</section>
+  ${NOSC?"":`<section class="card stack"><h3 style="margin:0">${RUGBY?"Who scored a try":"Who scored"}</h3><p class="hint" style="margin:0">Tap a name once for each ${SP.goal}. Tap − to take one off.</p>
+    <div class="qr-chips">${names.map(n=>{const g=+QR.played[n]||0;return `<span class="qr-sc${g?" on":""}"><button type="button" data-qrg="${esc(n)}">${esc(n)}${g?` <b>${SP.ball}${g>1?" "+g:""}</b>`:""}</button>${g?`<button type="button" class="qr-minus" data-qrgm="${esc(n)}" aria-label="One less ${SP.goal} for ${esc(n)}">−</button>`:""}</span>`}).join("")||`<span class="hint">Tick who played first.</span>`}</div>
+    ${mism?`<p class="hint" style="margin:0;color:var(--warnInk)">The scorers add up to ${sum}. Fine if there was an own goal${RUGBY?" or a kick":""}.</p>`:""}</section>`}
+  <section class="card stack"><label class="f">${esc(POTM.charAt(0).toUpperCase()+POTM.slice(1))}<select id="qrPotm"><option value="">Not chosen</option>${names.map(n=>`<option${n===QR.potm?" selected":""}>${esc(n)}</option>`).join("")}</select></label>
+    <label class="f">A few notes for the report (optional)<textarea id="qrNotes" rows="4" maxlength="600" placeholder="e.g. lovely passing in the second half, Ava's first game in goal, everyone kept going in the rain">${esc(QR.notes)}</textarea></label>
+    <div class="qr-chips">${QR_NOTES.map(t=>`<button type="button" class="qr-chip sm" data-qrn="${esc(t)}">+ ${esc(t)}</button>`).join("")}</div>
+    <p class="hint" style="margin:0">First names only. The report praises effort and teamwork and never picks a child out for a mistake.</p></section>
+  <div class="btns"><button class="btn gold" id="qrGo"${QR_BUSY?" disabled":""}>${QR_BUSY?"Writing your report…":"✨ Save the result and write the report"}</button><button class="btn ghost" data-view="qrep">Cancel</button></div>`}
+function qrStep2(){const c=qrChecks(QR.text);
+  return `<section class="card stack"><h3 style="margin:0">Your report</h3><p class="hint" style="margin:0">The result is saved. Read the report and change anything you like. Parents see it once you save it.</p>
+    <textarea id="qrText" rows="14">${esc(QR.text)}</textarea><div id="qrChecks">${qrChecksHtml(c)}</div>
+    <div class="btns"><button class="btn gold" id="qrSave"${QR_BUSY?" disabled":""}>Save the report</button><button class="btn ghost" id="qrAgain"${QR_BUSY?" disabled":""}>${QR_BUSY?"Writing…":"✨ Write it again"}</button><button class="btn ghost" id="qrBack">← Back to the result</button></div></section>`}
+function qrStep3(m){
+  return `<section class="card stack"><h3 style="margin:0">✅ It's on the team site</h3><p style="margin:0">The result, the stats and the report are live${m.potm?`, and ${esc(m.potm)} is ${esc(POTM)}`:""}.</p>
+    <div class="btns"><button class="btn gold" id="qrShare">📤 Share the report</button><button class="btn ghost" data-md="${esc(m.id)}">See the match page</button></div></section>
+  <section class="card stack"><h3 style="margin:0">🎨 Picture for Facebook and WhatsApp</h3><div class="qr-pic" id="qrPic"><span class="hint">Making the picture…</span></div>
+    <label class="row" style="cursor:pointer;gap:8px;justify-content:flex-start"><input type="checkbox" id="qrSafe"${QR.safe?" checked":""} style="width:20px;height:20px">Leave out the score and scorers${faHide(m)?" (FA youth rules for this age group)":""}</label>
+    <div class="btns"><label class="btn ghost bup">📷 Add a team photo<input type="file" accept="image/*" id="qrPhoto" hidden></label><button class="btn gold" id="qrPicSave">Save the picture</button><button class="btn ghost" id="qrCap">Copy the caption</button></div>
+    <p class="hint" style="margin:0">Only use photos the club has parents' consent for. <button class="mini" id="qrPicEdit">More options in Graphics</button></p></section>
+  <div class="btns"><button class="btn ghost" data-view="qrep">⚡ Another game</button><button class="btn ghost" data-view="home">Done</button></div>`}
+// the safety check on the report text: advice for the coach, who can still save
+const QR_NEG=/\b(poor(ly)?|terrible|awful|useless|rubbish|lazy|sloppy|careless|clumsy|blame[ds]?|fault|mistakes?|let (us|the team|everyone) down|should have|cost us|disappointing|gave away|own goal)\b/gi;
+const QR_PERSONAL=/\b(school|primary|years? old|aged \d+|address|street|postcode)\b|@\S+|\b0\d{3,4}\s?\d{3}\s?\d{3,4}\b/gi;
+const QR_SCORE=/\b\d{1,2}\s?[-–:]\s?\d{1,2}\b|\b(won|wins?|winning|beat|lost|losing|defeat(ed)?|draw|drew|scored|scorers?|goals?|hat-?tricks?|clean sheets?|assist(ed|s)?|tries|try scorers?)\b/gi;
+function qrChecks(t){t=String(t||"");const found=re=>[...new Set((t.match(re)||[]).map(x=>x.trim().toLowerCase()))];
+  const sq=players.map(p=>p.name),sur=[];
+  sq.forEach(n=>{const re=new RegExp(`\\b${n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}\\s+([A-Z][a-z'’-]{2,})`,"g");let x;while((x=re.exec(t))){if(!sq.includes(x[1])&&!/^(And|But|Or|Then|What|Well|We|Our|The)$/.test(x[1]))sur.push(n+" "+x[1])}});
+  const out=[{ok:!sur.length,t:"First names only",d:sur.length?`Looks like a surname: ${[...new Set(sur)].join(", ")}`:""},
+    {ok:!found(QR_NEG).length,t:"Kind about every child",d:found(QR_NEG).length?`Check: ${found(QR_NEG).join(", ")}`:""},
+    {ok:!found(QR_PERSONAL).length,t:"No personal details",d:found(QR_PERSONAL).length?`Check: ${found(QR_PERSONAL).join(", ")}`:""}];
+  if(QR&&QR.safe){const s=found(QR_SCORE),noIn=s.filter(x=>!/^goals?$/.test(x)||/\bgoals?\b/i.test(t.replace(/\b(in|between the|goal ?kick|the) goals?\b/gi,"")));
+    out.push({ok:!noIn.length,t:"No score, result or scorers (FA youth rules)",d:noIn.length?`Check: ${noIn.join(", ")}`:""})}
+  return out}
+function qrChecksHtml(c){return `<div class="qr-checks">${c.map(x=>`<div class="${x.ok?"ok":"warn"}">${x.ok?"✅":"⚠️"} <b>${esc(x.t)}</b>${x.d?`<span>${esc(x.d)}</span>`:""}</div>`).join("")}</div>`}
+// the coach's notes go to the report writer as they are; the plain draft adds them as a paragraph
+function qrNotesLine(){const n=String(QR.notes||"").trim().replace(/\s+/g," ");return n?`📝 From the coaches: ${n.replace(/[.!]?$/,".")}`:""}
+async function qrWrite(m){let txt=null,why="";
+  try{const {data,error}=await sb.functions.invoke("preview",{body:fnBody({match:m.id,kind:"report",notes:String(QR.notes||"").slice(0,600),childSafe:true,
+    team:Object.assign({name:TEAM.name,ageGroup:TEAM.ageGroup,publicScores:TEAM.publicScores===false||QR.safe?false:TEAM.publicScores},NOSC?{noScorers:true}:{},RUGBY?{sport:SP.key}:{})})});
+    if(!error&&data&&data.text)txt=data.text;else why=(data&&data.error)||""}catch(e){}
+  if(!txt){const d=draftReport(m).split("\n\n"),nl=qrNotesLine();if(nl)d.splice(Math.max(1,d.length-1),0,nl);txt=d.join("\n\n");
+    toast(why==="no_key"?"AI reports aren't switched on yet, so here's a simple report from the result and your notes.":"Couldn't reach the report writer, so here's a simple report from the result and your notes.")}
+  return txt}
+function qrRead(){const p=$("#qrPotm"),n=$("#qrNotes"),t=$("#qrText");if(p)QR.potm=p.value;if(n)QR.notes=n.value;if(t)QR.text=t.value}
+const qrRaw=id=>RAW.find(x=>x.id===id);
+async function qrSaveResult(){const m=qrM();if(!m)return;qrRead();
+  if(QR.us===""||QR.them===""){toast("Put in both scores first (0 is fine).");return}
+  if(!Object.keys(QR.played).length){toast("Tick who played first.");return}
+  const pl=QR.played,body={us:+QR.us,them:+QR.them,played:pl,assists:Object.fromEntries(Object.entries(QR.assists||{}).filter(([n,a])=>n in pl&&+a>0)),potm:QR.potm||null,postponed:false,check:"",updated:new Date().toISOString()};
+  QR_BUSY=true;render();
+  try{await db.collection("matches").doc(m.id).update(body)}catch(e){QR_BUSY=false;render();toast("Couldn't save the result. Check your connection and try again.");return}
+  Object.assign(m,body);const r=qrRaw(m.id);if(r)Object.assign(r,body);
+  if(body.potm&&body.potm!==QR.firstPotm){QR.firstPotm=body.potm;alSend({potm:m.id}).then(x=>{if(x!=null&&x>=0)toast(`${POTM.charAt(0).toUpperCase()+POTM.slice(1)} sent to parents' phones.`)})}
+  toast("Result saved. Writing your report…");
+  QR.text=await qrWrite(m);QR_BUSY=false;QR.step=2;render();window.scrollTo({top:0})}
+async function qrSaveReport(){const m=qrM();if(!m)return;qrRead();const txt=QR.text.trim();if(!txt){toast("The report is empty.");return}
+  const bad=qrChecks(txt).filter(x=>!x.ok);if(bad.length&&!confirm(`The safety check found something to look at:\n\n${bad.map(x=>`• ${x.t}: ${x.d}`).join("\n")}\n\nSave the report anyway?`))return;
+  QR_BUSY=true;render();
+  try{await db.collection("matches").doc(m.id).update({report:txt})}catch(e){QR_BUSY=false;render();toast("Couldn't save the report. Check your connection and try again.");return}
+  m.report=txt;const r=qrRaw(m.id);if(r)r.report=txt;QR_BUSY=false;QR.step=3;render();window.scrollTo({top:0});toast("Report saved. It's on the team site.");qrPaint()}
+// the result picture, drawn by gfx.js (the Graphics page) and shown here as an image
+async function qrPaint(){const m=qrM(),box=$("#qrPic");if(!m||!box)return;
+  try{const g=await gfxReady();if(g.ready)await g.ready;await g.loadMatch(m,"ft",{safe:QR.safe});const src=g.snapshot&&g.snapshot();
+    if(src&&$("#qrPic"))$("#qrPic").innerHTML=`<img src="${src}" alt="Full time picture v ${esc(m.opp||"")}">`}
+  catch(e){if($("#qrPic"))$("#qrPic").innerHTML=`<span class="hint">Couldn't make the picture here. Tap More options in Graphics.</span>`}}
+// a game today or in the last three days with no result yet: a nudge on the coaches' home page
+function qrHomeCard(){if(!canWrite)return "";const from=new Date(Date.now()-3*864e5).toLocaleDateString("en-CA");
+  const m=qrGames().find(x=>x.date>=from&&!result(x)&&!isLive(x));if(!m)return "";
+  return `<section class="card qr-home edit-only"><b>⚡ How did it go ${m.ha==="A"?"at":"against"} ${esc(m.opp||"the other team")}?</b><span>Put in the score and a few notes. The site writes the report and makes the picture.</span><button class="btn gold" data-qrep="${esc(m.id)}">Quick match report</button></section>`}
+const qrBtn=m=>canWrite&&qrOk(m)?`<button class="mini" data-qrep="${esc(m.id)}">⚡ Quick report</button>`:"";
+// tapping the Quick match report tile starts again from the list of games
+document.addEventListener("click",e=>{const v=e.target.closest&&e.target.closest('[data-view="qrep"]');if(v){QR=null;QR_BUSY=false}},true);
+document.addEventListener("input",e=>{if(!QR)return;const id=e.target.id;if(id==="qrNotes")QR.notes=e.target.value;else if(id==="qrText"){QR.text=e.target.value;const c=$("#qrChecks");if(c)c.innerHTML=qrChecksHtml(qrChecks(QR.text))}});
+document.addEventListener("change",async e=>{if(!QR)return;const t=e.target;
+  if(t.id==="qrPotm")QR.potm=t.value;
+  if(t.id==="qrSafe"){QR.safe=t.checked;qrPaint()}
+  if(t.id==="qrPhoto"&&t.files&&t.files[0]){const g=await gfxReady();if(g.photo){await g.photo(t.files[0]);const src=g.snapshot();if(src&&$("#qrPic"))$("#qrPic").innerHTML=`<img src="${src}" alt="Full time picture">`}t.value=""}});
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.qrep){if(!canWrite)return;e.stopPropagation();if(qrStart(d.qrep)){setView("qrep")}return}
+  if(!QR||view!=="qrep")return;
+  if(d.qrsc){qrRead();const [k,n]=d.qrsc.split("|");const v=Math.max(0,(+QR[k]||0)+ +n);QR[k]=v;if(k==="us")QR.usAuto=false;render();return}
+  if(d.qrpl){qrRead();const n=d.qrpl;if(n in QR.played){delete QR.played[n];if(QR.potm===n)QR.potm=""}else QR.played[n]=0;if(QR.usAuto&&QR.us!=="")QR.us=qrSum();render();return}
+  if(d.qrg||d.qrgm){qrRead();const n=d.qrg||d.qrgm;QR.played[n]=Math.max(0,(+QR.played[n]||0)+(d.qrg?1:-1));if(QR.usAuto||QR.us===""){QR.us=qrSum();QR.usAuto=true}if(QR.them==="")QR.them=0;render();return}
+  if(d.qrn){qrRead();const cur=String(QR.notes||"").trim();QR.notes=cur?`${cur.replace(/[.,]?$/,"")}. ${d.qrn}`:d.qrn;render();const n=$("#qrNotes");if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}return}
+  if(b.id==="qrWho"){qrRead();QR.showWho=!QR.showWho;render();return}
+  if(b.id==="qrGo"){if(!QR_BUSY)qrSaveResult();return}
+  if(b.id==="qrBack"){qrRead();QR.step=1;render();return}
+  if(b.id==="qrAgain"){const m=qrM();if(!m||QR_BUSY)return;if(QR.text.trim()&&!confirm("Write the report again? Your changes in the box will go."))return;QR_BUSY=true;render();QR.text=await qrWrite(m);QR_BUSY=false;render();return}
+  if(b.id==="qrSave"){if(!QR_BUSY)qrSaveReport();return}
+  if(b.id==="qrShare"){const m=qrM();if(!m)return;const text=shareText(m,"report");
+    if(navigator.share){try{await navigator.share({text});return}catch(er){if(er&&er.name==="AbortError")return}}
+    try{await navigator.clipboard.writeText(text);toast("Copied. Paste it into WhatsApp.")}catch(er){prompt("Copy this",text)}return}
+  if(b.id==="qrPicSave"||b.id==="qrCap"){const g=await gfxReady();if(g.ready)await g.ready;const x=document.getElementById(b.id==="qrPicSave"?"saveBtn":"copyCap");if(x)x.click();return}
+  if(b.id==="qrPicEdit"){const m=qrM();if(!m)return;F=null;playerView=null;setView("gfx");await (await gfxReady()).loadMatch(m,"ft",{safe:QR.safe});return}
+});
 // ---------- events ----------
 document.addEventListener("click",async e=>{
   if(e.target.closest("a.maplink,.hero a.pill"))return;
@@ -5463,7 +5773,7 @@ async function ctCanvas(name,title,line,date){const W=1754,H=1240,c=document.cre
   x.fillStyle="#1E1E1E";x.font='800 54px Archivo, Arial';x.fillText(title,W/2,850,W-300);
   x.font='500 40px Archivo, Arial';const words=line.split(" ");let ln="",y=920;words.forEach(w=>{const t=ln?ln+" "+w:w;if(x.measureText(t).width>W-420){x.fillText(ln,W/2,y);ln=w;y+=52}else ln=t});if(ln)x.fillText(ln,W/2,y);
   x.strokeStyle="#555";x.lineWidth=2;x.beginPath();x.moveTo(300,1050);x.lineTo(760,1050);x.moveTo(W-760,1050);x.lineTo(W-300,1050);x.stroke();
-  x.fillStyle="#555";x.font='600 30px Archivo, Arial';x.fillText("Coach",530,1090);x.fillText(date?new Date(date+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}):"Date",W-530,1090);
+  x.fillStyle="#555";x.font='600 30px Archivo, Arial';x.fillText("Coach",530,1090);x.fillText(date?ukDate(date+"T12:00:00"):"Date",W-530,1090);
   x.fillStyle=club;x.font='800 30px Archivo, Arial';x.fillText(ctTeam().toUpperCase(),W/2,1150);
   return c}
 async function ctOut(name,title,line,date,how){try{const c=await ctCanvas(name,title,line,date),fn=`${name}-${title}`.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".png";
@@ -5477,7 +5787,7 @@ const ctBtns=(n,c)=>`<button class="mini" data-ct="print" data-ctn="${esc(n)}" d
 function ctPlayerCard(n){const L=certsFor(n);if(!L.length)return "";const show=L.slice(0,6);
   return `<section class="card"><h3>📜 Certificates</h3>${show.map(c=>`<div class="ctrow"><span><b>${esc(c.title)}</b><span class="hint"> · ${esc(c.date?shortDate(c.date):"")}</span></span><span class="btns">${ctBtns(n,c)}</span></div>`).join("")}
     ${L.length>show.length?`<div class="btns" style="margin-top:8px"><button class="mini" data-view="certs" data-ctp="${esc(n)}">All ${L.length} certificates</button></div>`:""}<p class="hint" style="margin:8px 0 0">Print on A4, landscape.</p></section>`}
-const shortDate=d=>{const x=new Date(String(d).slice(0,10)+"T12:00:00");return isNaN(x)?"":x.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})};
+const shortDate=d=>{const x=new Date(String(d).slice(0,10)+"T12:00:00");return isNaN(x)?"":ukDate(x)};
 let ctPlayer="",ctEditLv=false,ctCustom=null;
 function certsView(){const sq=players.filter(inGames).sort((a,b)=>a.name.localeCompare(b.name));
   if(ctPlayer){const L=certsFor(ctPlayer);return `<div class="stack"><button class="btn ghost" data-ctback style="align-self:flex-start">← All certificates</button>
@@ -5647,7 +5957,7 @@ async function loadEvents(){if(!sb)return;try{const {data,error}=await sb.from("
 const evFind=id=>EVS.find(x=>x.id===id);
 const evIc=x=>x.kind==="party"&&/christmas|xmas|festive/i.test(x.title)?"🎄":(EV_KINDS[x.kind]||EV_KINDS.other)[0];
 const evTime=x=>x.start?`${clock(x.start)}${x.finish?` to ${clock(x.finish)}`:""}`:"";
-const evLong=x=>new Date(x.date+"T12:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+const evLong=x=>ukDate(x.date+"T12:00:00",{weekday:"long"});
 const evComing=()=>EVS.filter(x=>x.date>=todayLocal());
 const evMaps=x=>x.venue?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(x.venue):"";
 const evUrl=x=>`${siteUrl()}?event=${encodeURIComponent(x.id)}`;
@@ -6136,7 +6446,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest("button");i
   const {data:{session}}=await sb.auth.getSession();me=session?.user||null;
   sb.auth.onAuthStateChange((_ev,s)=>{const u=s?.user||null;if((u&&u.id)!==(me&&me.id)){me=u;checkCoach()}});
   db.collection("players").onSnapshot(s=>{players=s.docs.map(d=>Object.assign({id:d.id},d.data()));window.GFX&&GFX.setSquad(players.filter(inGames).sort((a,b)=>(+a.num||99)-(+b.num||99)));if(view!=="new"&&view!=="edit"&&view!=="login"&&view!=="setup"&&view!=="assist")render()},()=>toast("Couldn't load the squad. Reload the page."));
-  const formOpen=()=>["new","edit","login","tnew","tedit","hnew","hedit","setup"].includes(view)||(view==="md"&&(mdWrite||mdPrevWrite))||(view==="tr"&&trWrite)||(view==="training"&&!!trEdit)||(view==="drills"&&!!drEdit)||view==="design"||view==="assist";
+  const formOpen=()=>view==="qrep"||["new","edit","login","tnew","tedit","hnew","hedit","setup"].includes(view)||(view==="md"&&(mdWrite||mdPrevWrite))||(view==="tr"&&trWrite)||(view==="training"&&!!trEdit)||(view==="drills"&&!!drEdit)||view==="design"||view==="assist";
   db.collection("matches").onSnapshot(s=>{RAW=s.docs.map(d=>Object.assign({id:d.id},d.data())).filter(m=>m.stage!=="placeholder");matches=pubMatches();if(PRACTICE)matches.push(PRACTICE);if(!formOpen())render()},()=>toast("Couldn't load the results. Reload the page."));
   db.collection("tournaments").onSnapshot(s=>{tournaments=s.docs.map(d=>Object.assign({id:d.id},d.data()));if(!formOpen())render()},()=>{});
   db.collection("honours").onSnapshot(s=>{honours=s.docs.map(d=>Object.assign({id:d.id},d.data()));if(!formOpen())render()},()=>{});
@@ -6152,7 +6462,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest("button");i
   {const qho=new URLSearchParams(location.search).get("handover");if(qho&&NATIVE)await abTake(qho)}
   if(new URLSearchParams(location.search).has("alerts")){view="alerts";render()}
   {const q=new URLSearchParams(location.search).get("msgs");if(q)mxThread=mxKid=q}
-  for(const v of ["msgs","fixtures","gallery","calendar","training","help","setup","votes","matchday","privacy","parents","sponsors","pom","drills","cphotos","notices","cards","certs","assist"])if(new URLSearchParams(location.search).has(v))setView(v);
+  for(const v of ["qrep","wrap","msgs","fixtures","gallery","calendar","training","help","setup","votes","matchday","privacy","parents","sponsors","pom","drills","cphotos","notices","cards","certs","assist"])if(new URLSearchParams(location.search).has(v))setView(v);
   if(new URLSearchParams(location.search).has("fund")){view="fund";render();fundReturn(new URLSearchParams(location.search))}
   const qm=new URLSearchParams(location.search).get("match");if(qm){mdMatch=qm;mdFrom="results";view="md";render()}
   const qev=new URLSearchParams(location.search).get("event");if(qev){evOpen=qev;view="event";render()}

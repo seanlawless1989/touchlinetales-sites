@@ -24,6 +24,7 @@ self.TEAM = {
   // false: visitors and match alerts get games without scores; signed-in coaches still see everything.
   // Set the PUBLIC_SCORES secret on the edge functions to match.
   publicScores: true,                            // Newton Aycliffe chose to keep scores public (Oct 2026)
+  // noScorers: true,                            // keep scores and live scoring but never record or show who scored or assisted (NA U8s, Dec 2026)
   poweredBy: true,                               // small "Powered by Touchline Tales" link in the footer; false hides it
 
   colours: { club: "#2235E8", clubDeep: "#16239E", clubInk: "#FFFFFF", gold: "#FFD200", goldInk: "#1A1A1A",
@@ -41,7 +42,7 @@ self.TEAM = {
   kits: {
     yellow: { label: "Yellow", body: "#FFD200", trim: "#2235E8", ink: "#111111", band: "#2235E8", bandInk: "#FFFFFF" },
     blue:   { label: "Blue",   body: "#2235E8", trim: "#FFD200", ink: "#FFFFFF", band: "#FFD200", bandInk: "#111111" },
-    purple: { label: "Purple", body: "#4A1D7A", trim: "#F050F8", ink: "#FFFFFF", band: "#FFD200", bandInk: "#111111", sponsor: true }
+    purple: { label: "Octopus Energy", body: "#4A1D7A", trim: "#F050F8", ink: "#FFFFFF", band: "#FFD200", bandInk: "#111111", sponsor: true }
   },
   captain: "Daisy",                              // default captain's armband in graphics
 
@@ -51,5 +52,7 @@ self.TEAM = {
 
   // Key prefix for things this site remembers on each phone. Keep it unchanged once a team is live.
   area: { name: "Newton Aycliffe", lat: 54.618, lon: -1.572 },   // home town: match-day weather looks venues up near here
+  // the skin tones a player's cartoon footballer starts with (FY_SKIN in app.js: 0 lightest .. 5 darkest) until the family makes their own
+  fySkin: [0, 1],
   storageKey: "nayfc"
 };
