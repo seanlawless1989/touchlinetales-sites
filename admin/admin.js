@@ -14,12 +14,14 @@ const PROJECTS={
     key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVscXdrc3lxd2V6aGtla2RxaXZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE3NDA4MzAsImV4cCI6MjEwNzMxNjgzMH0.7HFhSDvpQS5WHDgu4x5ABat-8hl5ZIpmeFlp2pV9wts",
     code:true}
 };
-// Team sites. Add a line here for each new team (project + the schema its data lives in).
+// Team sites. Add a line here for each new team (project + the schema its data lives in). Sites made at sign-up are
+// added from public.tt_sites when the page loads (loadMade below), so they need no line here.
 const SITES=[
   {name:"Newton Aycliffe U9s",short:"NA U9s",project:"nayfc",schema:"public",url:"https://touchlinetales.club/newton-aycliffe-u9s/",club:"newton-aycliffe"},
   {name:"Newton Aycliffe U11s Wildcats",short:"NA Wildcats",project:"nayfc",schema:"na_u11_wildcats",url:"https://touchlinetales.club/newton-aycliffe-u11s-wildcats/",club:"newton-aycliffe"},
   {name:"Newton Aycliffe U11s Pumas",short:"NA Pumas",project:"nayfc",schema:"na_u11_pumas",url:"https://touchlinetales.club/newton-aycliffe-u11s-pumas/",club:"newton-aycliffe"},
   {name:"Newton Aycliffe U8s Wildcats",short:"NA U8s",project:"nayfc",schema:"na_u8_wildcats",url:"https://touchlinetales.club/newton-aycliffe-u8s-wildcats/",club:"newton-aycliffe"},
+  {name:"Newton Aycliffe U9s Eagles",short:"NA U9s Eagles",project:"nayfc",schema:"na_u9_eagles",url:"https://touchlinetales.club/newton-aycliffe-u9s-eagles/",club:"newton-aycliffe"},
   {name:"Washington Wolves U11s",short:"Wolves U11s",project:"nayfc",schema:"washington_wolves_u11s",url:"https://touchlinetales.club/washington-wolves-u11s/"},
   {name:"Hilda Park U9s Girls",short:"Hilda Park U9s",project:"nayfc",schema:"hilda_park_u9_girls",url:"https://touchlinetales.club/hilda-park-u9s-girls/"},
   {name:"Washington Samba U13s",short:"Samba U13s",project:"nayfc",schema:"washington_samba_u13s",url:"https://touchlinetales.club/washington-samba-u13s/"},
@@ -51,6 +53,7 @@ function flags(s){const f=[];
   if(s.next_game==null&&s.games_upcoming===0)f.push("No upcoming games on the calendar");
   if(s.views!=null&&!s.views7)f.push("No visits this week");
   return f}
+const appPct=(a,t)=>t?` · ${Math.round(100*(a||0)/t)}% in the app`:"";
 function stat(v,label,sub){return `<div class="stat"><b>${v}</b><span>${label}</span>${sub?`<small>${sub}</small>`:""}</div>`}
 function siteCard(site,s){
   const last=latest(s.coach_last,s.last_active,s.match_edit,s.avail_last,s.parent_last_link,s.last_view);
@@ -63,10 +66,11 @@ function siteCard(site,s){
     <div class="stats">
       ${stat(`${n(s.coaches_in)}/${n(s.coaches)}`,"coaches signed in",`${n(s.coaches7)} this week · last ${esc(ago(s.coach_last))}`)}
       ${stat(n(s.parent_phones),"parent phones",`${n(s.children_linked)} of ${n(s.players)} children linked · ${n(s.parents7)} this week`)}
-      ${stat(n(s.views7),"visits this week",`${n(s.visitors7)} devices · ${n(s.views)} since ${esc(s.views_since?day(s.views_since):"start")}`)}
+      ${stat(n(s.views7),"visits this week",`${n(s.visitors7)} devices${s.app_views7!=null?appPct(s.app_views7,s.views7):""} · ${n(s.views)} since ${esc(s.views_since?day(s.views_since):"start")}`)}
       ${stat(`${n(s.games_logged)}/${n(s.games_past)}`,"games logged",`last ${esc(day(s.last_logged))} · next ${esc(day(s.next_game))}`)}
       ${stat(n(s.avail),"availability answers",`${n(s.avail7)} this week · training ${n(s.train_avail)}`)}
-      ${stat(n(s.alert_phones),"alert phones",`${n(s.alert_ok30)} reached in 30 days`)}
+      ${stat(n(s.alert_phones),"alert phones",`${s.alert_app!=null?`${n(s.alert_app)} in the app · `:""}${n(s.alert_ok30)} reached in 30 days`)}
+      ${CV&&!CV.error&&CV[s.schema]?stat(n(CV[s.schema].views7),"coach screen views this week",`${n(CV[s.schema].coaches7)} coaches${CV[s.schema].app_views7!=null?appPct(CV[s.schema].app_views7,CV[s.schema].views7):""} · last ${esc(ago(CV[s.schema].last))}`):""}
       ${stat(n(s.reports),"match reports",`${n(s.cheers)} cheers · ${n(s.photos)} photos`)}
     </div>
     ${bars((s.days||[]).slice(-14))}<div class="hint">Visits, last 14 days (coaches' phones aren't counted)</div>
@@ -84,26 +88,26 @@ function loginCard(k){const p=PROJECTS[k],st=ST[k];
 
 function render(){
   const main=$("#main"),rows=[];let any=false;
-  const tot={sites:0,coaches7:0,parents:0,views7:0,games:0,alerts:0};
+  const tot={sites:0,coaches7:0,parents:0,views7:0,games:0,alerts:0,appAlerts:0,appViews7:0};
   const extra=[],vis=[];
   for(const k of Object.keys(PROJECTS)){const st=ST[k];
     if(!st.data){rows.push(loginCard(k));continue}
     any=true;const by={};(st.data.sites||[]).forEach(s=>by[s.schema]=s);
     SITES.filter(x=>x.project===k).forEach(site=>{const s=by[site.schema];delete by[site.schema];
       if(!s){rows.push(`<article class="card"><h2>${esc(site.name)}</h2><p class="hint">No data area called ${esc(site.schema)} in the ${esc(PROJECTS[k].label)}.</p></article>`);return}
-      tot.sites++;tot.coaches7+=s.coaches7||0;tot.parents+=s.parent_phones||0;tot.views7+=s.views7||0;tot.games+=s.games_logged||0;tot.alerts+=s.alert_phones||0;
+      tot.sites++;tot.coaches7+=s.coaches7||0;tot.parents+=s.parent_phones||0;tot.views7+=s.views7||0;tot.games+=s.games_logged||0;tot.alerts+=s.alert_phones||0;tot.appAlerts+=s.alert_app||0;tot.appViews7+=s.app_views7||0;
       vis.push({site,s});rows.push(siteCard(site,s))});
-    Object.values(by).forEach(s=>extra.push({k,s}));
+    Object.values(by).filter(s=>!HIDE.has(s.schema)).forEach(s=>extra.push({k,s}));
   }
   const who=Object.keys(PROJECTS).filter(k=>ST[k].user).map(k=>`<span>${esc(PROJECTS[k].label.split(" (")[0])}: ${esc(ST[k].user.email)} <button class="mini" data-out="${k}">Sign out</button></span>`).join("");
   $("#who").innerHTML=who;
-  main.innerHTML=(any?`<section class="card"><div class="stats top">
+  main.innerHTML=visitsCard(vis)+(any?appCard(vis):"")+(any?`<section class="card"><div class="stats top">
       ${stat(n(tot.sites),"team sites")}${stat(n(tot.coaches7),"coaches in this week")}${stat(n(tot.parents),"parent phones")}
-      ${stat(n(tot.views7),"views this week")}${stat(n(tot.games),"games logged")}${stat(n(tot.alerts),"alert phones")}</div>
+      ${stat(n(tot.views7),"views this week",appPct(tot.appViews7,tot.views7).replace(/^ · /,""))}${stat(n(tot.games),"games logged")}${stat(n(tot.alerts),"alert phones",tot.appAlerts?`${n(tot.appAlerts)} in the app`:"")}</div>
       <div class="btns">${CLUBS.map(c=>`<a class="mini" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name)}</a>`).join("")}<button class="mini" id="refresh">Refresh</button></div>
-      <p class="hint">Counts only, never children's names. Updated ${esc(new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}))}.</p></section>`:
+      <p class="hint">${SPARE!=null?`${n(SPARE)} spare places for sign-up sites${SPARE<3?" (running low: ask Claude to make more)":""}. `:""}Counts only, never children's names. Updated ${esc(new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}))}.</p></section>`:
       `<section class="card"><h2>Owner sign-in</h2><p class="hint">This page shows how every team site is being used. Only the Touchline Tales owner can see anything here. Each database is signed in to once on this device.</p></section>`)
-    +(any?webCard():"")+visitsCard(vis)+rows.join("")
+    +(any?webCard():"")+(any?coachCard(vis):"")+rows.join("")
     +(extra.length?`<details class="card"><summary>Other data areas with no site listed (${extra.length})</summary><div class="rows">${extra.map(({k,s})=>`<div class="row"><span>${esc(s.schema)} <span class="hint">(${esc(PROJECTS[k].label)})</span></span><span class="hint">${n(s.coaches)} coaches · ${n(s.games)} games · ${n(s.views)} visits</span></div>`).join("")}</div></details>`:"");
 }
 
@@ -121,15 +125,77 @@ function visitsCard(list){if(!list.length)return "";
     <div class="stats top">${stat(n(sum("views_today")),"views today",`${n(sum("visitors_today"))} devices`)}${stat(n(sum("views7")),"last 7 days",`${n(sum("visitors7"))} device-days`)}
       ${stat(n(sum("views30")),"last 30 days",`${n(sum("visitors30"))} device-days`)}${stat(n(sum("views")),"all time",`${n(sum("visitors"))} device-days`)}</div>
     ${chart}
-    <div class="tbl"><table><thead><tr><th>Site</th><th>Today</th><th>7 days</th><th>30 days</th><th>All time</th><th>Last visit</th></tr></thead><tbody>
-    ${rows.map(x=>`<tr><td>${esc(x.site.short||x.site.name)}</td><td>${n(x.s.views_today)}</td><td>${n(x.s.views7)}</td><td>${n(x.s.views30)}</td><td>${n(x.s.views)}</td><td>${esc(ago(x.s.last_view))}</td></tr>`).join("")}
-    <tr class="sum"><td>All sites</td><td>${n(sum("views_today"))}</td><td>${n(sum("views7"))}</td><td>${n(sum("views30"))}</td><td>${n(sum("views"))}</td><td></td></tr></tbody></table></div>
+    <div class="tbl"><table><thead><tr><th>Site</th><th>Today</th><th>7 days</th><th>30 days</th><th>All time</th><th>App, 7 days</th><th>Last visit</th></tr></thead><tbody>
+    ${rows.map(x=>`<tr><td>${esc(x.site.short||x.site.name)}</td><td>${n(x.s.views_today)}</td><td>${n(x.s.views7)}</td><td>${n(x.s.views30)}</td><td>${n(x.s.views)}</td><td>${x.s.app_views7!=null?n(x.s.app_views7):"–"}</td><td>${esc(ago(x.s.last_view))}</td></tr>`).join("")}
+    <tr class="sum"><td>All sites</td><td>${n(sum("views_today"))}</td><td>${n(sum("views7"))}</td><td>${n(sum("views30"))}</td><td>${n(sum("views"))}</td><td>${n(sum("app_views7"))}</td><td></td></tr></tbody></table></div>
     <p class="hint">A view is each time someone opens a team site; a device is counted once per day. Coaches' phones aren't counted. Each site started counting on a different day.</p></section>`}
+
+// the iPhone/Android app (counted from 30 Nov 2026): the team-site visits made inside the app (page_views.app_views, nayfcu9
+// supabase/49_app_usage.sql), app alert phones per team, and app opens, new phones and teams joined on its start page (tt_web_stats().app)
+function appCard(list){const A=WEB&&!WEB.error&&WEB.app||null;
+  const sum=k=>list.reduce((t,x)=>t+(x.s[k]||0),0);
+  const head=`<h2>📲 The app</h2><p class="hint">How much the iPhone and Android app is used. It opens the same team sites, so these visits are also in the totals above.</p>`;
+  if(!list.some(x=>x.s.app_views7!=null)&&!A)return `<section class="card">${head}<div class="note">Counting starts once the database update (app_usage_ALL_TEAMS.sql) has been run.</div></section>`;
+  const days=A&&A.days||[],mx=Math.max(1,...days.map(d=>d.opens));
+  const chart=days.length?`<div class="bars" style="height:60px" aria-label="App opens, last 14 days">${days.map(d=>`<i style="height:${Math.max(2,Math.round(d.opens/mx*100))}%" title="${esc(day(d.day))}: ${d.opens} opens, ${d.first_opens} downloads, ${d.joins} teams joined"></i>`).join("")}</div><div class="hint">App opens per day, last 14 days</div>`:"";
+  const rows=list.slice().sort((a,b)=>(b.s.app_views7||0)-(a.s.app_views7||0)||(b.s.alert_app||0)-(a.s.alert_app||0));
+  return `<section class="card">${head}
+    <div class="stats top">${A?stat(n(A.first_opens),"app downloads",`opened at least once, with or without a team · ${n(A.first_opens7)} this week · ${n(A.first_opens30)} in 30 days`):""}
+      ${A?stat(n(A.opens7),"app opens, 7 days",`${n(A.phones7)} phone-days · ${n(A.opens_today)} today`):""}
+      ${A?stat(n(A.joins30),"teams joined, 30 days",`${n(A.joins7)} this week${A.join_fails30?` · ${n(A.join_fails30)} wrong codes`:""}`):""}
+      ${stat(n(sum("app_views7")),"team-site visits in the app, 7 days",appPct(sum("app_views7"),sum("views7")).replace(/^ · /,""))}
+      ${stat(n(sum("alert_app")),"app alert phones",`of ${n(sum("alert_phones"))} alert phones in all`)}</div>
+    ${chart}
+    <div class="tbl"><table><thead><tr><th>Site</th><th>App visits, 7 days</th><th>App visits, 30 days</th><th>App alert phones</th></tr></thead><tbody>
+    ${rows.map(x=>`<tr><td>${esc(x.site.short||x.site.name)}</td><td>${n(x.s.app_views7||0)}</td><td>${n(x.s.app_views30||0)}</td><td>${n(x.s.alert_app||0)}</td></tr>`).join("")}</tbody></table></div>
+    <p class="hint">"App downloads" counts each phone the first time the app is opened, whether or not it has joined a team yet. A download that has never been opened isn't counted, and a phone that deletes and reinstalls the app counts again. Apple's own download figure is in App Store Connect, under App Analytics. Coaches' phones aren't in team-site visits, as above.</p></section>`}
+
+// coaches' own use of each site (nayfcu9 supabase/48_coach_views.sql): screen views per coach per day, read with
+// public.tt_coach_views() (owners only). CV = {schema: summary}, or {error} if the database isn't set up yet.
+let CV=null;
+const AREA={home:"Home",fixtures:"Fixtures",results:"Results",live:"Live match",tl:"Match timeline",md:"Match page",new:"Add a match",edit:"Edit a match",
+  review:"Match review",reports:"Reports",tr:"Tournament page",tnew:"Add a tournament",tedit:"Edit a tournament",pick:"Pick squad",
+  avail:"Availability",availall:"Availability (every game)",tavail:"Training availability",training:"Training",calendar:"Calendar",
+  msg:"Parents message",parents:"Parents",alerts:"Match alerts",app:"App",gallery:"Team photos",cphotos:"Coach photos",
+  tactics:"Tactics board",drills:"Drills",design:"Drill designer",formation:"Formations",splan:"Session plans",matchday:"Matchday checklist",
+  insights:"Data hub",players:"Players",squad:"Squad",opps:"Opposition",ratings:"Player ratings",pom:"Player of the month",
+  cards:"Player cards",certs:"Certificates",poster:"Season posters",book:"Sticker book",medals:"Medals",honours:"Honours",
+  gfx:"Graphics",sponsors:"Sponsors",fund:"Fundraiser",notices:"Noticeboard",event:"Events",evnew:"Add an event",
+  coaches:"Coaches",setup:"Team setup",kit:"Kit sizes",birthdays:"Birthdays",help:"Help and changes",votes:"Votes",
+  ftimport:"Full-Time import",ssimport:"Spreadsheet import",assist:"Coaching assistant",hnew:"Add an honour",hedit:"Edit an honour"};
+const areaName=a=>AREA[a]||a;
+async function loadCV(){const st=ST.nayfc;if(!st||!st.user||!st.data){CV=null;return}
+  const {data,error}=await st.sb.rpc("tt_coach_views");
+  if(error||!data){CV={error:error&&error.code==="PGRST202"?"setup":"load"}}else{CV={};(data.sites||[]).forEach(x=>CV[x.schema]=x)}
+  render()}
+function coachCard(list){if(!list.length)return "";
+  const head=`<h2>Coach use, all team sites</h2><p class="hint">What signed-in coaches open on their own team site. A screen view is each time a coach moves to a screen (Fixtures, Live match, Data hub, Tactics board...). Coaches aren't in the visit counts above.</p>`;
+  if(!CV)return `<section class="card">${head}<p class="hint">Loading…</p></section>`;
+  if(CV.error)return `<section class="card">${head}<div class="note">${CV.error==="setup"?"The database isn't set up for coach views yet (run coach_views_ALL_TEAMS.sql).":"Couldn't load the coach numbers. Try Refresh."}</div></section>`;
+  const rows=list.map(x=>({site:x.site,c:CV[x.s.schema]||{}}));
+  const sum=k=>rows.reduce((t,r)=>t+(r.c[k]||0),0);
+  const all={};rows.forEach(r=>(r.c.areas||[]).forEach(a=>{const o=all[a.area]=all[a.area]||{v:0,v7:0,sites:0};o.v+=a.views;o.v7+=a.views7||0;o.sites++}));
+  const top=Object.entries(all).sort((a,b)=>b[1].v-a[1].v),mx=Math.max(1,...top.map(t=>t[1].v));
+  const areaBars=(arr,max)=>`<div class="rows">${arr.map(([a,o,sub])=>`<div class="row"><span>${esc(areaName(a))}</span><span class="hint">${sub}</span></div><div style="height:6px;background:#13804A;border-radius:3px;margin:-4px 0 6px;width:${Math.max(2,Math.round(o/max*100))}%"></div>`).join("")}</div>`;
+  const per=rows.slice().sort((a,b)=>(b.c.views7||0)-(a.c.views7||0)||(b.c.views30||0)-(a.c.views30||0));
+  const detail=r=>{const c=r.c,ar=c.areas||[],m=Math.max(1,...ar.map(a=>a.views));
+    if(!c.views)return "";
+    return `<details><summary>${esc(r.site.short||r.site.name)}: ${n(c.views30)} screen views in 30 days</summary>
+      ${ar.length?`<h3 style="margin-top:10px">Screens used (30 days)</h3>${areaBars(ar.map(a=>[a.area,a.views,`${n(a.views)} views · ${n(a.coaches)} ${a.coaches===1?"coach":"coaches"}`]),m)}`:""}
+      <h3 style="margin-top:10px">Coaches</h3><div class="rows">${(c.coach_list||[]).map(p=>`<div class="row"><span>${esc(p.email||"(coach no longer signed up)")}<br><small class="hint">${(p.top||[]).map(areaName).map(esc).join(", ")||"nothing this month"}</small></span><span class="hint">${esc(ago(p.last))} · ${n(p.views7)} this week · ${n(p.views30)} in 30 days on ${n(p.days30)} ${p.days30===1?"day":"days"}</span></div>`).join("")}</div></details>`};
+  return `<section class="card">${head}
+    <div class="stats top">${stat(n(sum("views_today")),"screen views today")}${stat(n(sum("views7")),"last 7 days",`${n(sum("coaches7"))} coaches`)}
+      ${stat(n(sum("views30")),"last 30 days",`${n(sum("coaches30"))} coaches`)}${stat(n(sum("views")),"all time")}</div>
+    <div class="tbl"><table><thead><tr><th>Site</th><th>Today</th><th>7 days</th><th>30 days</th><th>Coaches (7 days)</th><th>Last coach use</th></tr></thead><tbody>
+    ${per.map(r=>`<tr><td>${esc(r.site.short||r.site.name)}</td><td>${n(r.c.views_today||0)}</td><td>${n(r.c.views7||0)}</td><td>${n(r.c.views30||0)}</td><td>${n(r.c.coaches7||0)}</td><td>${esc(r.c.last?ago(r.c.last):"none yet")}</td></tr>`).join("")}</tbody></table></div>
+    ${top.length?`<details open><summary>Most used screens, every site (30 days)</summary>${areaBars(top.slice(0,15).map(([a,o])=>[a,o.v,`${n(o.v)} views · ${o.sites} ${o.sites===1?"site":"sites"}`]),mx)}</details>`:`<p class="hint">No coach screen views yet. Counting starts once the update is live.</p>`}
+    ${per.map(detail).join("")}
+    <p class="hint">Counted from 27 Nov 2026. Each coach is counted by their sign-in, so the same coach on two phones is one coach.</p></section>`}
 
 // the marketing website: views and visitors from our own database
 const refName=r=>/^ref: /.test(r)?`${esc(r.slice(5))} <span class="hint">(our link tag)</span>`:esc(r);
 function webCard(){const w=WEB;
-  const head=`<h2>Main website visits</h2><p class="hint">touchlinetales.club home page, demo, blog, guides, pricing and the other public pages. Team and club sites are counted in the next card.</p>`;
+  const head=`<h2>Main website visits</h2><p class="hint">touchlinetales.club home page, demo, blog, guides, pricing and the other public pages. Team and club sites are counted in the team sites card at the top.</p>`;
   if(!w)return `<section class="card">${head}<p class="hint">Loading…</p></section>`;
   if(w.error)return `<section class="card">${head}<div class="note">${w.error==="setup"?"The database isn't set up for website visits yet (run 47_website_visits.sql).":"Couldn't load the website numbers. Try Refresh."}</div></section>`;
   const days=w.days||[],mx=Math.max(1,...days.map(d=>d.views));
@@ -153,7 +219,17 @@ async function load(k){const st=ST[k];st.data=null;
   const {data,error}=await st.sb.rpc("tt_overview");
   if(error){st.err=error.code==="PGRST202"?"This database isn't set up for the owner page yet (run 28_platform_admin.sql).":"Couldn't load the numbers. Try again.";render();return}
   if(data==null){st.err=`${st.user.email} isn't on the owner list for this database.`;await st.sb.auth.signOut();return}
-  st.err="";st.data=data;render();if(k==="nayfc")loadWeb()}
+  if(k==="nayfc")await loadMade(st);
+  st.err="";st.data=data;render();if(k==="nayfc"){loadWeb();loadCV()}}
+// sites made at sign-up (tt-new-site, 3 Dec 2026): listed from public.tt_sites, not typed into SITES above.
+// Spare schemas waiting for a team are left out of the page; how many are left shows in the totals card.
+let SPARE=null;
+async function loadMade(st){try{const {data,error}=await st.sb.rpc("tt_admin_sites");if(error||!data)return;
+  SPARE=data.spare;const have=new Set(SITES.map(x=>x.schema));
+  (data.sites||[]).forEach(x=>{if(have.has(x.schema))return;have.add(x.schema);
+    SITES.push({name:x.team||x.slug,short:(x.team||x.slug).slice(0,18),project:"nayfc",schema:x.schema,url:`https://touchlinetales.club/${x.slug}/`,made:x.created_at,status:x.status})});
+  (data.spare_list||[]).forEach(sc=>HIDE.add(sc))}catch(e){}}
+const HIDE=new Set();
 
 document.addEventListener("submit",async e=>{e.preventDefault();const f=e.target;
   if(f.dataset.login){const k=f.dataset.login,st=ST[k],email=f.email.value.trim().toLowerCase();if(!email)return;

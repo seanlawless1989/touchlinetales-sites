@@ -107,11 +107,11 @@ function showPay(first, url) {
   h.textContent = `Thanks, ${first}! Last step: start your team plan.`;
   const p = document.createElement("span");
   p.className = "pay-line";
-  p.textContent = "£5 a month per team, by card or Direct Debit. Setup is free and you can cancel any time. We'll have your site ready within a few days.";
+  p.textContent = "First month free, then £5 a month per team, by card or Direct Debit. Setup is free and you can cancel any time. We'll have your site ready within a few days.";
   const a = document.createElement("a");
   a.className = "btn pay-btn";
   a.href = url;
-  a.textContent = "Pay £5 a month securely";
+  a.textContent = "Start my free month";
   a.addEventListener("click", () => count("pay-click", "Pay button tapped", { page: location.pathname }));
   const s = document.createElement("span");
   s.className = "pay-small small";
@@ -140,15 +140,56 @@ if (founding) {
   const esc = t => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const teams = (founding.dataset.teams || "").split(";").map(t => t.split("|").map(x => x.trim())).filter(t => t[0]);
   const total = +founding.dataset.total || 5, taken = Math.min(teams.length, total), left = total - taken;
-  founding.querySelector(".founding-count").innerHTML = left
-    ? `<b class="founding-left">${left} of ${total}</b> founding-team places left for the 2026-27 season`
-    : `All ${total} founding-team places are taken. Thank you!`;
+  const label = founding.dataset.label || "founding-team places left", full = founding.dataset.full || `All ${total} places are taken. Thank you!`;
+  founding.querySelector(".founding-count").innerHTML = left ? `<b class="founding-left">${left} of ${total}</b> ${esc(label)}` : esc(full);
   founding.querySelector(".founding-slots").innerHTML = Array.from({ length: total }, (_, i) => {
     if (i < taken) {
       const [name, initials, colour] = teams[i];
       const kit = /^#[0-9a-f]{3,6}$/i.test(colour || "") ? ` style="--kit:${colour}"` : "";
       return `<li class="taken"${kit}><span class="crest" aria-hidden="true">${esc((initials || name.slice(0, 2)).slice(0, 3))}</span><span class="slot-name">${esc(name)}</span></li>`;
     }
-    return `<li class="open"><a href="#signup"><span class="crest" aria-hidden="true">?</span><span class="slot-name">Your team?</span></a></li>`;
+    return `<li class="open"><a href="#try"><span class="crest" aria-hidden="true">?</span><span class="slot-name">${esc(founding.dataset.open || "Your team?")}</span></a></li>`;
   }).join("");
+}
+
+// Try it now: team name + email makes the team's real site straight away (assets/new-site.js, the tt-new-site function).
+// The lead is saved first (form "trial", assets/signup-send.js), so we hear about everyone who starts. If the site
+// can't be made just now, the instant trial (try/) opens instead: try/trial.js reads what's kept here (localStorage
+// "tt-trial") and opens a site in their team's name on this phone, with them as the coach.
+const tryForm = document.getElementById("try-form");
+if (tryForm) {
+  const tmsg = tryForm.querySelector(".form-msg");
+  tryForm.addEventListener("input", e => e.target.classList.remove("invalid"));
+  tryForm.addEventListener("submit", async e => {
+    e.preventDefault();
+    const d = new FormData(tryForm);
+    if (d.get("website")) return; // spam trap
+    const missing = [...tryForm.querySelectorAll("[required]")].filter(el => !el.value.trim() || !el.checkValidity());
+    missing.forEach(el => el.classList.add("invalid"));
+    if (missing.length) { tmsg.textContent = "Please fill in the highlighted boxes."; tmsg.className = "form-msg err"; missing[0].focus(); return; }
+    const team = d.get("team").toString().trim().slice(0, 60), email = d.get("email").toString().trim(), sport = d.get("sport").toString();
+    const button = tryForm.querySelector("button");
+    button.disabled = true;
+    tmsg.className = "form-msg";
+    tmsg.textContent = "Opening your site…";
+    const sportName = { "football": "Football", "rugby-union": "Rugby union", "rugby-league": "Rugby league" }[sport] || "Football";
+    const payload = { "Team": team, "Email": email, "Sport": sportName, "Where": "Home page", "Link used": (ref || "").slice(0, 40),
+      _subject: `Touchline Tales trial started: ${team}`, _replyto: email, _template: "table", _captcha: "false" };
+    if (!payload["Link used"]) delete payload["Link used"];
+    let id = null;
+    try { const sent = await window.ttSendSignup("trial", payload); id = sent && sent.id; } catch {}
+    // their real site, made there and then (assets/new-site.js): /start/ opens it once it's live
+    if (window.ttStartSite) {
+      tmsg.textContent = "Building your site…";
+      const going = await window.ttStartSite({ team, email, sport, lead: id, ref: (ref || "").slice(0, 40), where: "home" });
+      if (going) return;
+    }
+    // couldn't make it just now: the on-this-phone trial, as before
+    try {
+      localStorage.setItem("tt-trial", JSON.stringify({ team, email, sport, at: new Date().toISOString(), lead: id, ref: (ref || "").slice(0, 40) }));
+      localStorage.setItem("tt-lead", "sent");
+    } catch {}
+    count("trial-started", "Trial site started", { page: location.pathname, where: "home", sport });
+    location.href = "try/" + (ref ? "?ref=" + encodeURIComponent(ref.slice(0, 40)) : "");
+  });
 }

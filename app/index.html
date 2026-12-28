@@ -44,6 +44,12 @@
 <main>
   <div class="brand"><img src="../assets/mark.svg" alt=""><span>Touchline <b>Tales</b></span></div>
 
+  <section id="fromWeb" hidden>
+    <h1 id="fromWebHead" hidden>Came from your team's website?</h1>
+    <button class="ghost" type="button" id="paste">📋 Paste from the website</button>
+    <p class="muted" style="margin:8px 0 22px">After tapping <b>Get the app</b> on your team's website, tap this. Your team, sign-in, family code and alerts come with you. If your phone asks, tap <b>Allow Paste</b>.</p>
+  </section>
+
   <section id="mine" hidden>
     <h1>Your teams</h1>
     <ul class="teams" id="teamList"></ul>
@@ -51,7 +57,7 @@
   </section>
 
   <section id="join">
-    <h1>Join your team</h1>
+    <h1 id="joinHead">Join your team</h1>
     <p>Live scores, results, stats and match alerts for your child's team, from the coaches.</p>
     <form class="card" id="joinForm" autocomplete="off">
       <label for="code">Team code</label>
@@ -59,9 +65,16 @@
       <button type="submit" id="go">Open my team</button>
       <p class="err" id="err" role="alert"></p>
       <p class="muted" style="margin:6px 0 0">Your coach or club gives you the code. You can also paste the link to your team's site.</p>
+      <p class="muted" style="margin:6px 0 0"><b>Parents:</b> this is the <b>team</b> code, not your child's family code. Your family code goes in next, at the top of the team's page (<b>👪 Parent sign in</b>).</p>
     </form>
     <p class="muted">Just looking? Type <b>DEMO</b> to open Sample Town, a made-up team.</p>
     <p class="muted" id="webNote" hidden>This page is for the Touchline Tales app. It works in a browser too: it opens your team's site.</p>
+  </section>
+
+  <section id="newTeam" class="card">
+    <h2 style="font:700 22px/1.2 Oswald,sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:0 0 8px">Coach? Set up your team</h2>
+    <p class="muted" style="margin:0">New to Touchline Tales? Type your team's name and your email and your team's own site opens straight away. Add players and fixtures, and try a live match. It's free to try.</p>
+    <a class="btn" id="startTeam" href="../try/?ref=app">Start a new team</a>
   </section>
 
   <p class="foot"><a href="../support/">Help</a> · <a href="../privacy/">Privacy</a> · <a href="../delete-account/">Delete my data</a></p>
@@ -75,11 +88,17 @@
   var teams=[];try{teams=JSON.parse(store.get("ttapp.teams")||"[]").filter(function(t){return t&&validPath(t.path)})}catch(e){}
   var q=new URLSearchParams(location.search);
   function validPath(p){return typeof p==="string"&&/^\/[a-z0-9][a-z0-9-]{1,60}\/$/.test(p)&&!/^\/(app|assets|blog|privacy|support|delete-account|dpa|about|pricing|features|guides|changelog|admin|welcome|customers|vs|tools)\/$/.test(p)}
-  function open(path,name){
+  function open(path,name,extra){
     var l=teams.filter(function(t){return t.path!==path});l.unshift({path:path,name:name||path});
     store.set("ttapp.teams",JSON.stringify(l.slice(0,8)));store.set("ttapp.last",path);
-    location.href=path;
+    location.href=path+(extra||"");
   }
+  // the website's "Get the app" link carries ?handover=<token>: the team site takes it (family code + alerts, supabase/50_app_handover.sql)
+  function handover(s){try{var h=new URL(/^https?:\/\//i.test(s)?s:"https://"+s).searchParams.get("handover");return h&&/^[0-9a-f]{24}$/.test(h)?"?handover="+h:""}catch(e){return ""}}
+  // app use for the owner page (touchlinetales.club/admin/): page opens and moments, counts only (supabase/47_website_visits.sql)
+  function ttLog(body){if(!NATIVE)return;try{var K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVscXdrc3lxd2V6aGtla2RxaXZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE3NDA4MzAsImV4cCI6MjEwNzMxNjgzMH0.7HFhSDvpQS5WHDgu4x5ABat-8hl5ZIpmeFlp2pV9wts";
+    fetch("https://elqwksyqwezhkekdqivn.supabase.co/rest/v1/rpc/tt_log_web",{method:"POST",keepalive:true,body:JSON.stringify(body),headers:{"Content-Type":"application/json",apikey:K,Authorization:"Bearer "+K}}).catch(function(){})}catch(e){}}
+  function ev(name){ttLog({p_path:"/app/",p_event:name})}
   // a team link from a coach's message: touchlinetales.club/<team>/..., or Newton Aycliffe U9s' own domain
   function fromLink(s){
     var u;try{u=new URL(/^https?:\/\//i.test(s)?s:"https://"+s)}catch(e){return null}
@@ -103,8 +122,8 @@
   }
   function check(path){return fetch(path+"team.js",{method:"HEAD",cache:"no-cache"}).then(function(r){return r.ok},function(){return true})}
   function err(t){$("err").textContent=t||""}
-  $("joinForm").addEventListener("submit",function(ev){
-    ev.preventDefault();err("");
+  $("joinForm").addEventListener("submit",function(e){
+    e.preventDefault();err("");
     var raw=$("code").value.trim();if(!raw){err("Type the code your coach gave you.");return}
     $("go").disabled=true;$("go").textContent="Finding your team…";
     var done=function(){$("go").disabled=false;$("go").textContent="Open my team"};
@@ -112,15 +131,39 @@
     var p=isLink?Promise.resolve(fromLink(raw)).then(function(path){return path?{path:path,name:""}:null})
                :fromCode(raw.toUpperCase().replace(/[^A-Z0-9]/g,""));
     p.then(function(t){
-      if(!t){done();err(isLink?"That link isn't a Touchline Tales team. Check it with your coach.":"That code doesn't match a team. Check it with your coach.");return}
-      return check(t.path).then(function(ok){if(!ok){done();err("That team's site isn't there any more. Ask your coach.");return}open(t.path,t.name)});
+      if(!t){done();ev("app-join-fail");err(isLink?"That link isn't a Touchline Tales team. Check it with your coach.":"That code doesn't match a team. If it's your child's family code, that goes in after this: first type the team code (or paste the team's link), then use 👪 Parent sign in on the team's page. Not sure? Ask your coach.");return}
+      return check(t.path).then(function(ok){if(!ok){done();ev("app-join-fail");err("That team's site isn't there any more. Ask your coach.");return}ev(isLink?"app-join-link":"app-join-code");open(t.path,t.name,isLink?handover(raw):"")});
     }).catch(function(){done();err("Couldn't check the code. Check your signal and try again.")});
   });
   $("code").addEventListener("input",function(){var v=this.value;this.classList.toggle("link",/[\/.]/.test(v));err("")});
+  // a coach who found the app on the App Store: the instant trial (try/), which then shows in "Your teams" (try/app.js NATIVE list)
+  $("startTeam").addEventListener("click",function(){ev("app-start-team")});
   $("addAnother").addEventListener("click",function(){$("mine").hidden=true;$("join").hidden=false;$("code").focus()});
-  if(!NATIVE)$("webNote").hidden=false;
+  if(!NATIVE)$("webNote").hidden=false;else $("fromWeb").hidden=false;
+  // first open with no team yet: most people arrive from a team site's Get the app, so pasting is the main step
+  if(NATIVE&&!teams.length){$("paste").classList.remove("ghost");$("fromWebHead").hidden=false;$("joinHead").textContent="Or type your team code"}
+  ttLog({p_path:"/app/"});if(!store.get("ttapp.seen")){store.set("ttapp.seen","1");ev("app-first-open")}
+  $("paste").addEventListener("click",function(){err("");
+    var no=function(){$("mine").hidden=true;$("join").hidden=false;$("code").focus();err("Nothing from the website was copied. On your team's website, tap Get the app, then come back and tap Paste. Or long-press the box below and paste.")};
+    if(!navigator.clipboard||!navigator.clipboard.readText){no();return}
+    navigator.clipboard.readText().then(function(tx){tx=String(tx||"").trim();var path=fromLink(tx);
+      if(!path){no();return}ev("app-join-link");open(path,"",handover(tx))},no)});
   // links that open the app on a team: touchlinetales.club/app/?team=/<team>/
   var want=q.get("team");if(want&&validPath(want)){open(want,"");return}
+  route();
+  if(NATIVE&&Capacitor.Plugins&&Capacitor.Plugins.App)Capacitor.Plugins.App.addListener("appUrlOpen",function(e){goLink(e&&e.url)});
+  // a team link tapped while the app was closed (.well-known/apple-app-site-association): the app starts here, so go
+  // to that link once (it can carry ?handover=, which brings the family code, alerts and coach sign-in)
+  function goLink(url){var path=fromLink(url||"");if(!path)return false;var u=new URL(url);
+    location.href=(u.hostname==="touchlinetales.club"?u.pathname+u.search:path);return true}
+  function route(){
+    var A=NATIVE&&Capacitor.Plugins&&Capacitor.Plugins.App;
+    if(!A||!A.getLaunchUrl){home();return}
+    Promise.race([A.getLaunchUrl(),new Promise(function(r){setTimeout(r,800)})]).then(function(r){
+      var url=r&&r.url;var seen=null;try{seen=sessionStorage.getItem("ttapp.launch")}catch(e){}
+      if(url&&url!==seen){try{sessionStorage.setItem("ttapp.launch",url)}catch(e){}if(goLink(url))return}
+      home()},home)}
+  function home(){
   var last=store.get("ttapp.last");
   if(!q.has("switch")&&last&&validPath(last)&&teams.some(function(t){return t.path===last})){location.replace(last);return}
   if(teams.length){
@@ -129,8 +172,7 @@
       a.addEventListener("click",function(e){e.preventDefault();open(t.path,t.name)});li.appendChild(a);$("teamList").appendChild(li)});
     $("mine").hidden=false;$("join").hidden=true;
   }
-  if(NATIVE&&Capacitor.Plugins&&Capacitor.Plugins.App)Capacitor.Plugins.App.addListener("appUrlOpen",function(e){
-    var path=fromLink(e&&e.url||"");if(path){var u=new URL(e.url);location.href=(u.hostname==="touchlinetales.club"?u.pathname+u.search:path)}});
+  }
 })();
 </script>
 </body>

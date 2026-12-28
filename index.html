@@ -58,7 +58,7 @@
       "@type": "FAQPage",
       "mainEntity": [
         { "@type": "Question", "name": "Do parents need to download an app?",
-          "acceptedAnswer": { "@type": "Answer", "text": "No. It's a website that works on any phone. Parents can save it to their home screen so it opens like an app. On iPhones, that's also what turns on goal alerts." } },
+          "acceptedAnswer": { "@type": "Answer", "text": "No. It's a website that works on any phone. On iPhone there's also the free Touchline Tales app on the App Store, with goal alerts built in. Android parents can save the site to their home screen so it opens like an app." } },
         { "@type": "Question", "name": "How much work is it for the coach on matchday?",
           "acceptedAnswer": { "@type": "Answer", "text": "A few taps: the line-up before kick-off, then goals, assists and subs as they happen. Stats, playing time and the results page all update themselves." } },
         { "@type": "Question", "name": "Which sports does it work for?",
@@ -68,7 +68,7 @@
         { "@type": "Question", "name": "What happens at the end of the season?",
           "acceptedAnswer": { "@type": "Answer", "text": "Your season stays on the site, the sticker book is ready to print, and the next season picks up where you left off." } },
         { "@type": "Question", "name": "Is there a contract?",
-          "acceptedAnswer": { "@type": "Answer", "text": "No. It's £5 a month per team, month to month, and setup is free. If it isn't working for you, cancel and you won't pay another month. Your season record is yours: under our data processing agreement you can ask for a copy, and we delete the site and its data within 30 days." } },
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Your first month is free, then it's £5 a month per team, month to month, and setup is free. The next five clubs to join are free for life. If it isn't working for you, cancel and you won't pay another month. Your season record is yours: under our data processing agreement you can ask for a copy, and we delete the site and its data within 30 days." } },
         { "@type": "Question", "name": "Can we ask for changes?",
           "acceptedAnswer": { "@type": "Answer", "text": "Yes. Tell us what would make it better for your team and we'll build it, at no extra cost. Improvements go on every team's site, so everyone gets better together." } }
       ]
@@ -82,7 +82,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@600;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/home.css?v=15">
 <script src="/assets/stats.js" async></script>
-<script type="module" src="/assets/heycatch.js"></script>
 </head>
 <body>
 
@@ -99,7 +98,7 @@
       <a href="#safety">Safety</a>
       <a href="#price">Price</a>
       <a href="/blog/" data-blog-link>Blog</a>
-      <a class="btn btn-sm" href="#signup">Sign up</a>
+      <a class="btn btn-sm" href="#try">Try it free</a>
     </nav>
   </div>
 </header>
@@ -114,23 +113,33 @@
       <h1>Every match.<br>Every milestone.</h1>
       <p class="lede">Your team's own website, in your crest and colours. Goals, line-ups and full time land on every parent's phone, and the whole season is kept, child by child, for everyone to look back on.</p>
       <div class="cta-row">
-        <a class="btn" href="#signup">Get your team set up</a>
+        <a class="btn" href="#try">Try it with your team</a>
         <a class="btn btn-ghost" href="demo/" data-demo>Try the demo site</a>
       </div>
+      <div class="app-badge-row" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 16px">
+        <a href="https://apps.apple.com/gb/app/id6840618057" rel="noopener" aria-label="Download Touchline Tales on the App Store"><img src="assets/app-store-badge.svg" alt="Download on the App Store" width="150" height="50" style="display:block"></a>
+        <span class="small">The free Touchline Tales app for iPhone. Android parents use the website.</span>
+      </div>
       <p class="hero-diff">Fair playing time tracked, and a sticker book at the end of it.</p>
-      <!-- Founding places: one entry per taken place in data-teams ("Team name|INITIALS|#colour"), names only with the club's say-so.
-           home.js draws the count and the five slots from it. No links: team sites are private to their families. -->
-      <div class="founding" data-total="5"
+      <!-- Free-for-life places (Sean, 1 Dec 2026: "add the five clubs back ... keep the space for teams 6 - 10").
+           Places 1-5 are the founding teams; places 6-10 are the next five clubs (free for life, every team). Add a joining club
+           to the END of data-teams ("Club name|INITIALS|#colour"), names only with the club's say-so. home.js draws the count and slots. -->
+      <div class="founding" data-total="10" data-label="free-for-life club places left" data-full="All 10 free-for-life places are taken. Thank you!" data-open="Your club?"
         data-teams="Darlington United U14s|DU|#ED1B24;Newton Aycliffe U9s|NA|#2235E8;Newton Aycliffe U11s Wildcats|NA|#2235E8;Newton Aycliffe U11s Pumas|NA|#2235E8;Washington Athletic|WA|#27207A">
-        <p class="founding-count">All 5 founding-team places are taken. Thank you!</p>
-        <ol class="founding-slots" aria-label="Founding-team places">
+        <p class="founding-count"><b class="founding-left">5 of 10</b> free-for-life club places left</p>
+        <ol class="founding-slots" aria-label="Free-for-life places">
           <li class="taken" style="--kit:#ED1B24"><span class="crest" aria-hidden="true">DU</span><span class="slot-name">Darlington United U14s</span></li>
           <li class="taken" style="--kit:#2235E8"><span class="crest" aria-hidden="true">NA</span><span class="slot-name">Newton Aycliffe U9s</span></li>
           <li class="taken" style="--kit:#2235E8"><span class="crest" aria-hidden="true">NA</span><span class="slot-name">Newton Aycliffe U11s Wildcats</span></li>
           <li class="taken" style="--kit:#2235E8"><span class="crest" aria-hidden="true">NA</span><span class="slot-name">Newton Aycliffe U11s Pumas</span></li>
           <li class="taken" style="--kit:#27207A"><span class="crest" aria-hidden="true">WA</span><span class="slot-name">Washington Athletic</span></li>
+          <li class="open"><a href="#try"><span class="crest" aria-hidden="true">?</span><span class="slot-name">Your club?</span></a></li>
+          <li class="open"><a href="#try"><span class="crest" aria-hidden="true">?</span><span class="slot-name">Your club?</span></a></li>
+          <li class="open"><a href="#try"><span class="crest" aria-hidden="true">?</span><span class="slot-name">Your club?</span></a></li>
+          <li class="open"><a href="#try"><span class="crest" aria-hidden="true">?</span><span class="slot-name">Your club?</span></a></li>
+          <li class="open"><a href="#try"><span class="crest" aria-hidden="true">?</span><span class="slot-name">Your club?</span></a></li>
         </ol>
-        <p class="small">Now open to every team: <b>£5 a month</b>, free setup, cancel anytime.</p>
+        <p class="small">Our five founding teams are free for life, and the next five clubs to join are too, for every team. Everyone else: <b>first month free</b>, then £5 a month per team, free setup, cancel anytime.</p>
       </div>
     </div>
 
@@ -388,8 +397,8 @@
           <li>Live match mode for the coach: tap goals, assists and subs from the touchline</li>
           <li>Phone alerts for the line-up, kick-off, goals, half time and full time</li>
           <li>Live score, pitch view and commentary for parents who can't be there</li>
-          <li>Works on any phone, no app to download</li>
-          <li>Save to the home screen so it opens like an app</li>
+          <li>Works on any phone, no download needed</li>
+          <li>Free iPhone app on the <a href="https://apps.apple.com/gb/app/id6840618057" rel="noopener">App Store</a>, or save the site to any phone's home screen</li>
         </ul>
       </div>
       <div>
@@ -503,12 +512,12 @@
 <section id="price" class="band alt">
   <div class="wrap">
     <p class="eyebrow">Price</p>
-    <h2>£5 a month. That's it.</h2>
+    <h2>First month free. Then £5 a month.</h2>
     <div class="grid prices">
       <div class="card price-card feature">
         <h3>Team plan</h3>
         <p class="amount">£5 <small>a month, per team</small></p>
-        <p>Everything on this page included. No adverts, no tiers, no extras to unlock.</p>
+        <p>Your first month is free. Everything on this page included. No adverts, no tiers, no extras to unlock.</p>
       </div>
       <div class="card price-card">
         <h3>Setup</h3>
@@ -521,6 +530,7 @@
         <p>If it isn't working for you, cancel. No notice period, no obligation.</p>
       </div>
     </div>
+    <p class="note"><b>Free for life for the next five clubs.</b> The next five clubs to join pay nothing, ever, for every one of their teams. <a href="#try">Start with your team</a> and tell us you're a club.</p>
     <p class="note"><b>Free improvements.</b> Tell us what would make it better for your team and we'll build it, at no extra cost.</p>
     <p class="note club-note">Running a few teams? Each team is £5 a month. Hand your welfare officer our <a href="guides/welfare-officer-checklist/">checklist</a> and <a href="dpa/">data processing agreement</a>.</p>
     <p class="note">Not included: subs or payments, or club membership.</p>
@@ -528,14 +538,48 @@
   </div>
 </section>
 
+<!-- Try it now: team name + email makes the team's real site straight away (assets/new-site.js, the tt-new-site function,
+     then /start/ opens it). home.js saves the lead first (assets/signup-send.js, form "trial"). If the site can't be made
+     just now it falls back to the on-this-phone trial (try/, built by nayfcu9 tools/package_demo.py --trial). -->
+<section id="try" class="band dark try-band">
+  <div class="wrap signup">
+    <div class="signup-copy">
+      <p class="eyebrow">Try it now</p>
+      <h2>Your team's own site in a minute</h2>
+      <p>Type your team's name and your email, and we'll build your team's real site there and then, with its own web address. Add your players and fixtures, record a live match, and make a matchday graphic.</p>
+      <p>No card and nothing to download. Only you can see it until you're ready, then share the link with your parents. Your first month is free.</p>
+    </div>
+    <form id="try-form" class="card form" novalidate>
+      <div class="field">
+        <label for="t-team">Team name</label>
+        <input id="t-team" name="team" autocomplete="organization" placeholder="e.g. Sample Town U10s Blues" maxlength="60" required>
+      </div>
+      <div class="field">
+        <label for="t-email">Your email</label>
+        <input id="t-email" name="email" type="email" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label for="t-sport">Sport</label>
+        <select id="t-sport" name="sport">
+          <option value="football">Football</option><option value="rugby-union">Rugby union</option><option value="rugby-league">Rugby league</option>
+        </select>
+      </div>
+      <div class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <button class="btn" type="submit">Make my team's site</button>
+      <p class="form-small small">We'll email you a code to sign in. We'll only use your email about your site (<a href="privacy/">privacy</a>). Rather talk first? <a href="#signup">Send us your details</a>.</p>
+      <p class="form-msg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
 <!-- Sign up -->
 <section id="signup" class="band">
   <div class="wrap signup">
     <div class="signup-copy">
-      <p class="eyebrow">Sign up</p>
+      <p class="eyebrow">Rather talk first?</p>
       <h2>Get your team on Touchline Tales</h2>
-      <p data-nopay-copy>Just your name, email and club. We'll be in touch to book a 15-minute demo, and ask anything else then. There's no commitment: it's £5 a month once your site is live, setup is free, and you can cancel anytime.</p>
-      <p data-pay-copy hidden>Just your name, email and club, then start your £5 a month plan by card or Direct Debit. Setup is free, there's no contract and you can cancel anytime. We'll be in touch to set up your site and ask anything else then. Newton Aycliffe and Washington Athletic teams don't pay.</p>
+      <p data-nopay-copy>Just your name, email and club. We'll be in touch to book a 15-minute demo, and ask anything else then. There's no commitment: your first month is free, then it's £5 a month, setup is free, and you can cancel anytime.</p>
+      <p data-pay-copy hidden>Just your name, email and club, then start your plan by card or Direct Debit: first month free, then £5 a month. Setup is free, there's no contract and you can cancel anytime. We'll be in touch to set up your site and ask anything else then. Newton Aycliffe and Washington Athletic teams don't pay.</p>
       <p>Please don't send any children's details here. We'll ask for first names later, once your welfare officer has signed off.</p>
     </div>
 
@@ -629,7 +673,7 @@
     <h2>Good to know</h2>
     <details>
       <summary>Do parents need to download an app?</summary>
-      <p>No. It's a website that works on any phone. Parents can save it to their home screen so it opens like an app. On iPhones, that's also what turns on goal alerts.</p>
+      <p>No. It's a website that works on any phone. On iPhone there's also the free Touchline Tales app on the <a href="https://apps.apple.com/gb/app/id6840618057" rel="noopener">App Store</a>, with goal alerts built in. Android parents can save the site to their home screen so it opens like an app.</p>
     </details>
     <details>
       <summary>How much work is it for the coach on matchday?</summary>
@@ -653,7 +697,7 @@
     </details>
     <details>
       <summary>Is there a contract?</summary>
-      <p>No. It's £5 a month per team, month to month, and setup is free. If it isn't working for you, cancel and you won't pay another month. Your season record is yours: under our <a href="dpa/">data processing agreement</a> you can ask for a copy, and we delete the site and its data within 30 days.</p>
+      <p>No. Your first month is free, then it's £5 a month per team, month to month, and setup is free. The next five clubs to join are free for life. If it isn't working for you, cancel and you won't pay another month. Your season record is yours: under our <a href="dpa/">data processing agreement</a> you can ask for a copy, and we delete the site and its data within 30 days.</p>
     </details>
     <details>
       <summary>Can we ask for changes?</summary>
@@ -674,6 +718,7 @@
     <nav class="foot-links small" aria-label="More from Touchline Tales">
       <a href="pricing/">Pricing</a>
       <a href="about/">About</a>
+      <a href="https://apps.apple.com/gb/app/id6840618057" rel="noopener">iPhone app</a>
       <a href="/blog/" data-blog-link>Blog</a>
       <a href="guides/share-results-with-parents/">Guide: sharing results with parents</a>
       <a href="guides/welfare-officer-checklist/">Guide: a welfare officer's checklist</a>
@@ -689,7 +734,8 @@
 </footer>
 
 <script src="assets/signup-send.js?v=4" defer></script>
+<script src="assets/new-site.js?v=1" defer></script>
 <script src="assets/pay.js?v=1" defer></script>
-<script src="assets/home.js?v=16" defer></script>
+<script src="assets/home.js?v=17" defer></script>
 </body>
 </html>
